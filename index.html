@@ -5967,6 +5967,7 @@ async function downloadGame(){
  local[name]=await new Promise((ok,fail)=>{let reader=new FileReader();reader.onload=()=>ok(reader.result);reader.onerror=fail;reader.readAsDataURL(blob)})
  }
  html=html.replace('const embedded=null;',()=> 'const embedded='+JSON.stringify(local)+';');
+ html=html.replace('<body class="wait">','<body>');
  html=html.replace(/<link[^>]+data-online[^>]*>/g,'').replace(/@font-face\{font-family:DreamGate;[^}]*\}/,'');
  download(new Blob([html],{type:'text/html;charset=utf-8'}),'梦境失控.html');
  toast('离线版已打包','原有进度可在设置里导出','save',gold)
