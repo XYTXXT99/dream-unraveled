@@ -1,7 +1,12 @@
 // Run from a checkout with Node 22+ using node tests/balance.cjs.
 // Defaults: ORDINARY mode, HERO=0, STYLE=casual, N=400 seeds from OFF=8000,
 // DIFF=0,1,2. Optional VERBOSE=1 prints the chapters cleared per attempt.
-// WALL=1 follows both opening clues per chapter. WALL=2 also solves the wall room.
+// DETAIL=1 restores the full investigation mode and old test routes.
+// WALL=1 follows visible featured clues (both opening clues with DETAIL=1).
+// WALL=2 also solves the wall room. WEAPON=0..24 overrides the starting weapon.
+// ARENA=1 N=16 DIFF=1 compares all weapons with the same hero, then each
+// hero with their starting weapon. It skips travel and starts unbuffed at
+// either the first fight or first boss. This is not a run win-rate estimate.
 // MINUTES=1 assumes puzzle success and plays through the peaceful rooms.
 // ROOMS=1 resolves optional room puzzles successfully and alternates the two
 // event answers by seed and room id. It never spends a tool or forces a route.
@@ -22,10 +27,13 @@ const kindBot=process.env.STYLE?.split(',')||['casual'],heroBot=Number(process.e
 const wall=Number(process.env.WALL||0);
 const race=process.env.ROUTE==='rush';
 const roomsBot=process.env.ROOMS==='1';
+const detailBot=process.env.DETAIL==='1',arenaBot=process.env.ARENA==='1';
+const weaponBot=process.env.WEAPON===undefined?heroes[heroBot]?.weapon:Number(process.env.WEAPON);
+assert(heroes[heroBot]&&weapons[weaponBot]&&Number.isInteger(nBot)&&nBot>0,'Invalid hero, weapon or number of seeds');
 let counts38;
 function encounterBot38(seed){
  const z=c.spark38;
- if(!roomsBot||!z||z.done||mode!=='play')return;
+ if(!roomsBot||!isOpen38(c)||mode!=='play')return;
  const pre=!!w.wait38,before=history38().length;
  assert(!w.attacking||pre);
  open38();assert.equal(mode,'story38');
@@ -120,20 +128,25 @@ function quietBot37(){
  if(!c.peace37||!c.clear||w.attacking||w.way37||!g.live) throw Error('peaceful room stall '+JSON.stringify([g.seed,g.diff,f,c.id,c.kind,g.live,w.attacking,w.way37,c.peace37,c.clear]));
  peaceTally[f]++;
 }
+function investigateBot(f,seed){
+ if(!wall||mode!=='play'||w.attacking||!c.clear||!g.live||g.floor!==f)return;
+ if(detailBot&&c.kind!=='start')return;
+ for(let i=0;i<w.spots34.length;i++){
+  if(!visible392(c,i)||recordAt34(i)>=0)continue;
+  openFind34(i);assert.equal(mode,'find34');
+  if(askable34(g.story.traces[panel.idx]))chooseFind34((f+i+seedOf(seed))%2);
+  else back();
+  assert.equal(mode,'play')
+ }
+}
 function journey(seed,d,style){
  // Each run starts from a fresh profile, with no arbitrary power or health editing.
- profile=profile0();config=profile.settings;newRun(heroBot,d,seed);
+ profile=profile0();config=profile.settings;config.detail392=detailBot;
+ newRun(heroBot,d,seed,weaponBot);
  let stats=[];
  for(let f=0;f<6&&g.live;f++){
   assert.equal(g.floor,f);assert.equal(c.kind,'start')
-  if(wall){
-   w.photoIntro=false;
-   for(let i=0;i<2;i++){
-    openFind34(i);
-    if(askable34(g.story.traces[panel.idx]))chooseFind34((f+i+seedOf(seed))%2);
-    else back()
-   }
-  }
+  if(wall){leaveFrame32();investigateBot(f,seed)}
   if(f>0&&process.env.MINUTES==='1'){
    start37();assert.equal(mode,'minute37');
    solved37();assert.equal(mode,'answer37');
@@ -160,7 +173,7 @@ function journey(seed,d,style){
     }
     // If victory opened a reward panel, collect it before investigating.
     // A supply-room encounter is settled before opening its own menu.
-    if(roomsBot&&c.spark38&&!c.spark38.done){
+    if(roomsBot&&isOpen38(c)){
      if(mode!=='play')dialogBot();
      if(!g.live||g.floor!==f)break;
      encounterBot38(seed);
@@ -168,6 +181,7 @@ function journey(seed,d,style){
     }
     if(mode==='play'&&!c.used&&c.kind!=='start')offerRoom();
     dialogBot();
+    if(wall&&!detailBot)investigateBot(f,seed);
     if(roomsBot&&g.live&&c.id===1)assert(g.active>=0,'Missing active after first reward');
     if(wall===2&&mode==='play'&&w.echo35?.can&&!vow35()){
      const origin=c.id;
@@ -185,11 +199,36 @@ function journey(seed,d,style){
   row.win=g.defeated.length>f;row.damage=g.hit-startHits;row.hp=p.hp;row.items=g.items.length;
  }
  assert.equal(g.live,false);assert.equal(lastReport.won,g.defeated.length===6)
- return {stats,won:lastReport.won,hits:g.hit,sec:Math.round(g.time),clears:g.clears,items:g.items.length}
+ return {stats,art:g.art111,clues:g.story.traces.length,won:lastReport.won,hits:g.hit,sec:Math.round(g.time),clears:g.clears,items:g.items.length}
 }
 const javg=(a,k)=>a.length?+(a.reduce((s,v)=>s+v[k],0)/a.length).toFixed(2):null;
+function arenaSummary(style,d,hero,weapon){
+ const rows=[];
+ for(let i=0;i<nBot;i++){
+  const seed='JOURNEY'+(i+Number(process.env.OFF||8000));
+  function fresh(boss){
+   profile=profile0();config=profile.settings;config.detail392=detailBot;
+   newRun(hero,d,seed,weapon);leaveFrame32();
+   enter(boss?g.map.find(r=>r.kind==='boss').id:1)
+  }
+  fresh(false);
+  const firstSec=fightBot(style),firstHits=g.hit;
+  fresh(true);
+  const leader=w.foes[0],intro=w.intro,bossSec=fightBot(style);
+  const dps=(leader.max-leader.hp)/Math.max(1/60,bossSec-intro);
+  rows.push({firstSec,firstHits,bossSec,bossHits:g.hit,won:g.live,dps})
+ }
+ console.log(JSON.stringify({arena:true,style,d,hero:heroes[hero].name,weapon:weapons[weapon].name,
+  total:nBot,bossWins:rows.filter(v=>v.won).length,firstSec:javg(rows,'firstSec'),firstHits:javg(rows,'firstHits'),
+  bossSec:javg(rows,'bossSec'),bossHits:javg(rows,'bossHits'),bossDps:javg(rows,'dps')}))
+}
 for(let style of kindBot)for(let d of (process.env.DIFF||'0,1,2').split(',').map(Number)){
- if(roomsBot){solvedTally.fill(0);peaceTally.fill(0);manualTaps.fill(0)}
+ if(arenaBot){
+  weapons.forEach((_,k)=>arenaSummary(style,d,heroBot,k));
+  heroes.forEach((h,i)=>arenaSummary(style,d,i,h.weapon));
+  continue
+ }
+ solvedTally.fill(0);peaceTally.fill(0);manualTaps.fill(0);
  counts38=roomsBot?{byKind:Array(6).fill(0),byChapter:Array(6).fill(0),answers:[0,0,0],gates:0,avoided:0,hints:0,unmarked:0}:undefined;
  let runs=[];for(let i=0;i<nBot;i++){
   let seed='JOURNEY'+(i+Number(process.env.OFF||8000));let r;
@@ -199,7 +238,11 @@ for(let style of kindBot)for(let d of (process.env.DIFF||'0,1,2').split(',').map
   if(process.env.VERBOSE)console.log(seed,d,JSON.stringify(r))
  }
  let rows=seq(6).map(i=>runs.map(x=>x.stats[i]).filter(Boolean));
- console.log(JSON.stringify({style,d,race,wall,encounters:counts38,solvedTally,peaceTally,manualTaps,total:runs.length,won:runs.filter(r=>r.won).length,pass:rows.map(a=>a.filter(x=>x.win).length),lossFloorHP:rows.map(a=>javg(a,'damage')),bossSec:rows.map(a=>javg(a.filter(v=>v.boss),'boss')),avgItems:rows.map(a=>javg(a,'items')),winCombatSec:javg(runs.filter(x=>x.won),'sec'),hit:javg(runs,'hits')}))
+ const arts=seq(3).map(art=>{
+  const a=runs.filter(r=>r.art===art);
+  return {art,total:a.length,won:a.filter(r=>r.won).length}
+ });
+ console.log(JSON.stringify({style,d,race,wall,detail:detailBot,hero:heroBot,weapon:weaponBot,arts,avgClues:javg(runs,'clues'),encounters:counts38,solvedTally,peaceTally,manualTaps,total:runs.length,won:runs.filter(r=>r.won).length,pass:rows.map(a=>a.filter(x=>x.win).length),lossFloorHP:rows.map(a=>javg(a,'damage')),bossSec:rows.map(a=>javg(a.filter(v=>v.boss),'boss')),avgItems:rows.map(a=>javg(a,'items')),winCombatSec:javg(runs.filter(x=>x.won),'sec'),hit:javg(runs,'hits')}))
 }
 `
 new Function("window","document","location","navigator","localStorage","sessionStorage","assert",code.slice(0,anchor)+'\nhooks={save(){},sound(){},music(){},mode(){},toast(){},end(){}};\n'+test+'\n})();')({addEventListener:stub},document,{protocol:"test:"},{},storage,storage,assert)

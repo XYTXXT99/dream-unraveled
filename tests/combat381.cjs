@@ -95,7 +95,7 @@ function battleCases(){
  }
  t=fresh('boss');t.x=X-120;g.weapon=2;p.aim=dir(p,t);g.active=23;
  give('down',true);give('ribbon',true);useActive();attack();
- eq(t.max-t.hp,basePower()*46/12*2*1.65);
+ eq(t.max-t.hp,basePower()*weapons[2].dam/12*2*1.65);
  assert.equal(w.shots.length,1);eq(wrap(w.shots[0].angle-p.aim-Math.PI),0);
  // Exercise the release code for every active and weapon. No panel input is simulated.
  for(let id=0;id<actives.length;id++){
