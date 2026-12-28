@@ -2,6 +2,7 @@
 // Defaults: ORDINARY mode, HERO=0, STYLE=casual, N=400 seeds from OFF=8000,
 // DIFF=0,1,2. Optional VERBOSE=1 prints the chapters cleared per attempt.
 // WALL=1 follows both opening clues per chapter. WALL=2 also solves the wall room.
+// MINUTES=1 assumes puzzle success and plays through the peaceful rooms.
 // This executes the released game's simulation in memory, with audio, graphics,
 // network and persistence disabled. No game data or player account is accessed.
 // Door traversal and menu choices are scripted. Combat uses normal game inputs.
@@ -76,6 +77,22 @@ function dialogBot(){
   }
  }throw Error('menu stalled')
 }
+const solvedTally=[0,0,0,0,0,0],peaceTally=[0,0,0,0,0,0],manualTaps=[0,0,0,0,0,0];
+function quietBot37(){
+ const f=g.floor;
+ for(let j=0;j<360&&w.attacking&&g.live;j++){
+  assert.equal(mode,'play');
+  if(w.way37&&w.t>=w.way37.back){
+   const index=walkGoal37(w.way37);
+   assert(index>=0&&index<=2);
+   touchWay37(index);
+   manualTaps[f]++;
+  }
+  if(w.attacking)tick(1/60,idleInput());
+ }
+ if(!c.peace37||!c.clear||w.attacking||w.way37||!g.live) throw Error('peaceful room stall '+JSON.stringify([g.seed,g.diff,f,c.id,c.kind,g.live,w.attacking,w.way37,c.peace37,c.clear]));
+ peaceTally[f]++;
+}
 function journey(seed,d,style){
  // Each run starts from a fresh profile, with no arbitrary power or health editing.
  profile=profile0();config=profile.settings;newRun(heroBot,d,seed);
@@ -90,6 +107,13 @@ function journey(seed,d,style){
     else back()
    }
   }
+  if(f>0&&process.env.MINUTES==='1'){
+   start37();assert.equal(mode,'minute37');
+   solved37();assert.equal(mode,'answer37');
+   answer37((f+seedOf(seed))%3);assert.equal(mode,'play');
+   assert.equal(record37().d,(f+seedOf(seed))%3);
+   solvedTally[f]++;
+  }
   const row={f:f+1,entry:p.hp,boss:0,battles:0,items:0,damage:0,win:false},startHits=g.hit;stats.push(row)
   for(let goal of race?['boss']:['chest','shop','heal','boss']){
    if(goal==='heal'&&p.hp===p.max)continue;
@@ -97,7 +121,8 @@ function journey(seed,d,style){
    for(let next of route){
     assert.equal(mode,'play');assert(!w.attacking&&canSee(c.doors[next]));
     const n=c.doors[next];takeDoor(next);assert.equal(c.id,n);
-    if(w.attacking){
+    if(w.way37)quietBot37();
+    else if(w.attacking){
      row.battles++;let t=fightBot(style);
      if(c.kind==='boss')row.boss=t;
      if(!g.live)break;
@@ -125,11 +150,14 @@ function journey(seed,d,style){
 const javg=(a,k)=>a.length?+(a.reduce((s,v)=>s+v[k],0)/a.length).toFixed(2):null;
 for(let style of kindBot)for(let d of (process.env.DIFF||'0,1,2').split(',').map(Number)){
  let runs=[];for(let i=0;i<nBot;i++){
-  let seed='JOURNEY'+(i+Number(process.env.OFF||8000));let r=journey(seed,d,style);runs.push(r)
+  let seed='JOURNEY'+(i+Number(process.env.OFF||8000));let r;
+  try{r=journey(seed,d,style)}
+  catch(err){console.error('FAIL',seed,d,JSON.stringify({solvedTally,peaceTally,manualTaps}));throw err}
+  runs.push(r)
   if(process.env.VERBOSE)console.log(seed,d,JSON.stringify(r))
  }
  let rows=seq(6).map(i=>runs.map(x=>x.stats[i]).filter(Boolean));
- console.log(JSON.stringify({style,d,race,wall,total:runs.length,won:runs.filter(r=>r.won).length,pass:rows.map(a=>a.filter(x=>x.win).length),lossFloorHP:rows.map(a=>javg(a,'damage')),bossSec:rows.map(a=>javg(a.filter(v=>v.boss),'boss')),avgItems:rows.map(a=>javg(a,'items')),winCombatSec:javg(runs.filter(x=>x.won),'sec'),hit:javg(runs,'hits')}))
+ console.log(JSON.stringify({style,d,race,wall,solvedTally,peaceTally,manualTaps,total:runs.length,won:runs.filter(r=>r.won).length,pass:rows.map(a=>a.filter(x=>x.win).length),lossFloorHP:rows.map(a=>javg(a,'damage')),bossSec:rows.map(a=>javg(a.filter(v=>v.boss),'boss')),avgItems:rows.map(a=>javg(a,'items')),winCombatSec:javg(runs.filter(x=>x.won),'sec'),hit:javg(runs,'hits')}))
 }
 `
 new Function("window","document","location","navigator","localStorage","sessionStorage","assert",code.slice(0,anchor)+'\nhooks={save(){},sound(){},music(){},mode(){},toast(){},end(){}};\n'+test+'\n})();')({addEventListener:stub},document,{protocol:"test:"},{},storage,storage,assert)

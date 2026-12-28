@@ -14,10 +14,10 @@
 #rotate{display:none;position:absolute;top:calc(3px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);padding:0 17px;height:38px;margin:0;background:#1f1732;border-color:#77628c;font-size:15px;color:#ffda98;white-space:nowrap;touch-action:manipulation}
 #stage[data-portrait] #rotate{display:block}
 #rotate:active{background:#45305e}
-@font-face{font-family:DreamGate;src:url("./assets/dream.woff2?v=1.6.0") format("woff2");font-display:swap}
+@font-face{font-family:DreamGate;src:url("./assets/dream.woff2?v=1.7.0") format("woff2");font-display:swap}
 body.wait #stage,body:not(.wait) #gate{display:none}
 #gate{position:fixed;inset:0;overflow:auto;overscroll-behavior:contain;background:#100826;color:#fff0dc;isolation:isolate;-webkit-overflow-scrolling:touch}
-#gate:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(90deg,#0f072bef 0%,#150a28a8 33%,transparent 63%),url("./assets/title.webp?v=1.6.0") center 47%/cover no-repeat}
+#gate:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(90deg,#0f072bef 0%,#150a28a8 33%,transparent 63%),url("./assets/title.webp?v=1.7.0") center 47%/cover no-repeat}
 #gate .entry{min-height:100%;width:50%;max-width:900px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px max(22px,env(safe-area-inset-left))}
 #gate h1{font:400 clamp(54px,6.6vw,102px)/1.24 DreamGate,"Microsoft YaHei",sans-serif;text-align:center;letter-spacing:.04em;margin:0;transform:rotate(-3deg);text-shadow:0 4px #92466d,0 8px 16px #170929;color:#fff0cd}
 #gate h1 span{color:#ffd476}
@@ -36,7 +36,7 @@ body.wait #stage,body:not(.wait) #gate{display:none}
 #gate .err{color:#ffacbb;font-size:15px}
 #gate .err:empty{display:none}
 @media(max-aspect-ratio: 1/1){
- #gate:before{background:linear-gradient(0deg,#110926 42%,transparent 75%),url("./assets/title.webp?v=1.6.0") 84% top/auto 62% no-repeat}
+ #gate:before{background:linear-gradient(0deg,#110926 42%,transparent 75%),url("./assets/title.webp?v=1.7.0") 84% top/auto 62% no-repeat}
  #gate .entry{width:100%;padding-top:max(168px,30svh);padding-bottom:max(24px,env(safe-area-inset-bottom));justify-content:flex-end}
  #gate h1{font-size:clamp(50px,14vw,76px)}
  #gate form{gap:12px}
@@ -76,7 +76,7 @@ body.wait #stage,body:not(.wait) #gate{display:none}
 <script>
 (()=>{
 "use strict";
-const VERSION="1.6.0";
+const VERSION="1.7.0";
 const embedded=null;
 'use strict';
 // Simulation runs on a fixed 60 Hz clock. Cosmetic randomness never touches a run.
@@ -2671,10 +2671,13 @@ function storyEnter(resume){
  const s=storyEnsure(),f=g.floor;
  if(!f&&c.kind==='start')s.visits=Math.max(0,(c.visits||1)-1);
  // Take a snapshot of the actual premise. Never regenerate old dialogue using newer choices.
+ if(f===5)memoryImg('minute');
  if(c.kind==='start'&&!s.pages[f]){
-  s.pages[f]=carried36(f)||novelReply(f);
+  s.pages[f]=f>1&&record37(f-1)?incoming37(f):carried36(f)||novelReply(f);
+  if(f>0)storyWrite('第 '+f+' 分钟   ·   '+minuteTitles37[f]+'。'+incoming37(f));
   if(!f){
    storyWrite('03:03  ·  放学后的教室。最后一排替我答了「到」。');
+   storyWrite('钟面缺了五分钟。五张收据，第一张来自楼下的商场。');
    if(s.last>=0)storyWrite('上一次的梦留下了'+traces32[s.last]+'。')
   }
   storyWrite(s.pages[f]);storyWrite('去向  ·  '+novelGoal(f));
@@ -2711,6 +2714,7 @@ function storySignLine(){
 }
 function storyPerformance(){
  const s=g.story,f=g.floor;
+ if(c.peace37)return walkReward37[f];
  if(w.missionSolved)return quietProof32[f];
  if(w.damageTaken>0&&p.hp===1)return ['我只剩一颗心，最后一排传来一声加油。','收银机从一数到一，又数了一遍。','只剩一颗心时，风里有人喊我别回头。','快撑不住时，镜子那边有人冲我比了个一。','只剩一颗心。邻座轻轻推来一杯热水。','只剩一颗心时，我听到了另一道心跳。'][f];
  if(w.damageTaken===0)return ['没碰掉一粒粉笔灰。我听见了第二次点名。','没受伤。小票机里藏着的心跳声好清楚。','风没碰到我。信里有人叫我的小名。','没有受伤。底片里那只手也松开了。','车票完好无损。我听见隔壁座位在哼歌。','我没受伤。静下来才听见两只表在走。'][f];
@@ -2720,7 +2724,9 @@ function storyPerformance(){
 }
 function storyClear(){
  const s=g.story,f=g.floor,proof=w.missionSolved;
- if(proof){
+ if(c.peace37&&proof){
+  s.proofs.push({f,room:c.id,kind:proof,item:record37()?.tool||''});c.answer=walkReward37[f];storyWrite(c.answer)
+ }else if(proof){
   s.proofs.push({f,room:c.id,kind:proof,item:w.missionItem||''});
   const how=({pages:'我拼好了'+beats32[f],stay:'我在光里等到字迹浮现',mail:'我亲手寄出了'+missionThings.mail[f]})[proof];
   const assist=w.missionItem?' · '+byId[w.missionItem].name+'帮了忙':'';
@@ -2730,7 +2736,8 @@ function storyClear(){
   s.wins[f]=current;
   storyWrite('梦主  ·  '+bossNames[f][g.boss]+'  '+novelProof());
   storyWrite(current.line);storyWrite(novelBridge());
-  if(!f)storyWrite(storySignLine());if(f===5)storyWrite(storyReturn())
+  if(!f)storyWrite(storySignLine());if(f===5)storyWrite(storyReturn());
+  if(record37(f))storyWrite('我记得「'+labels37[f][record37(f).d]+'」。'+promises37[f][record37(f).d]+'。')
  }else{
   c.answer=c.kind==='gate'?bossNames[f][g.boss]+'  '+novelMotive():storyPerformance();
   if(c.kind==='mirror'&&s.mirror)c.answer='倒影放下书包，在镜子上写了个「等」。';
@@ -2877,6 +2884,7 @@ function storyHud(){
  if(c.kind==='start'){
   storyStrip(novelGoal(),84,mint);
   if(hasAnchor32())drawAnchor32();
+  if(f&&c.scene)stand37();
   return
  }
  let mission=missionPrompt(),task=mission||novelTask(c);
@@ -3403,14 +3411,18 @@ function projection32(){
  serif32(a,56,465,f?51:68,co.milk,915);
  text(phrase,61,544,26,co.milk,'left',550,fontCN,0,855);
  text(f?novelGoal(f):whispers32[ss.thread],61,597,24,co.mint,'left',550,fontCN,0,845);
- if(echo)text(echo,61,650,18,co.faint,'left');
+ if(!f)text(echo||'墙上的钟少了五分钟。书包里，多了五张不同地方的收据。',61,650,20,co.faint,'left');
  if(f&&weave35(g)){
   const z=ss.traces[lead35()];
   if(z)text('「'+choiceName34(z)+'」  ·  '+tales34[z.k].obj+'也跟来了。前面是'+dreamLabels[g.map[1].scene]+'。',61,650,19,co.sand,'left',500,fontCN,0,890)
  }
  hit('skipFrame32',0,0,W,H,leaveFrame32,'展开场景',true);
- filmBtn32('confirmIntro32',971,555,248,62,['回到教室','走向柜台','去寄信','走进游乐园','上车','走进钟楼'][f],leaveFrame32,true);
- const duration=f?4.6:6.7;
+ if(f){
+  text('解开后，下一间不用战斗',1069,415,21,co.mint,'center',600,fontCN,3,314);
+  filmBtn32('go37',919,452,300,76,'解谜  ·  '+minuteTitles37[f],start37,true,'',23)
+ }
+ filmBtn32('confirmIntro32',f?919:971,555,f?300:248,62,f?'先去探索':'回到教室',leaveFrame32,!f);
+ const duration=f?8:6.7;
  rect(973,637,245,2,'#ffffff32');rect(973,637,245*clamp(1-w.photoTime/duration,0,1),2,co.sand)
 }
 function chapterShot32(f,key){
@@ -3430,11 +3442,13 @@ function drawChapter32(){
  y+=noteLines32(novelProof(),x,y,355,23,co.milk)+13;
  y+=noteLines32(novelBridge(),x,y,355,22,co.milk)+16;
  const v=vow35();
- const reply=chapterCoda36(v,win);
+ const found=record37(f);
+ const reply=found?coda37[f][found.d]:chapterCoda36(v,win);
  noteLines32(reply,x,y,353,19,co.mint);
  const heal=combo(37)?p.max:restHearts[g.diff];
  line(x,518,1223,518,co.line,1);
  text('下一站    '+chapters32[f+1],x,552,19,co.sand,'left');
+ if(!f)text('楼下的商场早就打烊了。收银机响了一声。',322,54,19,co.mint,'left');
  text('生命  '+p.hp+' → '+Math.min(p.max,p.hp+heal)+' / '+p.max,1219,552,18,co.faint,'right');
  filmBtn32('next',x,588,356,62,'继续下潜',descend,true)
 }
@@ -3456,6 +3470,7 @@ function drawBook32(){
  for(let i=0;i<6;i++)filmBtn32('storyTab'+i,57+i*196,117,181,49,chapters32[i],()=>openStory32(i),i===f,'',20,i>g.floor);
  const plates=archivePlates32(f);
  smallCap32('留下的物件',59,214);
+ filmBtn32('journal37',280,181,277,54,'五分钟手记   '+minutes37().length+' / 5',routeBook37,false,'',20);
  smallCap32('当时的记录',619,214);
  for(let j=0;j<plates.length;j++){
   const key=plates[j],x=59+j%2*264,y=246+190*Math.floor(j/2),sw=224;
@@ -3484,7 +3499,7 @@ function drawBook32(){
 }
 function drawEnd32(){
  const co=stock32,choices=storyChoices(),f=5;
- memoryImg('morning');
+ memoryImg('morning');memoryImg('minute');
  filmScene32(f,0,0,W,H);
  rect(0,0,W,H,filmFade32(0,0,W,0,[[0,'#090e10f9'],[.45,'#0a1015cd'],[1,'#0f0c130d']]));
  rect(0,0,W,H,filmFade32(0,210,0,H,[[0,'#10121912'],[.54,'#101213b0'],[1,'#080b0efd']]));
@@ -3554,6 +3569,7 @@ function traceSlots34(room=c,run=g){
   if(Math.abs(x-X)<=105&&(y<=200||y>=565))return false;
   if(y>=445&&x<260||y>=445&&x>1039||y>=502&&x>=918)return false;
   if(start&&x>=336&&x<=564&&y>=283&&y<=498)return false;
+  if(start&&f&&x>=692&&x<=971&&y>=261&&y<=499)return false;
   if(exam&&x>=726&&x<=934&&y>=282&&y<=476)return false;
   if(!start&&x>=514&&x<=766&&y>=273&&y<=513)return false;
   if(!f&&start&&x>=306&&x<=974&&y>=473)return false;
@@ -3958,6 +3974,7 @@ function endingPaths34(){
  const [n,out]=breadth34();if(n===6&&out>=3)a.push(14);
  const pair=g.story.traces?.find(z=>z.pair&&z.pick>=0);if(pair)a.push(15+pair.pick);
  if(foundEnd35())a.push(17);
+ if(minutes37().length===5)a.push(18+record37(5).d);
  return a
 }
 function siteKey34(room=c,f=g.floor){return room.scene||dreamScenes[f][room.id%dreamScenes[f].length]}
@@ -4611,10 +4628,11 @@ function weave35(run){
  const f=run.floor,s=run.story;
  if(!f||!s||!run.ed35)return '';
  const decisions=(s.traces||[]).filter(z=>z.f<f&&(z.d>=0||z.pick>=0));
- if(!decisions.length&&s.sign==='miss'&&!s.pins.slice(0,f).some(Boolean))return '';
+ const trip=pathKey37(run);
+ if(!trip&&!decisions.length&&s.sign==='miss'&&!s.pins.slice(0,f).some(Boolean))return '';
  const replies=decisions.map(z=>z.pair?'P'+z.pair.join('')+z.pick:[z.f,z.k,z.a,z.d,z.tool].join('')).join('.');
  const attic=(s.vows35||[]).filter(v=>v.f<f).map(v=>[v.f,v.k,v.d,v.p,+v.early].join('')).join('.');
- return [replies,attic,s.sign,seq(f).map(i=>s.pins[i]||0).join('.'),f>4?s.seat:''].join('/')
+ return [replies,attic,s.sign,seq(f).map(i=>s.pins[i]||0).join('.'),f>4?s.seat:''].join('/')+(trip?'/clock/'+trip:'')
 }
 function chapter35(run){
  if(run.geometry!==2)return makeFloor(run.seed,run.floor);
@@ -4624,6 +4642,8 @@ function chapter35(run){
 function conductor35(run,base){
  if(!weave35(run))return base;
  const s=run.story,first=s.traces.filter(z=>z.a===0&&z.d>=0&&z.f<run.floor);
+ const trip=pathKey37(run);
+ if(trip)base=(base+route37(run.floor,s)+1)%4;
  if(!first.length)return base;
  const lead=first[(run.floor-1)%first.length];
  const votes=s.traces.filter(z=>z.f<run.floor&&z.d>=0&&z!==lead).reduce((q,z)=>q+z.k+1+z.d*3,0);
@@ -5130,9 +5150,9 @@ const captions36=['放学以后 · 两道影子','值日结束 · 没锁的门',
  '天亮了 · 楼下的声音','再睡五分钟 · 不肯走的钟','想起来了 · 缝歪的那一针','晚安 · 星星回家'];
 const artwork36=i=>'still/'+i;
 const roomStill36=v=>v.k===0?artwork36(2+v.d):'route/'+v.k;
-const finale36=id=>({0:4,1:5,2:6,3:1,5:7,6:0,8:0,17:2})[id];
+const finale36=id=>({0:4,1:5,2:6,3:1,5:7,6:0,8:0,17:2,18:8,19:9,20:10})[id];
 function still36(i,x,y,width,height){
- if(lens32(i<4?'evening':'morning',x,y,width,height,i%4))return;
+ if(lens32(i<4?'evening':i<8?'morning':'minute',x,y,width,height,i%4))return;
  rect(x,y,width,height,gradient(y,height,'#172336','#282838','#111622'));
  if(width>240)text(captions36[i],x+width/2,y+height*.5,20,stock32.milk)
 }
@@ -5479,6 +5499,7 @@ function chapterCoda36(v,win){
 // The diary and ending replay use the result saved at the moment of choice.
 // The original six endings now recall the evidence that made them possible.
 function lastMemory36(id){
+ if(id>=18)return finalThread37(id,1);
  const s=g.story;
  if(id===2)return s.seat==='wait'?'第六封信里的人，这回就坐在我身边。':'最后一封信拆开时，信封里掉出五分钟的铃声。';
  if(id===3)return g.rules[0]===0?'擦下来的粉笔字，像第一场梦里的回弹一样跳回黑板。':'写完校规，我把迟到那一栏轻轻划掉了。';
@@ -5498,6 +5519,7 @@ function lastMemory36(id){
  return binding34(id)||storyInsight()
 }
 function lastWhisper36(id){
+ if(id>=18)return finalThread37(id,2);
  const s=g.story,goal=storyPromise();
  if(id===1)return '我留了半边枕头。这五分钟，换我陪他等。';
  if(id===15||id===16){
@@ -5533,6 +5555,7 @@ function carried36(f){
  ][f-2][prev.k]
 }
 function lastDoor36(id){
+ if(id>=18)return finalThread37(id,0);
  const s=g.story;
  if(id>=8&&id<=13){
   const z=heard34(id-8)[0];
@@ -5548,6 +5571,1471 @@ function lastDoor36(id){
   return '从'+chapters32[doors[0].f]+'到'+chapters32[doors.at(-1).f]+'，墙后有 '+doors.length+' 间屋子记得我们。'
  }
  return storyReturn()
+}
+
+// Ambient stories are painted on the same 640×360 pixel grid as the room.
+// Draw directly after worldBase(), before the contrast wash, doors and rewards.
+// Only the room clock advances them. They never consume a gameplay random number.
+function atmosphere37(){
+ const f=g.floor;
+ if(!c.scene||!f||f>5)return;
+ const r=route37(),seed=(c.deco||0)>>>0,again=c.visits>1,calm=!w.attacking;
+ const t=w.t,off=(seed%293)/43,s=t+off,round=Math.round,si=Math.sin,co=Math.cos;
+ const pane='#151a2d',night='#100d24',creamLight='#ffebbb';
+ const hue=['#ffbe68','#7ddae9','#df9fc4'][r]||creamLight;
+ const wash=calm?1:.62;
+ const pixel=(x,y,a,b,col)=>rect(round(x),round(y),a,b,col);
+ const circleAngle=(x,y,rad,a)=>[x+rad*si(a),y-rad*co(a)];
+ const clip=(x,y,a,b)=>{ctx.beginPath();ctx.rect(x,y,a,b);ctx.clip()};
+ ctx.save();ctx.scale(2,2);ctx.imageSmoothingEnabled=false;ctx.lineCap='butt';
+ // A tiny, repeated cutout. Returning to a room reverses the direction it faces.
+ function pupil(x,y,flip,opacity,raised=false){
+  const body=sprite('37/window/'+Number(raised),32,()=>{
+   const d='#18172a';
+   rect(-5,-13,9,2,d);rect(-6,-11,12,9,d);rect(-7,-8,2,4,d);
+   rect(-4,-3,8,3,d);rect(-6,0,12,13,d);rect(-8,3,3,10,d);
+   rect(-6,1,7,2,'#465369');rect(-6,4,2,8,'#374056');
+   if(raised){rect(4,1,6,2,d);rect(8,-4,2,6,d);rect(7,-7,4,4,d);rect(9,-9,2,3,d)}
+   else rect(5,2,3,10,d);
+   rect(-4,-12,6,1,'#554557');rect(5,-7,2,3,d);
+  });
+  ctx.save();ctx.globalAlpha*=opacity;blit(body,x,y,32,flip);ctx.restore()
+ }
+ if(f===1){
+  // One half-open display remains lit. Footprints creep towards it on the
+  // glassy floor, but no one has stepped out of the shop.
+  const left=(seed%2===0)!==again,xx=left?121:520;
+  const side=left?1:-1;
+  ctx.save();clip(xx-34,14,68,39);
+  rect(xx-34,14,68,39,gradient(14,40,'#182137','#28384c','#5b5261'));
+  light(xx,22,35,hue,.56);
+  rect(xx-24,14,47,2,hue);rect(xx-20,15,39,1,creamLight);
+  // Behind the shutters, the second silhouette appears only with a joint receipt.
+  if(r!==1)pupil(xx+side*(r===2?12:4),41,!left,.96,r===2&&again);
+  if(r===0)pupil(xx+side*22,39,left,.91,again);
+  if(r===1){
+   const bag=xx+side*13;
+   rect(bag-4,27,8,2,'#262338');rect(bag-4,28,2,4,pane);rect(bag+2,28,2,4,pane);
+   rect(bag-8,31,16,13,'#2a374a');rect(bag-6,32,12,2,hue+'b1');rect(bag+1,36,8,5,'#a9a083')
+  }
+  for(let i=0;i<3;i++)poly([xx-30+i*23,16,xx-24+i*23,16,xx-40+i*23,51,xx-46+i*23,51],'#faffff18');
+  const closed=5+round((1-co(Math.min(1,t/3)*PI))*5)+(again?4:0);
+  rect(xx-34,13,68,closed,'#465369');
+  for(let i=1;i<closed;i+=3)rect(xx-34,13+i,68,1,'#748092');
+  rect(xx-34,13+closed,68,2,pane);rect(xx-34,50,68,3,'#161528');
+  ctx.restore();
+  rect(xx-side*18-9,36,18,14,pane);rect(xx-side*18-8,37,16,12,hue+'36');
+  for(let j=0;j<2;j++)pixel(xx-side*18-6,40+j*5,12-j*3,2,hue);
+  ctx.save();ctx.globalAlpha=wash;
+  // Fluorescent strips reflect in only a few tiles under each storefront.
+  for(const x of [120,200,440,520]){
+   const tint=x===xx?hue:x===120||x===520?'#81cbbf':'#ad9dcf';
+   const depth=x===xx?132:67;
+   const grad=gradient(58,depth,tint+(x===xx?'49':'22'),tint+'00');
+   poly([x-29,58,x+27,58,x+44,58+depth,x-45,58+depth],grad);
+   for(let j=0;j<4;j++)rect(x-25+j*14,59,3,depth*.62,grad);
+   light(x,62,x===xx?76:44,tint,x===xx?.3:.16)
+  }
+  ctx.restore();
+  if(calm){
+   const ox=xx+side*15;
+   for(let n=0;n<(r===0?2:1);n++)for(let j=0;j<10;j++){
+    const u=r===2?9-j:j,alpha=clamp(t*3-j*.7+.45,0,1);
+    if(!alpha)continue;
+    const x=ox+side*(u*8+7*si(u*.52)+n*23+(u%2?4:-4));
+    const y=76+u*14+n*3;
+    local(x,y,side*2.56+(j%2?.1:-.1),n?.84:1);
+    ctx.globalAlpha*=alpha*(.7+si(s+j*.23)*.17);
+    ellipse(0,0,2.6,3.9,'#161527bf');rect(-2,5,4,2,night+'99');
+    rect(-2,-2,1,4,hue+'68');rect(-2,7,4,1,hue+'51');end()
+   }
+  }
+ }else if(f===2){
+  // Wind direction and the number of travelling letters match the postal route.
+  const way=r===1?-1:1;
+  for(const x of [16,624]){
+   const near=x===16?1:-1;
+   light(x,128,103,hue,.24);
+   for(let i=0;i<6;i++){
+    const y=75+(i*83+off*21+t*(i%2?4:7))%280;
+    const u=x+8*si(s*.42+i);
+    const tone=y<107?'#ffedd42a':'#ffd9b535';
+    ellipse(u,y,31,7,tone);ellipse(u+5*near,y-6,13,8,tone);ellipse(u-11*near,y-4,12,7,tone)
+   }
+  }
+  const post=way>0?33:607;
+  local(0,39);
+  rect(post-2,17,3,62,pane);rect(post,19,1,59,'#d99173');
+  rect(post-3,16,6,3,pane);rect(post-2,15,4,3,hue);
+  line(post+1,22,post+way*9,21,pane,1);line(post+1,22,post+way*9,31,pane,1);
+  for(let i=0;i<9;i++){
+   const yy=22+i*.46+si(s*3.7-i*.5)*(1+i*.21);
+   pixel(post+way*(10+i*4)-2,yy-1,4,12-i,pane);
+   pixel(post+way*(10+i*4)-2,yy,4,10-i,i%2?creamLight:r===1?'#4b88b3':'#cd6654')
+  }
+  end();
+  // The edge of each rooftop casts a cool moving band of cloud shadow.
+  ctx.save();clip(44,63,551,247);ctx.globalAlpha=wash;
+  for(let i=0;i<3;i++){
+   const x=way>0?-94+(s*12+i*295)%877:717-(s*12+i*295)%877,y=102+77*i;
+   ellipse(x,y,124,25,'#21234a18',null,0,-.15);
+   ellipse(x+22,y-21,55,21,'#22254213',null,0,-.15)
+  }
+  ctx.restore();
+  // Lifting letters steer well clear of the walking surface.
+  for(let j=0;j<(r===2?2:1);j++){
+   const lane=way*(j?-1:1);
+   const x=round(320+lane*((s*31+j*148)%705-353)),y=round(j?307+si(s*1.4)*7:60+7*si(s*1.3));
+   for(let i=0;i<3;i++)pixel(x-lane*(26+i*10),y+3*i-4,11+i*6,1,'#ffeccb69');
+   local(x,y,.17*si(s*2+j));ctx.globalAlpha*=.95;
+   rect(-10,-6,21,13,pane);rect(-9,-5,19,11,r===1?'#b4d9e0':'#f3d6a0');
+   poly([-9,-4,0,1,9,-4],null,'#9a6354',1.4,false);rect(-1,0,3,3,r===1?'#4572a1':'#ba4151');
+   rect(5,-4,4,3,r===1?'#4572a1':r===0?'#d78d42':'#8b809b');
+   if(r===2)rect(1,-4,3,3,'#c67272');
+   end()
+  }
+  if(calm&&again){
+   const x=way>0?493:147;
+   clip(x-14,22,29,22);pupil(x,36,way<0,.77,true)
+  }
+ }else if(f===3){
+  // A slowly turning carousel of shadows, projected by the same corner
+  // light that starts the mirror puzzle. The floor is flat and walkable.
+  const ax=[59,581,320][r],ay=[128,128,324][r];
+  const lamp=['#f8b84f','#86d6fa','#91dfc1'][r];
+  ctx.save();clip(40,58,560,267);ctx.globalAlpha=wash;
+  const beam=ctx.createLinearGradient(ax,ay,320,192);
+  beam.addColorStop(0,lamp+'4b');beam.addColorStop(.8,lamp+'0c');beam.addColorStop(1,lamp+'00');
+  poly(r===2?[ax-9,ay,ax+9,ay,417,151,226,151]:[ax,ay-9,ax,ay+8,320,267,320,111],beam);
+  const angle=s*(r===1?-.175:.175),dim=calm?1:.52;
+  const horse=sprite('37/gallop',68,()=>{
+   const shadow='#160f25';
+   rect(-1,-28,2,50,shadow);
+   poly([-18,-3,-17,-10,-12,-17,-10,-23,-7,-18,-3,-17,1,-10,-2,-1,11,-3,16,-1,21,8,18,10,13,5,10,6,9,12,14,17,10,17,5,12,5,6,-5,5,-6,10,-11,13,-11,18,-15,18,-15,10,-11,6,-11,-5,-15,-2],shadow);
+   rect(-19,18,37,3,shadow);rect(-16,21,31,2,shadow)
+  },false);
+  for(let j=0;j<4;j++){
+   const a=angle+j*PI*.5,b=320+si(a)*122,d=192+co(a)*91;
+   ellipse(b+2,d+13,28,5,'#190c202d');
+   ctx.globalAlpha=wash*dim*.53;blit(horse,b,d,52,co(a)<0);
+   ctx.globalAlpha=wash
+  }
+  // Each ride leaves one differently shaped brass inlay on the wood.
+  for(let j=0;j<4;j++){
+   const a=(j+.5)*PI/2,x=round(320+si(a)*87),y=round(192+co(a)*87),brass=lamp+'74';
+   if(r===0)star(x,y,7,brass,5,.5);
+   else if(r===1)moon(x,y,6,brass);
+   else poly([x-8,y,x-4,y+5,x+4,y+5,x+8,y,x-4,y,x,y-6,x+4,y],brass)
+  }
+  ctx.restore();
+  for(let j=0;j<19;j++){
+   let k=(j*29+seed%17)%537,x=52+k;
+   const y=56+(j%3===0?1:0);
+   const intensity=.45+.33*si(s*2.1+j);
+   light(x,y,20,lamp,intensity);rect(x-1,y-1,3,3,creamLight);
+   light(640-x,327,13,lamp,intensity*.85)
+  }
+  for(const x of [211,426])light(x,34,43,lamp,.28+si(s*1.6)*.08);
+  if(calm&&(again||c.scene==='mirror')){
+   let left=!(seed%2),x=left?18:620;
+   ctx.save();clip(x-13,116,26,38);
+   pupil(x+round((320-p.x*.5)*.014),142,left,.68,true);ctx.restore()
+  }
+ }else if(f===4){
+  // The compartment windows throw short slanted shadows down the aisle.
+  const stopped=c.scene==='station',nightRide=c.scene==='tunnel'||c.weather==='night';
+  const tone=nightRide?'#83a4e2':'#ffd28a';
+  const trainTime=stopped?0:s*61,waiting=(seed%2)===0?1:6,dir=waiting===1?1:-1;
+  const shade=gradient(60,165,tone+'53',tone+'00');
+  for(let j=0;j<8;j++){
+   const x=j*80+40;
+   const phase=((trainTime+80*j)%279+279)%279;
+   const strength=stopped?.5:.3+.67*(1-Math.abs(phase-139)/140);
+   const lean=nightRide?32:51;
+   ctx.save();ctx.globalAlpha=wash*strength;
+   for(let k of [-19,1]){
+    const b=x+k;
+    poly([b,59,b+16,59,b+16+lean,215,b+lean,215],shade)
+   }
+   light(x,59,45,tone,.3);ctx.restore();
+   ctx.save();clip(x-22,12,45,33);
+   if(!stopped){
+    const pole=x+23-round((trainTime*1.56+j*21)%108);
+    rect(pole,12,3,33,'#110e2487');rect(pole-6,16,14,2,pane);
+    for(let k=0;k<3;k++){
+     let z=x+23-round((trainTime*1.32+k*46)%119);
+     rect(z,29+k*4,k===1?8:4,1,tone+'96')
+    }
+   }
+   if(calm&&waiting===j){
+    pupil(x+dir*11,32,again!==(dir>0),.73,again);
+    if(again&&r===0)pupil(x-dir*10,36,dir<0,.52)
+   }
+   rect(x-2,12,3,33,'#242137');ctx.restore();
+   if(!stopped&&j>0&&j<7){
+    const sway=round(si(.9*s+.43*j)*2);
+    line(x,49,x+sway,63,pane,3);line(x,49,x+sway,63,'#b0896a',1);
+    poly([x+sway,60,x-6+sway,69,x+6+sway,69],null,pane,3);
+    poly([x+sway,60,x-6+sway,69,x+6+sway,69],null,'#dbb882',1.2)
+   }
+  }
+  // A star bag, trailing scarf or folded umbrella travels overhead.
+  const at=waiting*80+40+dir*19;
+  local(at,8,.035*si(s*1.6),1.15);
+  if(r===0){
+   rect(-12,-7,24,12,pane);rect(-11,-6,22,10,'#4d6771');star(0,-1,5,'#ffdb72',5,.48)
+  }else if(r===1){
+   poly([-22,-6,15,-6,18,12,10,12,8,-1,-22,0],'#ad3949',pane,1.2);
+   rect(10,7,7,1,'#f4ab77');rect(10,9,7,1,'#ff875e')
+  }else{
+   poly([-21,1,15,-6,15,3],'#4e92b4',pane,1.4);line(17,0,23,0,'#cd896a',2);
+   rect(19,-3,4,2,'#cd896a');rect(21,-3,2,3,'#cd896a');rect(3,-3,3,6,'#bfc6bd')
+  }
+  end()
+  // The weather has cleared everywhere except under the borrowed umbrella.
+  if(r===2)for(let i=0;i<4;i++){
+   const drop=(s*19+i*9)%31;
+   pixel(at-18+i*8,12+drop,1,4,'#a9e7ffd9')
+  }
+ }else if(f===5){
+  // The shadow hand ticks BACKWARDS. A half-second pause at each stop
+  // separates it from a continuous warning sweep in actual combat.
+  const brass=['#ffe6a4','#99d8e7','#efb4cd'][r]||creamLight;
+  const q=(5+t+seed%30),count=Math.floor(q),frac=q-count;
+  const angle=(3-count-Math.min(1,frac*4)**.56)*TAU/60;
+  const hand=(a,length,diam,col)=>{
+   local(320,192,a);
+   poly([-diam,13,-diam,-length*.5,-2*diam,-length*.57,0,-length,2*diam,-length*.57,diam,-length*.5,diam,13,0,18],col);
+   rect(-.7,-length*.71,1.4,length*.66,brass+'52');end()
+  };
+  ctx.save();ctx.globalAlpha=wash;
+  for(const sign of [-1,1]){
+   const x=320+sign*134;
+   const shaft=gradient(57,211,brass+'39',brass+'00');
+   for(const k of [-17,6])poly([x+k,58,x+k+17,58,x+k+17-sign*98,263,x+k-sign*98,263],shaft);
+   light(x,57,76,brass,.32)
+  }
+  for(let j=0;j<12;j++){
+   const a=j*PI/6,[x,y]=circleAngle(320,192,109,a);
+   const i=(j===3||j===6||j===9||j===0);
+   local(x,y,a);rect(-2,-4,5,9,brass+'46');rect(-1,-3,2,7,'#2e243f8e');
+   if(i)poly([-3,-5,0,-10,3,-5,0,-2],brass+'9c');
+   end()
+  }
+  // The companion's hand pauses on a different tick according to the ticket.
+  hand(angle,105,3.7,'#180f278e');
+  hand((15+r*6-count/12)*TAU/60,66,4.3,brass+'55');
+  if(r===0)hand(angle+.09,96,1.7,brass+'55');
+  if(r===2)hand(-angle,86,1.5,'#1d162c58');
+  circle(320,192,9,'#372440ac',brass+'85',2);circle(320,192,4,'#c2936a87');
+  ctx.restore();
+  for(let x of [211,433]){
+   let a=r===0||x===211?-angle:angle;
+   const [ax,ay]=circleAngle(x,30,16,a);
+   line(x,30,ax,ay,'#87475a',1.2);rect(x-1,29,3,3,'#b66c4f')
+  }
+ }
+ ctx.restore()
+}
+
+// One printed negative and six lockers. Only the player's actions are persisted.
+// The print and the contents of each locker can always be rebuilt from the seed.
+const counter37=(()=>{
+ const names=['帆布书包','双铃闹钟','收音机','小熊玩偶','保温壶','照相机'];
+ const marks=['星星','爱心','菱形','小花'];
+ const ink='#242735',ivory='#ffeaca',aqua='#aef6cf',brown='#4d382f';
+ const plans=new WeakMap(),notes=new WeakMap();
+ function plan(u,k){
+  const key=k.seed+'|counter|'+k.route;
+  if(plans.get(u)?.key===key)return plans.get(u);
+  const r=rng(key),goods=[],stubs=[];
+  for(const kind of shuffle(seq(names.length),r).slice(0,3)){
+   const [m,n]=shuffle(seq(4),r),s=choose([-1,1],r);
+   goods.push({kind,m,s},{kind,m:k.route===2?m:n,s:k.route===1?s:-s});
+   stubs.push(goods[goods.length-1-choose([0,1],r)])
+  }
+  const shelves=shuffle(goods,r),order=shuffle(stubs,r).map(v=>shelves.indexOf(v));
+  const data={key,shelves,order};plans.set(u,data);return data
+ }
+ function current(u){return Number.isInteger(u.claim37)&&u.claim37>=0&&u.claim37<3?u.claim37:0}
+ function select(u,i,slot){
+  const k=kit37(),{order,shelves}=plan(u,k),j=current(u),correct=order[j];
+  if(slot!==j||order.slice(0,j).includes(i))return;
+  if(i===correct){
+   if(j===2){solved37();return}
+   u.claim37=j+1;notes.set(u,{i,until:clock+1.35,pass:true,msg:j?'第三张单子是明天的。':'柜子里又吐出一张单子。'})
+  }else{
+   const a=shelves[i],b=shelves[correct];
+   const msg=a.kind!==b.kind?'轮廓不同。再看一眼。':a.m!==b.m?'补丁的形状没对上。':k.route===2&&!k.item?'反印要换个方向看。':'留意补丁在哪一边。';
+   notes.set(u,{i,until:clock+1.7,msg})
+  }
+ }
+ function mark(m,x,y,stamp){
+  local(x,y);
+  const cloth=stamp?'#f6e1b6':'#fff0ce';
+  circle(0,0,17,cloth,ink,1.8);
+  ctx.setLineDash([2.3,3.3]);circle(0,0,14.3,null,'#8c6852',1.2);ctx.setLineDash([]);
+  const col=stamp?'#643529':['#da8527','#c04343','#256594','#1d8068'][m];
+  if(m===0)star(0,0,12,col,5,.46,-PI/2);
+  else if(m===1){
+   circle(-4,-3.5,5.7,col);circle(4,-3.5,5.7,col);
+   poly([-9.4,-1.6,0,10,9.4,-1.6],col)
+  }else if(m===2)poly([0,-12,9,0,0,12,-9,0],col);
+  else{for(let i=0;i<5;i++)circle(Math.cos(i*TAU/5)*6,Math.sin(i*TAU/5)*6,4.8,col);circle(0,0,3,cloth)}
+  end()
+ }
+ // Objects share outlines with the carbon copies, including asymmetric details.
+ function object(o,x,y,scale,stamp=false,mirror=false,faded=false){
+  local(x,y,0,scale);if(mirror)ctx.scale(-1,1);
+  const C='#35454a',edge=stamp?C:ink,paint=c=>stamp?C:c;
+  const b=(x,y,w,h,r,c,sw=2.6)=>box(x,y,w,h,r,paint(c),edge,sw);
+  const e=(x,y,r,c,sw=2.6)=>circle(x,y,r,paint(c),edge,sw);
+  const d=(x,y,x1,y1,c,a=3)=>line(x,y,x1,y1,paint(c),a);
+  let dx=23,dy=9;
+  if(o.kind===0){
+   b(-19,-54,38,26,9,'#375061',4);b(-52,-8,104,50,8,'#37536a');
+   b(-44,-42,88,90,17,'#4e7f91');b(-40,-40,80,51,12,'#70a2ad');
+   d(-33,-29,27,-29,'#ecd5aa',2);d(24,-26,24,-19,'#f3c35d',5);
+   b(-35,10,70,31,7,'#416175');b(-7,3,15,19,3,'#b97c44');
+   dx=21;dy=19
+  }else if(o.kind===1){
+   for(let s of [-1,1]){
+    d(25*s,26,32*s,49,edge,10);d(25*s,26,32*s,48,'#eda964',5);
+    local(s*32,-37,s*.51);b(-18,-11,36,19,9,'#bd503f');d(-10,-6,3,-6,'#ffa775',3);end()
+   }
+   b(-6,-53,12,15,3,'#c68548');e(0,3,44,'#bc5044');e(0,3,36,'#ffe3a8');
+   for(let i=0;i<12;i++)circle(31*Math.sin(i*PI/6),3+31*Math.cos(i*PI/6),1.7,edge);
+   d(0,3,13,-5,edge,5);d(0,3,-4,-20,edge,3);e(0,3,3,'#d85148',1);
+   dx=21;dy=20
+  }else if(o.kind===2){
+   d(43,-23,65,-54,edge,5);e(65,-54,3,'#b9beb3',2);
+   b(-39,-46,78,34,6,'#734535');b(-31,-38,62,24,2,'#263443');
+   b(-64,-28,128,76,8,'#b56e3b');b(-59,-23,118,65,5,'#efbc6c',1.6);
+   b(-53,-17,106,14,2,'#385457',1.6);
+   for(let i=-47;i<48;i+=8)d(i,-14,i,(i+47)%16?-10:-6,'#e6d4a2',1.4);
+   d(19,-16,19,-4,'#ff9d6d',3);
+   for(let i=4;i<38;i+=6)d(-47,i,10,i,'#49393d',3);
+   e(36,19,16,'#644442');e(36,19,9,'#e2ac67',1.5);dx=33;dy=18
+  }else if(o.kind===3){
+   for(let s of [-1,1]){e(26*s,-38,16,'#b06e39');e(26*s,-38,9,'#e9ae77',1);e(32*s,13,15,'#b87843')}
+   e(0,15,32,'#ca874b');e(0,14,23,'#f7cb8d',1.6);e(0,-20,31,'#de9854');
+   for(let s of [-1,1]){e(27*s,36,16,'#b0723a');e(27*s,38,9,'#efbf87',1);circle(11*s,-23,3.3,edge)}
+   ellipse(0,-12,12,8,paint('#f8d69a'));circle(0,-16,4,edge);d(0,-15,0,-10,edge,1.7);
+   b(-22,6,44,8,3,'#b14243',1.3);dx=22;dy=17
+  }else if(o.kind===4){
+   b(8,-26,45,57,15,'#e7d5c0');b(14,-15,28,35,7,'#444a53',1);
+   b(-23,-55,46,24,5,'#704637');b(-33,-47,66,97,10,'#ad4b3e');
+   b(-33,-30,66,65,6,'#548073');d(-24,-22,-24,23,'#83b6a0',4);
+   for(let y of [-37,40])d(-29,y,29,y,'#f4d793',3);dx=14;dy=8
+  }else{
+   b(-30,-39,57,28,6,'#d1b07b');b(34,-38,18,13,3,'#b55439');
+   b(-60,-28,120,70,8,'#726171');b(-60,-28,120,20,4,'#d5b881');
+   b(-12,-34,24,14,2,'#354551',2);
+   e(0,10,30,'#dbbb81');e(0,10,24,'#343344');e(0,10,15,'#475868');
+   circle(-5,4,5,paint('#98c3c0'));d(-51,-18,-37,-18,'#996845',4);dx=39;dy=16
+  }
+  if(faded){
+   ctx.save();ctx.globalAlpha=.82;
+   for(let j=0;j<6;j++)line(-72,-50+j*9,70,-26+j*9,'#ecdbb9',5+j%2);
+   ctx.restore()
+  }
+  mark(o.m,dx*o.s,dy,stamp);end()
+ }
+ function draw(u){
+  const k=kit37(),{order,shelves}=plan(u,k),j=current(u),goal=order[j],obj=shelves[goal],n=notes.get(u),note=n?.until>clock?n:null;
+  const mirror=k.route===2&&!k.item,fade=k.route===1&&!k.item;
+  const pulse=.5+.5*Math.sin(clock*4.5);
+  ctx.save();
+  box(54,153,767,426,11,gradient(153,426,'#506965','#254344','#193638'),'#94ab93',2);
+  box(64,162,747,405,7,null,'#11272c',3);
+  rect(75,212,724,2,'#8fb4a055');
+  for(let x of [79,798])for(let y of [177,552]){circle(x,y,5,'#91a894','#2b3b3c');line(x-2,y+2,x+2,y-2,'#304646',1.4)}
+  for(let x=99;x<146;x+=11)box(x,176,6,23,3,'#172a2a','#6c8881',1.5);
+  text('对照右侧寄存单，点选失物',171,188,26,'#fff0ca','left',650);
+  box(635,168,144,37,5,'#142b2e','#7a9487',1.5);
+  text('已领  '+j+' / 3',707,188,22,aqua);
+  shelves.forEach((o,i)=>{
+   const left=89+i%3*237,top=224+Math.floor(i/3)*169,x=left+112,y=top+77;
+   const taken=order.slice(0,j).includes(i),wrong=!note?.pass&&note?.i===i,help=k.help&&i===goal;
+   const lamp=k.item&&o.kind===obj.kind&&!taken;
+   const hot=hit('m37_'+i,left,top,223,155,()=>select(u,i,j),'第'+(i+1)+'柜，'+names[o.kind]+'，'+(o.s>0?'右':'左')+'边有'+marks[o.m],false,taken);
+   local(x+(wrong?Math.sin(clock*47)*3*Math.max(0,note.until-clock-1):0),y);
+   const edge=wrong?'#ffa48a':help?gold:hot?'#e9f5c9':'#799284';
+   box(-111,-77,223,155,5,'#233b3b',edge,help||hot||wrong?4:1.5);
+   box(-105,-71,210,139,4,gradient(-71,139,taken?'#142628':'#131f24',taken?'#213335':'#535449','#3c433c'),'#111d21',3);
+   rect(-103,41,206,24,'#4c3a2b');rect(-103,40,206,4,'#98754e');
+   poly([-103,41,-76,25,75,25,103,41],'#9d754650');
+   if(!taken){
+    const glow=lamp||help||hot;
+    poly([-54,-66,54,-66,93,41,-93,41],glow?'#fff7a432':'#ffeab114');
+    rect(-54,-67,108,4,glow?'#fff6b6':'#bfb39a');
+    ellipse(0,37,63,9,'#0e172278');object(o,0,-8,1);
+    poly([-99,-68,-61,-68,-99,-21],'#faffef0e');
+    if(help)star(83,13,11+3*pulse,'#ffe79d')
+   }else{
+    local(0,-6,-.12);box(-47,-23,94,46,4,null,'#9dd5ad',2);text('已领取',0,1,23,'#9dd5ad');end()
+   }
+   box(-95,44,48,24,3,'#e5c592','#291f28',1.4);text('0'+(i+1),-71,57,21,brown,'center',750);
+   box(64,46,32,19,4,'#172b29');circle(80,55,5.5,wrong?'#ff8064':help||lamp||taken?aqua:'#5a7268');
+   if(lamp||help)light(80,55,22,'#a2f2a6',.62);
+   end()
+  });
+  local(1032,362,-.012);
+  box(-181,-201,374,419,4,'#15181995');
+  box(-187,-205,374,417,4,gradient(-205,417,'#f4e9c8','#e7d3b1','#f6eccf'),'#ccb38c',2);
+  for(let i=-170;i<=170;i+=23){circle(i,-196,3.8,'#725f4e86');circle(i,202,3.8,'#725f4e86')}
+  text(['同名寄存单','褪色寄存单','玻璃上的反印'][k.route],-160,-153,26,brown,'left',780);
+  text('0'+(j+1),150,-153,26,'#97553d','right',800);
+  ctx.setLineDash([6,5]);line(-164,-125,164,-125,'#906e50',2);line(-164,102,164,102,'#906e50',2);ctx.setLineDash([]);
+  object(obj,0,-36,1.36,true,mirror,fade);
+  if(mirror)for(let a of [-132,87]){line(a,-94,a-32,15,'#fffaf6c7',5);line(a+10,-94,a-22,15,'#fffaf6c7',2)}
+  const hint=k.item?'同款柜子已经亮灯':mirror?'左右相反，别认错了':fade?'谁擦去了物品的名字？':'两个人，写了同一个名字。';
+  text(hint,0,62,23,brown,'center',630,fontCN,0,337);
+  const msg=k.help?'找第 '+(goal+1)+' 柜里的'+names[obj.kind]:note?.msg||(mirror?'看补丁的左右位置':fade?'比对剩下的轮廓和补丁':'看轮廓和补丁的形状');
+  text(msg,0,151,23,note&&!note.pass&&!k.help?'#9e3f31':'#2d5752','center',720,fontCN,0,337);
+  end();ctx.restore()
+ }
+ return {draw,solver:u=>'m37_'+plan(u,kit37()).order[current(u)]}
+})();
+function drawMarket37(u){counter37.draw(u)}
+function solverMarket37(u){return counter37.solver(u)}
+
+// A paper aeroplane crosses five banks of vanes. Columns always advance;
+// reaching the mailbox alone is insufficient if a postmark was missed.
+const airway37=(()=>{
+ const plans=new WeakMap(),flights=new WeakMap(),returns=new WeakMap();
+ const options=[[0,1],[0,1,2],[2,1]];
+ const blue='#1e3448',white='#fffae0',aqua='#a6f2df',red='#e18661';
+ const step=(r,a)=>options[r][a%options[r].length];
+ function itinerary(b,dials){
+  const rows=[b.start];
+  for(let i=0;i<5;i++){const r=rows[i];rows.push(step(r,dials[i*3+r]))}
+  const stamps=b.stamps.filter(i=>rows[i]===b.via[i]);
+  return {rows,stamps,landed:rows[5]===b.goal,ok:rows[5]===b.goal&&stamps.length===b.stamps.length}
+ }
+ // Dynamic programming gives an actual shortest set of taps, from any board
+ // state. Only a requested hint illuminates the next vane.
+ function solution(b,dials){
+  let next=seq(3).map(r=>r===b.goal?[]:null);
+  for(let i=4;i>=0;i--){
+   next=seq(3).map(r=>{
+    if(b.stamps.includes(i)&&b.via[i]!==r)return null;
+    const k=i*3+r;let best=null;
+    for(let a=0;a<options[r].length;a++){
+     const chain=next[step(r,dials[k]+a)];
+     if(chain&&(!best||chain.length+a<best.length))best=Array(a).fill(k).concat(chain)
+    }
+    return best
+   })
+  }
+  return next[b.start]
+ }
+ function plan(u,k){
+  const seed=k.seed+'|sky|'+k.route,key=seed+'|'+!!k.item;
+  if(plans.get(u)?.key===key)return plans.get(u);
+  const r=rng(seed),start=choose([0,1,2],r),via=[start];
+  for(let j=0;j<5;j++)via.push(choose(options[via[j]],r));
+  const stamps=k.route===2?[choose([1,2],r),choose([3,4],r)]:[choose([1,2,3,4],r)];
+  const b={key,start,goal:via[5],via,stamps,flip:k.route===1,accent:k.route===1?'#8bdafa':'#ffcc75'};
+  let best=[],cost=-1;
+  for(let j=0;j<48;j++){
+   const v=seq(15).map(i=>Math.floor(r()*options[i%3].length));
+   const steps=solution(b,v);
+   if(steps.length>cost){best=v;cost=steps.length}
+   if(cost>=3)break
+  }
+  b.initial=best;
+  if(k.item){
+   const path=solution(b,best);
+   for(const a of path.slice(0,Math.min(2,path.length-1)))best[a]=(best[a]+1)%options[a%3].length
+  }
+  plans.set(u,b);return b
+ }
+ function dials(u,b){
+  const vals=Array.isArray(u.vanes37)?u.vanes37:[];
+  return b.initial.map((v,i)=>(v+(Number.isInteger(vals?.[i])&&vals[i]>=0?vals[i]%options[i%3].length:0))%options[i%3].length)
+ }
+ function rotate(u,i){
+  if(flights.has(u))return;
+  if(!Array.isArray(u.vanes37))u.vanes37=seq(15).map(()=>0);
+  const v=u.vanes37;
+  v[i]=((Number.isInteger(v[i])&&v[i]>=0?v[i]:0)+1)%options[i%3].length;
+  returns.delete(u)
+ }
+ function launch(u,b){
+  if(flights.has(u))return;
+  returns.delete(u);
+  flights.set(u,{at:clock,path:itinerary(b,dials(u,b))})
+ }
+ const spot=(b,i,r)=>({x:b.flip?915-(i+1)*135:104+(i+1)*135,y:270+r*121});
+ function sky(b){
+  const dusk=b.flip;
+  box(54,151,911,429,12,gradient(151,429,...(dusk?['#163c5e','#456981','#87999f']:['#223e5c','#626482','#dc9a72'])),'#bed3cf',1.8);
+  ctx.save();ctx.beginPath();ctx.rect(58,200,903,374);ctx.clip();
+  const t=clock*(dusk?-1:1);
+  circle(dusk?268:719,346,92,dusk?'#dcf3ff26':'#ffce994a');
+  circle(dusk?268:719,346,81,dusk?'#d1e3ed43':'#ffeaba59');
+  for(let j=0;j<17;j++){
+   let x=65+(194*j+113)%876,h=22+(j*37)%113,y=579-h;
+   rect(x,y,53,h,'#34455d7c');rect(x+2,y-6,48,6,'#34455d7c');
+   if(j%3===1){line(x+20,y-31,x+20,y-5,'#2f3d56',2);circle(x+20,y-31,3,'#f28a7a')}
+   for(let i=0;i<8;i++)if(y+9+14*(i>>1)<573)rect(x+11+i%2*18,y+7+14*(i>>1),8,6,(i*7+j)%5?'#29324788':'#ffe29c9e')
+  }
+  for(let j=0;j<9;j++){
+   const x=((194*j+t*4)%1260+1260)%1260-106,y=276+(j*77)%351;
+   const m=j%2?'#fff5df1c':'#ffe0c723';
+   ellipse(x,y,99,14,m);ellipse(x-17,y-8,53,23,m);ellipse(x+28,y-6,29,18,m)
+  }
+  for(let i=0;i<37;i++){
+   const x=((51*i+18*t)%972+972)%972,y=234+(i*83)%332;
+   if(i%5)line(x,y,x+12+i%17,y,'#fffdf331',1.6);
+   else star(x,y,3+(i%2),'#fff5d9ad')
+  }
+  ctx.restore()
+ }
+ function flag(q,ok,col,number){
+  local(q.x,q.y);
+  // A postmark remains distinct even if the line crosses its lower edge.
+  const c=ok?'#a7f5cf':col;
+  circle(0,0,42,null,c,3.5);
+  for(let i=0;i<12;i++)arcLine(0,0,47,i*PI/6-.12,i*PI/6+.12,c,3);
+  line(22,-8,22,-55,blue,5);line(22,-8,22,-55,c,2);
+  poly([22,-54,61,-54,54,-41,61,-29,22,-29],c,blue,1.8);
+  if(ok)poly([30,-41,36,-35,46,-47],null,blue,3.8,false);
+  else text(number,38,-40,21,blue,'center',800);
+  end()
+ }
+ function plane(q,a=0,scale=1){
+  local(q.x,q.y,a,scale);
+  poly([-27,-20,34,0,-27,20,-15,0],white,blue,2.8);
+  poly([-15,0,-8,13,34,0],'#97b2cd',blue,1.6);
+  poly([-27,-20,-8,-4,34,0],'#ffe0a5',blue,1.5);end()
+ }
+ function mailbox(q,ok){
+  local(q.x,q.y);
+  box(-6,14,12,30,3,'#5b4450',blue,2);
+  box(-31,-34,62,63,10,ok?'#358e83':'#c76650',blue,3);
+  rect(-27,-21,54,4,'#ffd6a156');
+  box(-21,-17,42,7,3,blue);box(-17,-5,34,22,2,'#ffefcc',blue,2);
+  poly([-16,-4,0,9,16,-4],null,blue,2,false);
+  end()
+ }
+ function draw(u){
+  const kit=kit37(),b=plan(u,kit),d=dials(u,b),a=itinerary(b,d),flight=flights.get(u);
+  const progress=flight?clamp((clock-flight.at)/1.06,0,1):0;
+  if(flight&&progress===1&&!flight.path.ok){
+   flights.delete(u);returns.set(u,clock+2);return draw(u)
+  }
+  const hints=solution(b,d),hint=kit.help?hints[0]:-1;
+  const path=[spot(b,-1,b.start),...a.rows.map((r,i)=>spot(b,i,r))];
+  const accent=b.accent,ink='#1a3146';
+  ctx.save();sky(b);
+  text('点圆盘转风向，让纸飞机经过旗子，再飞进信箱',78,182,25,white,'left',650,fontCN,0,747);
+  text(b.flip?'←  逆风':b.stamps.length===2?'双邮戳  →':'暖风  →',934,182,23,accent,'right',750);
+  line(78,207,941,207,'#c4ddd79b',1.6);
+  ctx.setLineDash([5,9]);
+  for(let i=0;i<5;i++){const x=spot(b,i,0).x;line(x,235,x,551,'#dbedfe42',1.8)}
+  ctx.setLineDash([]);
+  for(let i=0;i<6;i++){
+   const p=path[i],q=path[i+1],a=dir(p,q),v=polar(p,a,30),z=polar(q,a+PI,26);
+   line(v.x,v.y,z.x,z.y,'#15253b8a',9);
+   line(v.x,v.y,z.x,z.y,accent,4.2);
+   const f=(clock*.95+i*.23)%1;
+   circle(mix(v.x,z.x,f),mix(v.y,z.y,f),3.9,white)
+  }
+  const wrong=path[6];if(!a.landed){
+   circle(wrong.x,wrong.y,17,'#3d3649',red,2);
+   for(let s of [-1,1])line(wrong.x-7,wrong.y+7*s,wrong.x+7,wrong.y-7*s,'#ffbe9f',3)
+  }
+  for(let i=0;i<5;i++)for(let r=0;r<3;r++){
+   const q=spot(b,i,r),index=i*3+r,on=a.rows[i]===r,mark=b.stamps.includes(i)&&b.via[i]===r;
+   const hot=hit('p37_'+index,q.x-51,q.y-49,102,98,()=>rotate(u,index),'第'+(i+1)+'排风向盘，第'+(r+1)+'格',false,!!flight);
+   if(index===hint){light(q.x,q.y,78,'#ffe196',.85);circle(q.x,q.y,52+3*Math.sin(clock*4),null,'#fff9d7',3)}
+   if(mark)flag(q,on,accent,b.stamps.indexOf(i)+1);
+   const next=step(r,d[index]),angle=Math.atan2((next-r)*121,b.flip?-135:135);
+   local(q.x,q.y);
+   circle(0,4,34,'#263148b0');
+   circle(0,0,34,hot||index===hint?white:on?accent:mark?'#3d4a5a':'#263e53',ink,2.4);
+   circle(0,0,29,null,on||hot||index===hint?'#6a543e88':'#92adb4',1.8);
+   ctx.rotate(angle);
+   poly([-17,-5,3,-5,3,-14,21,0,3,14,3,5,-17,5,-12,0],on||hot||index===hint?blue:white);
+   end()
+  }
+  mailbox(spot(b,5,b.goal),a.ok);
+  const launchPoint=path[0];circle(launchPoint.x,launchPoint.y,36,ink,'#dce1cd',2);
+  if(flight){
+   const i=Math.min(5,Math.floor(progress*6)),p=path[i],q=path[i+1],t=progress*6-i;
+   const here={x:mix(p.x,q.x,t),y:mix(p.y,q.y,t)};
+   light(here.x,here.y,65,'#ffe8aa',.7);plane(here,dir(p,q),1.17)
+  }else plane(launchPoint,b.flip?PI:0,.83);
+  box(978,151,246,429,12,gradient(151,429,'#efdeb7','#fff3d6','#dbbe8f'),'#fee9bc',1.6);
+  for(let y of [163,568])for(let i=0;i<12;i++)line(991+19*i,y+4,998+19*i,y-3,i%2?'#55839b':'#ce6952',5);
+  text('云城挂号信',1101,202,27,blue,'center',760);
+  line(1000,227,1202,227,'#765e448f',1.7);
+  text('邮戳   '+a.stamps.length+' / '+b.stamps.length,1101,263,25,blue);
+  text(a.landed?'已对准信箱':'未对准信箱',1101,305,24,a.landed?'#22695f':'#87443b');
+  ctx.setLineDash([5,6]);line(1000,337,1202,337,'#765e448f',1.8);ctx.setLineDash([]);
+  const ret=returns.get(u)>clock;
+  const note=flight?'纸飞机出发了':a.ok?'风向刚好，放飞吧':kit.help?'转动发光的圆盘':ret?(a.landed?'信上少了邮戳':'风把信吹偏了'):kit.item?'已调好一段风向':'沿亮线看航向';
+  text(note,1101,379,22,blue,'center',660,fontCN,0,215);
+  text(flight?'别把它叫回来。':a.ok?'他会收到的。':a.stamps.length!==b.stamps.length?'先收齐小旗邮戳':'终点对准信箱',1101,423,21,'#5b5352','center',580,fontCN,0,216);
+  const hot=hit('p37_send',996,463,210,81,()=>launch(u,b),'放飞纸飞机',false,!!flight);
+  box(996,468,210,80,9,'#a07b59');
+  box(996,463,210,80,9,hot?'#24596c':a.ok?'#27695d':'#344b60',ink,2.4);
+  plane({x:1041,y:503},-.27,.67);
+  text(flight?'飞行中':'放飞',1132,505,27,white,'center',720);
+  ctx.restore();
+  if(flight&&progress===1){flights.delete(u);solved37()}
+ }
+ function solver(u){
+  if(flights.has(u))return null;
+  const b=plan(u,kit37()),next=solution(b,dials(u,b))[0];
+  return next===undefined?'p37_send':'p37_'+next
+ }
+ return {draw,solver}
+})();
+function drawPost37(u){airway37.draw(u)}
+function solverPost37(u){return airway37.solver(u)}
+
+// The park and the train share a skyline. Only small, portable snapshots of
+// player decisions go into the save. Puzzle RNG never advances combat RNG.
+function wheel37(x,y,r,t,bg){
+ local(x,y,0,r/90);
+ const rail='#c88a78',lit='#fee5a2';
+ for(let s of [-1,1]){
+  line(0,0,s*53,121,bg,10);line(0,0,s*53,121,rail,2)
+ }
+ circle(0,0,90,null,bg,6);circle(0,0,90,null,rail,2);
+ circle(0,0,78,null,rail,1.8);
+ for(let i=0;i<12;i++){
+  let a=i*PI/6+t*.035,dx=Math.cos(a),dy=Math.sin(a);
+  let u=dx*89,v=dy*89;
+  line(0,0,u,v,rail,1.4);line(u,v,Math.cos(a+.26)*78,Math.sin(a+.26)*78,rail,1);
+  circle(dx*78,dy*78,2.2,lit);
+  box(u-9,v+4,18,14,4,bg,rail,1.5);
+  rect(u-6,v+7,12,6,i%4===0?'#947c7a':lit);
+  box(u-12,v+1,24,5,2,i%2?'#a9505a':'#468083');
+  circle(u,v,2,lit)
+ }
+ circle(0,0,10,bg,rail,2);star(0,0,7,lit,5,.48);
+ end()
+}
+function passMark37(k,x,y,r,color){
+ if(!k)star(x,y,r,color,5,.48);
+ else if(k===1)moon(x,y,r,color);
+ else {
+  local(x,y,0,r/19);
+  poly([-22,4,20,4,11,14,-11,14],color);
+  poly([-2,1,-19,1,-2,-15],color);
+  poly([1,-19,1,1,16,1],color);
+  end()
+ }
+}
+// Rays enter an 8 × 4 lattice. Directions 0..3 are up, right, down, left.
+// A slash swaps the low bit, a backslash swaps both bits. Travel stops
+// on the edge or on the correct gondola, regardless of the chosen solution.
+function ray37(b,bits=b.bits){
+ let x=b.src%8,y=b.src>>3,d=b.dir,trail=[b.src],seen=new Set(),notes=[];
+ for(let j=0;j<128;j++){
+  x+=DX[d];y+=DY[d];
+  if(x<0||x>=8||y<0||y>=4)return {trail,notes,d};
+  let v=y*8+x;
+  if(v===b.goal){trail.push(v);return {trail,notes,d,won:true}}
+  if(v===b.src||seen.has(4*v+d)){trail.push(v);return {trail,notes,d}}
+  seen.add(4*v+d);
+  const n=b.cells.indexOf(v);
+  if(n<0)continue;
+  notes.push(n);trail.push(v);d^=(bits>>n)&1?3:1
+ }
+ return {trail,notes,d}
+}
+function fair37(seed,route,item){
+ const rand=rng('lantern/four/'+seed+'/'+route);
+ // Lay out a guaranteed, non-crossing solution before scattering extra
+ // mirrors. Filter out starts solvable with just one arbitrary tap.
+ for(let attempt=0;;attempt++){
+  const cells=[],dir=[1,3,0][route];
+  let x,y,src,goal,right=0,d=dir;
+  function bend(i,j,next){
+   if((d^next)===3)right|=1<<cells.length;
+   cells.push(j*8+i);d=next
+  }
+  if(route<2){
+   x=route?7:0;y=Math.floor(rand()*4);src=x+8*y;
+   const path=shuffle([1,2,3,4,5,6],rand).slice(0,rand()<.74?4:6).sort((a,b)=>route?b-a:a-b);
+   for(let i=0;i<path.length;i+=2){
+    const row=choose(seq(4).filter(k=>k!==y),rand);
+    bend(path[i],y,row>y?2:0);bend(path[i],row,dir);y=row
+   }
+   goal=7-x+y*8
+  }else{
+   x=Math.floor(rand()*8);src=24+x;
+   for(let j of [2,1]){
+    const col=choose(seq(8).filter(k=>Math.abs(x-k)>1),rand);
+    bend(x,j,col>x?1:3);bend(col,j,0);x=col
+   }
+   goal=x
+  }
+  const count=cells.length;
+  let bits=right^((1<<count)-1);
+  if(item)bits^=1;
+  const b={cells,src,goal,dir,count,right,bits,turns:0};
+  // Dummy mirrors can never land on the intended ray.
+  const free=seq(32).filter(v=>v!==src&&v!==goal&&!cells.includes(v));
+  for(const v of shuffle(free,rand)){
+   if(attempt>18||cells.length>=count+2)break;
+   cells.push(v);
+   if(ray37(b,right).notes.some(i=>i>=count)){cells.pop();continue}
+   if(rand()<.5)b.bits|=1<<(cells.length-1)
+  }
+  if(!ray37(b).won&&!cells.some((_,i)=>ray37(b,b.bits^(1<<i)).won))return b
+ }
+}
+function solverMirror37(u){
+ const b=u.mirror;
+ if(!b||ray37(b).won)return null;
+ // The first misaligned mirror lies on the visible ray, even after an
+ // arbitrary sequence of taps. Never suggest a disconnected mirror.
+ let j=ray37(b).notes.find(i=>i<b.count&&((b.bits^b.right)>>i&1));
+ return j==null?null:'r37glass'+b.cells[j]
+}
+function drawMirror37(u){
+ const {seed,route:k,help,item}=kit37(),b=u.mirror??=fair37(seed,k,item);
+ const t=clock,ray=ray37(b),hint=help?solverMirror37(u):null;
+ const col=['#ffe5a0','#a7e4ff','#a3efd8'][k],name=['纸星','纸月','纸船'][k],frame='#c89471';
+ const px=v=>446+(v%8)*104,py=v=>209+(v>>3)*104;
+ ctx.save();ctx.beginPath();ctx.roundRect(49,146,1182,439,16);ctx.clip();
+ rect(49,146,1182,439,gradient(145,440,'#191829','#33243e','#984c59','#231d33'));
+ for(let i=0;i<82;i++){
+  const x=60+(i*169%1143),y=155+(i*113%247);
+  if(i%5===0)star(x,y,3+Math.sin(2*t+i),cream);
+  else circle(x,y,1.2,'#fff7dcab')
+ }
+ light(268,266,139,'#ef9578',.26);
+ moon(292,219,25,'#ffe5bc');
+ wheel37(208,277,97,t,'#352238');
+ for(let i=0;i<9;i++){
+  const x=35+i*55,y=360+(i*176)%36;
+  poly([x-48,427,x,y,x+48,427],i%2?'#55314b':'#362039','#372336');
+  poly([x-15,423,x,y,x+14,423],'#8c495a');
+  line(x,y-21,x,y,'#e6b494');poly([x,y-21,x+17,y-16,x,y-11],i%2?cream:'#ed8166')
+ }
+ rect(49,340,342,245,gradient(340,245,'#19172400','#161524ef','#161524','#161524'));
+ text('末班座舱',79,411,24,'#ffefcf','left');
+ text('轻点镜片，把光引到',78,451,24,cream,'left');
+ passMark37(k,96,489,15,col);text('「'+name+'」座舱。',119,490,25,col,'left');
+ line(78,518,350,518,'#b986745a',1.5);
+ const tip=help?'点亮圈里的镜片':item&&!b.turns?'第一面镜已对准':!b.turns?'光从'+['左侧','右侧','下方'][k]+'照进来':'已转 '+b.turns+' 次  ·  不限次数';
+ text(tip,78,552,22,'#f5c9a9','left',550,fontCN,0,284);
+ box(386,149,839,432,13,'#171827e8',frame,2);
+ for(let i=0;i<32;i++){
+  const x=px(i),y=py(i);
+  box(x-48,y-48,96,96,13,i%2^(i>>3)%2?'#3d334f5b':'#512e4d4b','#c198b41a',1);
+  circle(x,y,3,'#e6bdae43');
+  for(let s of [-1,1])line(x+s*34,y-38,x+s*39,y-33,'#fcd4bc2e',1.5)
+ }
+ for(let i=0;i<39;i++){
+  const x=399+21.5*i;
+  for(let y of [154,576])circle(x,y,2.35,i%4===Math.floor(t*2)%4?cream:'#b47e61')
+ }
+ const path=ray.trail.map(v=>[px(v),py(v)]);
+ if(!ray.won&&ray.trail.at(-1)!==b.src){
+  const [x,y]=path.at(-1);
+  path.push([[x,1216,x,397][ray.d],[160,y,569,y][ray.d]])
+ }
+ for(let i=1;i<path.length;i++){
+  const [x,y]=path[i-1],[xx,yy]=path[i];
+  line(x,y,xx,yy,col+'1a',24);line(x,y,xx,yy,col+'45',11);
+  line(x,y,xx,yy,col,4.5);line(x,y,xx,yy,cream,2.1);
+  const span=Math.hypot(xx-x,yy-y);
+  for(let j=0;j<Math.round(span/89);j++){
+   const r=((t*1.15+j)%Math.round(span/89))/Math.round(span/89);
+   circle(mix(x,xx,r),mix(y,yy,r),4,cream)
+  }
+ }
+ if(!ray.won){
+  const [x,y]=path.at(-1);
+  light(x,y,47,col,.36);star(x,y,8,col)
+ }
+ for(let i=0;i<b.cells.length;i++){
+  const v=b.cells[i],x=px(v),y=py(v),id='r37glass'+v,lit=ray.notes.includes(i);
+  const hot=hit(id,x-49,y-49,98,98,()=>{
+   b.bits^=1<<i;b.turns++;
+   if(ray37(b).won)solved37()
+  },'转动镜片 '+(v+1));
+  circle(x,y,39,lit?col+'1f':'#221934aa',lit?col:hot?cream:'#98768a',2);
+  if(hint===id)circle(x,y,44+2*Math.sin(t*5),null,cream,4);
+  circle(x,y,34,null,'#e3c7ab46',1);
+  arcLine(x,y,32,-1.94,-1.48,'#ffeac27d',2);
+  local(x,y,b.bits>>i&1?PI/4:-PI/4);
+  box(-38,-10,76,20,6,'#1a1727','#cb8b59',2);
+  box(-34,-7,68,14,4,gradient(-7,14,'#f9ffff','#9bc5d9','#657799'));
+  for(let a of [-20,-8,15])poly([a,-6,a+6,-6,a-2,6,a-8,6],'#ffffffac');
+  for(let a of [-37,37])circle(a,0,5,frame,'#5b3643',1.7);
+  end();
+  if(lit)star(x,y,8,cream)
+ }
+ let x=px(b.src),y=py(b.src);
+ light(x,y,52,col,.35);
+ local(x,y,(b.dir-1)*PI/2);
+ box(-26,-18,30,36,7,'#543643',frame,3);
+ poly([-7,-13,26,-25,26,25,-7,13],'#a65550','#ffc087',2);
+ box(20,-23,10,46,4,col,cream,2);circle(-11,0,5,col);
+ poly([33,-9,44,0,33,9],col);end();
+ x=px(b.goal);y=py(b.goal);
+ light(x,y,54,col,.31);line(x,y-43,x,y-25,frame,4);
+ box(x-37,y-29,74,63,19,'#893e51','#f6ba86',3);
+ box(x-29,y-19,58,41,10,'#271e33',frame,1.7);passMark37(k,x,y,17,col);
+ box(x-41,y-33,82,12,5,'#bb5a57','#efb985',1.6);
+ for(let i=-3;i<=3;i++)circle(x+10*i,y-27,2.6,col);
+ ctx.restore();
+ box(49,146,1182,439,16,null,'#c29774',2)
+}
+// The stub lies under a keepsake on the original coach. In the second half
+// of this puzzle both the view and the side of the rabbit have to match.
+function trainPlan37(seed,k){
+ const rand=rng('carriage/five/'+seed+'/'+k),dest=choose([0,1],rand);
+ const side=choose([-1,1],rand);
+ return {dest,side,views:shuffle([0,1,2],rand),bags:shuffle([0,1,2],rand),
+  toys:[choose([1,1-side],rand),choose([1,1-side],rand)],mark:k,
+  car:2,found:false,note:'',wrong:-1}
+}
+function solverTrain37(u){
+ const b=u.train;if(!b)return null;
+ if(!b.found)return b.car!==2?'t37car2':'t37seat'+b.bags.indexOf(b.mark);
+ return b.car!==b.dest?'t37car'+b.dest:'t37seat'+(b.toys[b.dest]+b.side)
+}
+function luggage37(k,x,y,scale=1){
+ const dark='#17202c',outline='#ffe2ab';
+ local(x,y,0,scale);
+ if(k===0){
+  box(-14,-42,28,21,8,null,dark,9);box(-14,-42,28,21,8,null,'#8891a1',3);
+  box(-45,-10,90,48,9,'#243958',dark,3);
+  box(-37,-34,74,76,15,'#3c577e',dark,3);
+  box(-35,-33,70,29,12,'#6481a2','#243650',2);
+  line(-30,-13,29,-13,'#a0b4bd',2);
+  box(-30,0,60,33,6,'#304966',dark,2);
+  for(let i of [-21,21])box(i-4,-19,9,30,3,'#915345',dark,2);
+  star(0,11,21,'#ffca4b',5,.49,-1.7,cream,2)
+ }else if(k===1){
+  for(let i of [0,1]){
+   local(i?-14:26,i?-10:0,i?-.5:.24);
+   box(-14,-25,28,60,5,i?'#c43d43':'#aa3241',dark,2);
+   for(let j of [15,22])rect(-13,j,26,4,'#ffc579');
+   for(let j=0;j<7;j++)line(-12+j*4,33,-13+j*4,45-j%2*4,'#cb4850',3);
+   end()
+  }
+  local(-9,-8,-.17);
+  for(let j=0;j<2;j++){
+   box(-40,-9-15*j,82,26,10,j?'#ee655a':'#cf4345','#782631',2.5);
+   for(let a=-33;a<37;a+=7)line(a,-5-15*j,a-3,9-15*j,'#ffc09a72',2)
+  }
+  end()
+ }else if(k===2){
+  local(0,2,.03);
+  line(0,-48,0,34,dark,8);line(0,-48,0,34,'#e8ae66',4);
+  arcLine(-10,34,10,0,PI,dark,8);arcLine(-10,34,10,0,PI,'#e8ae66',5);
+  ctx.beginPath();ctx.moveTo(-56,2);ctx.bezierCurveTo(-51,-54,50,-54,56,2);
+  for(let j=0;j<4;j++)ctx.quadraticCurveTo(42-j*28,-12,28-j*28,2);
+  trace('#357cb6',dark,3);
+  poly([-28,0,-17,-27,0,-40,-8,-10,0,1],'#68c4ed');
+  poly([0,-40,18,-28,28,0,8,-8],'#62a5d8');
+  ellipse(-34,-21,7,3,'#d4eaff',null,0,-.58);end()
+ }else{
+  for(let s of [-1,1]){
+   ellipse(13*s,-37,9,23,'#f1dfb8',dark,2.5,.24*s);
+   ellipse(13*s,-38,4,14,'#d99983',null,0,.24*s)
+  }
+  ellipse(0,19,26,28,'#ccb797',dark,3);
+  for(let s of [-1,1])ellipse(19*s,38,13,10,'#eee2c4',dark,2.5,.21*s);
+  ellipse(0,-8,32,25,'#f1e3bd',dark,2.5);
+  for(let s of [-1,1]){circle(s*13,-11,3.4,dark);ellipse(s*20,-3,5,2,'#d9958d')}
+  poly([-4,-5,4,-5,0,-1],'#a45d5f');line(0,-1,0,3,dark,1.6);
+  poly([-15,13,0,18,15,13,15,28,0,21,-15,28],'#5772a7',dark,2);
+  circle(0,20,4,'#e2b360')
+ }
+ end()
+}
+function trainView37(scene,car,t){
+ // Landscapes sit behind three physical window frames. Keep one landmark
+ // fixed in the centre while rain, power poles and lights slide past.
+ const night='#0d1e31',edge='#846854',y=163;
+ ctx.save();ctx.beginPath();ctx.rect(407,y,801,147);ctx.clip();
+ rect(406,y,805,147,gradient(y,147,'#17253c','#40617d',scene===1?'#64819b':'#c07962'));
+ moon(1107,202,24,'#ffe3ad');
+ for(let i=0;i<21;i++){
+  let x=385+(i*139+t*9)%866,h=(i*39%43)+14;
+  rect(x,289-h,40,h+9,'#23304b');
+  for(let j=0;j<4;j++)if((j+i)%4)rect(x+4+(j%2)*22,293-h+(j>>1)*9,8,4,'#ffdf9669')
+ }
+ if(scene===0){
+  wheel37(808,234,56,t,night);
+  for(let i=0;i<6;i++){
+   const x=702+41*i,h=251+(i%3)*9;
+   poly([x-37,293,x,h,x+37,293],i%2?'#803944':'#b7614e',night,2);
+   circle(x,h,3,cream)
+  }
+ }else if(scene===1){
+  rect(396,255,824,55,'#25435c');
+  for(let i=0;i<32;i++){
+   const x=380+(i*105+t*18)%920;
+   line(x,260+i%5*8,x+7+i%7*5,260+i%5*8,'#9bd4dd75',1.6)
+  }
+  poly([720,291,773,270,825,258,864,277,911,294],night);
+  poly([790,271,799,201,821,201,831,271],'#e7ddba',night,3);
+  poly([795,234,798,218,824,218,826,234],'#bb5454');
+  poly([792,261,794,246,828,246,830,261],'#bb5454');
+  box(793,185,34,24,3,'#fff5bd',night,4);poly([787,186,810,171,833,186],night);
+  rect(788,207,44,5,night);rect(807,253,6,17,night);
+  poly([793,193,425,221,425,271,793,197],'#ffe8a448');
+  light(809,195,79,'#fff4b9',.55)
+ }else{
+  rect(679,224,256,60,'#854f41');
+  for(let i=0;i<10;i++)for(let j=0;j<2;j++){
+   const x=688+i*24,w=231+j*25;
+   rect(x,w,17,16,night);rect(x+1,w,6,14,i%4===1?'#ffdc92':'#456079')
+  }
+  rect(674,217,267,7,night);rect(783,190,51,99,'#b37757');
+  poly([771,192,807,163,846,192],'#64343a',night,2);
+  circle(808,212,16,'#ffdda5',night,3);
+  line(808,212,808,200,night,2.6);line(808,212,816,212,night,2.6);
+  box(795,240,26,49,5,night)
+ }
+ rect(404,285,808,36,night);
+ for(let i=0;i<3;i++){
+  let x=390+(t*165+i*310)%940;rect(x,160,6,145,'#112239bd');rect(x-18,191,42,4,'#112239bd')
+ }
+ for(let i=0;i<48;i++){
+  let x=385+(i*191+72*t)%856,yy=142+(i*151+t*123)%175;
+  line(x,yy,x+6,yy+11,'#c0e7f964',1.5)
+ }
+ for(let j=0;j<3;j++){
+  const x=407+j*271;
+  poly([x+21,158,x+67,158,x+133,307,x+81,308],'#fff0d909');
+  box(x,y,258,137,14,null,'#152428',14);box(x,y,258,137,14,null,edge,3);
+  rect(x+3,290,253,4,edge)
+ }
+ ctx.restore()
+}
+function drawTrain37(u){
+ const {seed,route:k,help,item}=kit37(),b=u.train??=trainPlan37(seed,k);
+ const t=clock,at=b.car,scene=b.views[at],active=solverTrain37(u),guide=help?active:'';
+ const gifts=['贴着星星的书包','红围巾','蓝伞'],views=['摩天轮','灯塔','学校钟楼'];
+ const sid=b.side===1?'右':'左',dark='#15292a',ivory='#ffe6b5',glow='#ffd579',page='#ead6af';
+ function visit(car){b.car=car;b.note='';b.wrong=-1}
+ function check(j){
+  b.wrong=-1;
+  if('t37seat'+j===solverTrain37(u)){
+   if(b.found){solved37();return}
+   b.found=true;b.note='车票背面，有一行铅笔字。';return
+  }
+  b.wrong=j;
+  if(!b.found)b.note=at!==2?'行李还在 07 车厢。':'这里放的是'+gifts[b.bags[j]]+'。';
+  else b.note=at!==b.dest?'窗外是'+views[scene]+'，不是这一节。':'在兔子'+sid+'边，紧挨着它。'
+ }
+ box(393,146,838,348,15,gradient(146,349,'#76523f','#362d31','#284543','#162a2c'),'#9a7860',2);
+ trainView37(scene,at,t);
+ for(let x of [665,936]){
+  rect(x,151,14,153,'#533c31');rect(x+2,156,3,144,'#967a61');
+  box(x-10,163,34,13,5,'#f7d089','#43292b');light(x+6,170,71,'#ffd38c',.42)
+ }
+ rect(402,300,818,16,'#251e22');rect(401,303,818,5,'#a17c56');
+ for(let j=0;j<3;j++){
+  const x=536+j*271,id='t37seat'+j,hot=hit(id,x-124,315,248,172,()=>check(j),'查看 '+'ABC'[j]+' 座');
+  const border=guide===id?glow:b.wrong===j?'#e49072':hot?cream:'#6f9385';
+  box(x-115,318,230,147,25,'#162d2d',dark,4);
+  box(x-109,321,218,114,21,gradient(320,115,'#588581','#294e50','#19383b'),border,2.5);
+  for(let a=-4;a<=4;a++)line(x+a*21,332,x+a*21,419,'#173d3f60',3);
+  box(x-65,321,130,26,6,'#d5be97','#e9d9b4',1.6);
+  line(x-60,340,x+61,340,'#847d69',1.5);
+  box(x-119,423,238,58,15,gradient(424,57,'#628680','#2d5550','#1d3937'),border,2.4);
+  for(let s of [-1,1])box(x+103*s-10,395,20,71,8,'#644739','#241e21',3);
+  if(at===2||b.toys[at]===j){
+   const lifted=b.found&&at===2&&b.bags[j]===k;
+   ellipse(x,431,63,12,'#121a22a6');
+   luggage37(at===2?b.bags[j]:3,x,389,1.09);
+   if(lifted)star(x+52,374,11,cream)
+  }
+  box(x-32,444,64,30,5,dark,border,1.4);
+  text('ABC'[j],x,459,21,ivory);
+  if(guide===id)box(x-121,316,242,169,22,null,glow,4)
+ }
+ for(let j=0;j<3;j++){
+  const x=395+j*282,id='t37car'+j,on=j===at;
+  const hot=hit(id,x,505,268,76,()=>visit(j),'去 0'+(j+5)+' 车厢');
+  box(x,505,268,76,10,on?'#e7c798':hot?'#315252':'#172f31',guide===id?glow:on?ivory:'#77988a',guide===id?4:2);
+  circle(x+37,543,9,on?dark:'#42635c',on?'#ae875f':'#63867a',2);
+  if((item&&b.found&&j===b.dest)||guide===id){
+   light(x+37,543,39,glow,.5);circle(x+37,543,7,glow);star(x+37,543,9,cream)
+  }
+  text('0'+(j+5)+' 车厢',x+141,544,26,on?dark:cream)
+ }
+ // Perforated stub. The lower line changes on an incorrect inspection;
+ // neither a guessed seat nor a detour consumes the ticket.
+ box(50,150,326,432,10,gradient(150,432,'#ebdfc0',page,'#d4bd92'),'#b18f65',2);
+ box(62,159,302,410,6,null,'#a28565',1.4);
+ text(b.found?'车票背面':'失物存根',82,197,29,dark,'left',650);
+ text(b.found?'02 / 02':'01 / 02',342,198,21,'#844635','right');
+ line(78,224,348,224,'#977954',1.5);
+ if(!b.found){
+  luggage37(k,211,284,.89);
+  text('轻点 07 车厢里的',212,367,24,dark);
+  text(gifts[k]+'。',212,408,26,'#8c3e30')
+ }else{
+  text('窗外有'+views[b.views[b.dest]]+'。',213,263,24,'#8c3e30');
+  text('找到兔子玩偶，',212,306,23,dark);
+  text('轻点它'+sid+'边的空座。',212,345,24,dark);
+  luggage37(3,212,402,.55);
+  const sign=b.side*54+212;
+  line(sign,398,sign+b.side*36,398,'#944730',5);
+  poly([sign+b.side*31,386,sign+b.side*47,398,sign+b.side*31,410],'#944730')
+ }
+ for(let i=0;i<26;i++)rect(67+11.5*i,458,6,2,'#ac8b63');
+ for(let x of [51,375])circle(x,458,9,'#152121');
+ const note=b.note||(b.found?item?'下方亮灯的是他的车厢。':'点下方车厢，看看窗外。':'他把半张票藏在了行李里。');
+ text(note,213,496,21,'#653f32','center',650,fontCN,0,284);
+ text('0'+(at+5)+' 车厢  ·  '+(help?views[scene]+'经过':'零点快车'),213,539,21,dark,'center',550,fontCN,0,284)
+}
+
+// The mechanism is triangular. Setting a dial can move its right neighbour,
+// never the ones to its left. From any position it takes at most 15 taps.
+function clockModel37(u){
+ const k=kit37(),st=rng('wheels/'+k.seed);
+ const targets=seq(5).map(i=>{
+  const v=i===0?school37(g.story):record37(i)?.d??3;
+  return (Math.floor(st()*4)+v)%4
+ });
+ const steps=seq(5).map(i=>k.route===0?1:k.route===1?-1:i%2?1:-1);
+ if(!u.hands){
+  u.hands=targets.map((n,i)=>k.item&&!i?n:(n+1+Math.floor(st()*3))%4)
+ }
+ const first=targets.findIndex((n,i)=>n!==u.hands[i]);
+ return {targets,steps,first}
+}
+function turnClock37(u,i){
+ const {steps}=clockModel37(u);
+ u.hands[i]=(u.hands[i]+1)%4;
+ if(i<4)u.hands[i+1]=(u.hands[i+1]+4+steps[i])%4;
+ if(clockModel37(u).first<0)solved37()
+}
+function solverClock37(u){
+ const i=clockModel37(u).first;
+ return i<0?null:'gear37_'+i
+}
+function drawClock37(u){
+ const {targets,steps,first}=clockModel37(u),{help}=kit37();
+ const dark='#191922',brass='#deb176',blue='#9eeadc';
+ text('点钟让指针转向金色星标。齿轮会带动右边一只钟。',58,174,24,cream,'left');
+ const right=targets.filter((v,i)=>v===u.hands[i]).length;
+ text('对时    '+right+' / 5',1219,174,24,mint,'right');
+ line(72,218,1208,218,'#563e35',8);line(72,216,1208,216,brass,2);
+ for(let i=0;i<5;i++){
+  const x=182+229*i,y=376,a=u.hands[i],done=a===targets[i],hot=hit('gear37_'+i,x-99,232,198,293,()=>turnClock37(u,i),'调整'+chapters32[i]+'的钟');
+  const tip=help&&first===i;
+  const col=done?blue:hot||tip?cream:brass;
+  line(x,218,x,279,brass,4);circle(x,218,6,cream,ink);
+  if(i<4){
+   const xx=x+114;
+   line(xx-20,y,xx+20,y,brass,6);circle(xx,y,21,dark,brass,2);
+   text(steps[i]>0?'+1':'−1',xx,y,21,cream,'center',720)
+  }
+  if(done||tip)light(x,y,155,col,.27);
+  local(x,y);
+  for(let n=0;n<20;n++){
+   ctx.rotate(PI/10);rect(-8,87,16,11,'#946949')
+  }
+  circle(0,0,92,'#644231',dark,3);circle(0,0,87,dark,col,2);circle(0,0,79,done?'#234543':'#28303c','#977856',2);
+  for(let j=0;j<24;j++){
+   const b=TAU*j/24,d=j%6===0?56:67;
+   line(d*Math.cos(b),d*Math.sin(b),72*Math.cos(b),72*Math.sin(b),j%6===0?cream:'#9e9076',j%6===0?3:1.8)
+  }
+  const goal=(targets[i]-1)*PI/2,idx=(a-1)*PI/2;
+  star(69*Math.cos(goal),69*Math.sin(goal),14,done?blue:gold,5,.51,-.3,ink,2.5);
+  local(0,0,idx);
+  poly([-15,-5,39,-5,39,-10,57,0,39,10,39,5,-15,5],done?blue:cream,dark,2);
+  end();circle(0,0,10,brass,dark,3);circle(0,0,4,cream);
+  end();
+  box(x-79,235,158,39,7,'#221c20',col,1.7);
+  text(chapters32[i],x,255,21,col);
+  text(ticket37(i),x,505,22,done?blue:cream,'center',600,fontCN,3,190);
+  if(tip)circle(x,y,102+Math.sin(clock*4)*2,null,gold,3)
+ }
+ const note=first<0?'五分钟都回来了。':help?'先点「'+chapters32[first]+'」的钟 '+((targets[first]-u.hands[first]+4)%4)+' 次。调好的左侧不会动。':'从左往右校准。青色代表对时成功，+1 顺转，−1 逆转。';
+ text(note,640,558,22,help?gold:stock32.mint)
+}
+
+// Five missing minutes. Only completed answers affect a later chapter's
+// seed. No mutable puzzle state is ever part of a generated map.
+const minuteTitles37=['最后一次点名','闭店认领处','云上邮路','镜屋的末班灯','把座位还给他','停摆的五分钟'];
+const motifs37=['book','key','plane','mirror','bag','clock'];
+const pigments37=['#f6d79e','#f1bd7f','#85dfe1','#f5b2af','#8fd8ce','#ffd78e'];
+const tools37=[[],['key','battery','halo'],['home','stamp','magnet'],['echo','stars','torch'],['boots','coffee','stamp'],['clock','delay','spring']];
+const toolHelp37=['','柜灯亮起，残影复原','第一段风向已调好','第一面镜子已转正','目的车厢的灯亮了','第一只钟已归位'];
+const labels37=[
+ ['替他答到','擦去名字','没有代签'],
+ ['留下认领地址','把失物带走','留在柜台等他'],
+ ['寄一颗纸星','寄一弯纸月','寄一只纸船'],
+ ['送他星星贴纸','替他系红围巾','借他一把蓝伞'],
+ ['把两张票叠起来','送他一张单程票','在票背写下等我'],
+ ['把五分钟还给他','给明天上发条','把声音寄回去']
+];
+const keeps37=[
+ ['两声答到','一道擦痕','空白签名'],
+ ['一行地址','失物包裹','柜台号码'],
+ ['纸星','纸月','纸船'],
+ ['星星贴纸','红围巾','蓝雨伞'],
+ ['双人票','单程票','等我的票']
+];
+const routeText37=[
+ [],
+ ['名册上有两声「到」。同名的寄存单要靠剪影和补丁区分。','第 32 行被擦过，连寄存单也褪了色。找还看得清的补丁。','没有人代签。寄存单上的影子全反了，像从纸背看过来。'],
+ ['小票上的地址变成金色邮戳。风沿着街道往东吹。','包裹里钻出一阵逆风。蓝色邮戳贴在了回程路上。','失物柜有两把钥匙。信也得盖两枚邮戳，才肯出门。'],
+ ['纸星粘在一节座舱上。左边最后一盏灯还亮着。','那弯月亮挑了右边的灯，等你照亮它的座舱。','纸船停在摩天轮底下，灯光从脚边往上走。'],
+ ['隔着车窗，我认出了贴着星星的那只包。','红围巾的线头夹在车门里，一直牵到七号车厢。','列车开进了晴天。蓝伞底下，还在下一场小雨。'],
+ ['两张车票合成一片齿轮。相邻的钟会一起往前走。','单程票打了一个倒着的孔。右边的钟会退一格。','他在「等我」背面画了箭头。隔一只钟，方向就会变。']
+];
+const defaultRouteText37=['','','邮包里掉出两枚旧邮戳。两枚都盖过，才知道寄给谁。','一只陌生的纸船搁在摩天轮底下。灯光从脚边往上走。','座位上躺着一把没收拢的蓝雨伞。伞尖还在滴水。','末班车留下了一行倒着的箭头。隔一只钟，方向就会变。'];
+const promises37=[
+ [],
+ ['邮局会沿地址送来顺风','信会顶着风回家','邮包需要两枚邮戳'],
+ ['镜屋从左边引光','镜屋从右边引光','光从摩天轮下升起'],
+ ['在车里找贴星的包','在车里找红围巾','在车里找一把蓝伞'],
+ ['相邻的钟一起往前','右边的钟往回走','齿轮方向交替改变'],
+ ['等他自己跑出校门','去新学校交个朋友','让过去的他听到回答']
+];
+const questions37=[
+ [],['柜台后没有人。','第三件失物刚拿出来，墙后又开了一格。我的书包里多了张寄存单。','寄存物品那栏写着「放学前的一分钟」。取件栏，留了两处空白。'],
+ ['信到了。邮差还没出生。','信封在我手里瘪下去，接着，从里面飞出一张游乐园的票。','他在票背问，要是人太多，我要怎么认出你？我撕下信纸一角。'],
+ ['镜子里的人走出来了。','他第一次看见自己的背影，伸手摸了摸书包。广播里，末班车正在检票。','他回头问，你在车上还认得出我吗？'],
+ ['第 32 座还热着。','我坐下以后，窗户里还是有个空座。乘务员打了两次孔，递回两张票。','票面印的不是站名，是两段一样长的五分钟。'],
+ ['钟里只有五分钟。','我把一段放学路拆开，藏在了五个地方。他走完这一路，只想把最后一分钟交还给我。','他摊开手。那里面有一枚还在走的分针。']
+];
+const reward37=['梦主半血时，化开近处的弹幕','梦主半血时，打断一次攻势','梦主半血时，立即恢复闪避'];
+const minutes37=(s=g?.story)=>s?.minutes37||[];
+const record37=(f=g.floor,s=g.story)=>minutes37(s).find(z=>z.f===f);
+const school37=s=>s.sign==='here'?0:s.sign==='erase'?1:2;
+function route37(f=g.floor,s=g.story){
+ if(f<=1)return school37(s);
+ return record37(f-1,s)?.d??2
+}
+function pathKey37(run){
+ return minutes37(run.story).filter(x=>x.f<run.floor).map(x=>''+x.f+x.d).join('')
+}
+function incoming37(f=g.floor){
+ if(f===0)return '';
+ if(f>1&&!record37(f-1))return defaultRouteText37[f];
+ return routeText37[f][route37(f)]
+}
+function line37(f){
+ if(f<1)return '';
+ if(f===1)return storySignLine();
+ const z=record37(f-1);
+ return z?'在'+chapters32[f-1]+'，我决定「'+labels37[f-1][z.d]+'」。':'上一分钟没有找回。仍能从这里继续。'
+}
+function ticket37(f){
+ if(f===0)return keeps37[0][school37(g.story)];
+ let z=record37(f);
+ return z?keeps37[f][z.d]:'未取回'
+}
+function kit37(){
+ const a=g.story.draft37;
+ return {route:a.r,help:a.help,item:!!a.tool,seed:planSeed37(g,a.r)}
+}
+function planSeed37(run,r){
+ return run.seed+'/minute/'+run.floor+'/'+r+'/'+pathKey37(run)+'/'+run.map[0].deco
+}
+function validBoard37(run,d){
+ if(!run.map?.[0]||!Number.isInteger(d.f)||d.f<1||d.f>5)return false;
+ const name=['','claim37','vanes37','mirror','train','hands'][d.f];
+ const u=d.board,v=u[name],keys=Object.keys(u);
+ if(!keys.length)return true;
+ if(d.solved||keys.length!==1||keys[0]!==name)return false;
+ const fits=(v,limit)=>Number.isInteger(v)&&v>=0&&v<limit;
+ if(d.f===1)return fits(v,3);
+ if(d.f===2)return Array.isArray(v)&&v.length===15&&v.every((n,i)=>fits(n,i%3===1?3:2));
+ if(d.f===5)return Array.isArray(v)&&v.length===5&&v.every(n=>fits(n,4));
+ if(!v||Array.isArray(v)||typeof v!=='object')return false;
+ const seed=planSeed37(run,d.r);
+ const ref=d.f===3?fair37(seed,d.r,!!d.tool):trainPlan37(seed,d.r);
+ const fixed=d.f===3?['cells','src','goal','dir','count','right']:['dest','side','views','bags','toys','mark'];
+ if(!fixed.every(k=>JSON.stringify(ref[k])===JSON.stringify(v[k])))return false;
+ return d.f===3?fits(v.bits,1<<ref.cells.length)&&fits(v.turns,Number.MAX_SAFE_INTEGER):
+  fits(v.car,3)&&typeof v.found==='boolean'&&typeof v.note==='string'&&v.note.length<=100&&(v.wrong===-1||fits(v.wrong,3))
+}
+function validMinutes37(run){
+ const s=run.story;
+ if(!s)return true;
+ const arr=s.minutes37??[],d=s.draft37;
+ if(!Array.isArray(run.map)||!Number.isInteger(run.floor)||run.floor<0||run.floor>5)return false;
+ if(!Array.isArray(arr)||arr.length>5||arr.some((z,i)=>!z||!Number.isInteger(z.f)||z.f<1||z.f>run.floor||
+  i&&arr[i-1].f>=z.f||![0,1,2].includes(z.d)||z.r!==route37(z.f,s)||z.tool!==''&&!tools37[z.f].includes(z.tool)))return false;
+ for(const room of run.map){
+  if(room?.pace37!=null&&(![2,5].includes(run.floor)||room.id!==1||room.clear||!record37(run.floor,s)||![0,1,2].includes(room.pace37)))return false;
+  if(room?.peace37!=null&&(room.id!==1||!room.clear||!record37(run.floor,s)||room.peace37!==true))return false
+ }
+ if(d!=null){
+  if(!run.floor||d.f!==run.floor||d.r!==route37(run.floor,s)||record37(d.f,s)||typeof d.solved!=='boolean'||typeof d.help!=='boolean'||
+     d.tool!==''&&!tools37[d.f].includes(d.tool)||!d.board||typeof d.board!=='object'||Array.isArray(d.board)||JSON.stringify(d.board).length>8192||!validBoard37(run,d))return false
+ }
+ return true
+}
+function start37(){
+ if(mode!=='play'||g.floor<1||c.kind!=='start'||!c.scene||record37()||w.attacking)return;
+ leaveFrame32();
+ const s=g.story,f=g.floor;
+ const draft=s.draft37??={f,r:route37(),help:false,solved:false,tool:tools37[f].find(t=>has(t))||'',board:{}};
+ screen(draft.solved?'answer37':'minute37',draft);checkpoint()
+}
+function exit37(){
+ if(!['minute37','answer37'].includes(mode))return;
+ w.moveLock=.32;screen('play');checkpoint()
+}
+function changed37(){if(mode==='minute37')checkpoint()}
+function solved37(){
+ if(mode!=='minute37'||panel.solved)return;
+ panel.solved=true;panel.board={};beep('combo');screen('answer37',panel);checkpoint()
+}
+function answer37(i){
+ const f=g.floor,s=g.story,a=s.draft37;
+ if(mode!=='answer37'||!a?.solved||record37()||![0,1,2].includes(i))return;
+ const entry={f,r:a.r,d:i,tool:a.tool};
+ (s.minutes37??=[]).push(entry);delete s.draft37;
+ storyWrite('找回第 '+f+' 分钟  ·  '+minuteTitles37[f]+(a.tool?'。'+byId[a.tool].name+'帮了我。':'。'));
+ storyWrite('「'+labels37[f][i]+'」  ·  '+promises37[f][i]+'。');
+ const first=g.map[1];
+ if(first&&!first.clear)first.seen=true;
+ w.echoText=promises37[f][i]+'。';w.echoAt=w.t;
+ beep('take');exit37()
+}
+function questBase37(f){
+ const co=pigments37[f];
+ rect(0,0,W,H,'#111b23');
+ if(f===5)still36(11,0,0,W,H);else filmScene32(f,0,0,W,H);
+ rect(0,0,W,H,['','#151f24e8','#0b2033e8','#22162be6','#0b2028e6','#151520df'][f]);
+ rect(0,0,W,H,gradient(0,H,'#04080e99','#04080e00','#04080eb8'));
+ line(53,130,1227,130,co+'68',1.3);line(53,596,1227,596,co+'61',1.3);
+ text('第 0'+(f+1)+' 梦   /   '+chapters32[f]+'     ·     第 '+f+' 分钟',55,35,19,co,'left',650);
+ serif32(minuteTitles37[f],53,88,39,cream,365);
+ text(line37(f),424,49,20,co,'left',600,fontCN,0,590);
+ text(incoming37(),424,93,21,'#f8eddb','left',500,fontCN,0,616);
+ filmBtn32('back',1060,35,165,68,'先离开',exit37,false,'',22)
+}
+function drawMinute37(){
+ const f=g.floor,a=panel;
+ questBase37(f);
+ const draw=[null,drawMarket37,drawPost37,drawMirror37,drawTrain37,drawClock37][f];
+ draw(a.board);
+ if(mode!=='minute37')return;
+ const aux=a.tool?byId[a.tool].name+' · '+toolHelp37[f]:g.map[1].clear?'完成后，约定仍会带进梦主战':'解开后，下一间可以不战斗。';
+ text(aux,58,644,22,pigments37[f],'left',600,fontCN,0,565);
+ text(g.map[1].clear?'离开会保存进度，回来可以接着解。':'进度自动保存   ·   安静的路会留下'+(f%2?'月牙糖':'一件自选纪念品'),58,683,19,stock32.faint,'left',500);
+ filmBtn32('reset37',754,621,212,68,'重新摆放',()=>{a.board={};screen('minute37',a);checkpoint()},false,'',22);
+ filmBtn32('hint37',988,621,237,68,a.help?'收起提示':'看看提示',()=>{a.help=!a.help;checkpoint()},a.help,'',22)
+}
+function drawAnswer37(){
+ const f=g.floor,co=pigments37[f],t=questions37[f];
+ rect(0,0,W,H,'#0c141d');
+ if(f===5)still36(11,0,0,W,H);else filmScene32(f,0,0,W,H);
+ rect(0,0,W,H,filmFade32(0,0,W,0,[[0,'#060e16fe'],[.45,'#0a171be1'],[1,'#10192319']]));
+ rect(0,0,W,H,filmFade32(0,218,0,H,[[0,'#0c141800'],[.55,'#0b151bd1'],[1,'#0b121afd']]));
+ smallCap32(chapters32[f]+'   /   找回第 '+f+' 分钟',62,63);
+ filmBtn32('back',1052,31,168,62,'稍后再选',exit37,false,'',21);
+ serif32(t[0],58,157,47,cream,990);
+ text(t[1],65,246,25,cream,'left',550,fontCN,0,1084);
+ text(t[2],65,303,24,cream,'left',550,fontCN,0,1078);
+ const hint=f===5?(minutes37().length===4?'五分钟齐了。选择会开启一种新的告别。':'有些分钟还留在路上。你仍可以改变钟楼的战斗。'):'把哪一样东西带进下一场梦？';
+ text(hint,65,391,22,co,'left');
+ for(let j=0;j<3;j++){
+  const x=62+392*j,y=441,hot=hit('choice'+j,x,y,368,195,()=>answer37(j),labels37[f][j]);
+  box(x,y,368,195,10,hot?'#383d3bfa':'#111d23f5',hot?cream:co+'ac',hot?3:1.6);
+  text('0'+(j+1),x+22,y+33,20,co,'left',600,'monospace');
+  text(labels37[f][j],x+184,y+70,27,cream,'center',650,fontCN,0,332);
+  text(promises37[f][j],x+184,y+113,21,co);
+  line(x+26,y+138,x+342,y+138,co+'59',1);
+  text(reward37[j],x+184,y+166,18,stock32.mint)
+ }
+}
+function stand37(){
+ const f=g.floor,z=record37(),col=pigments37[f];
+ const x=830,y=384;
+ if(z){
+  storyStrip(g.map[1].clear?'已找回 '+minutes37().length+' / 5 分钟  ·  '+promises37[f][z.d]:'下一间是安静的路  ·  '+walkTitle37[f],128,col,18);
+  return
+ }
+ const label=g.story.draft37?'继续解谜':minuteTitles37[f];
+ let hot=hit('minute37',x-105,y-86,210,154,start37,label,true);
+ light(x,y-24,93,col,.36);
+ ellipse(x,y+15,47,13,'#160f2c88',col,1.5);
+ const h=Math.sin(w.t*2.1)*3;
+ local(x,y-25+h,-.06);
+ box(-34,-34,68,68,9,'#14252c',col,2);box(-29,-29,58,58,7,null,col+'66',1.1);
+ icon(motifs37[f],0,0,46,col);star(34,-29,8,cream);end();
+ box(x-107,y+16,214,56,9,hot?'#495351':'#101c26f7',col,2);
+ text((useTouch()?'解谜':'G')+'  '+label,x,y+44,21,cream,'center',650,fontCN,0,198)
+}
+function routeBook37(){
+ if(mode!=='story32')return;
+ screen('journal37',{prior:panel})
+}
+function drawJournal37(){
+ const s=g.story,n=minutes37().length;
+ rect(0,0,W,H,'#07101a');still36(11,0,0,W,H);rect(0,0,W,H,'#08141bee');
+ serif32('找回五分钟',56,63,39);
+ text('已取回  '+n+' / 5',316,64,22,stock32.sand,'left');
+ filmBtn32('back',1028,29,193,62,'回到线索',back,false,'',21);
+ for(let f=0;f<6;f++){
+  const x=60+(f%2)*592,y=122+162*Math.floor(f/2),z=record37(f),col=pigments37[f],open=f<=g.floor;
+  box(x,y,565,145,7,open?'#15242cf4':'#12191fcc',open?col+'81':'#77828954',1.4);
+  text('0'+(f+1)+'   '+chapters32[f],x+23,y+30,21,open?col:muted,'left',650);
+  text(!f?'起点':z?'已取回':open?f===g.floor?'这一章':'错过了':'还没到',x+540,y+30,19,z||!f?mint:muted,'right');
+  let name=!f?'第 32 号':open?minuteTitles37[f]:'尚未到站';
+  text(name+(z?'   /   '+labels37[f][z.d]:''),x+23,y+73,24,open?cream:muted,'left',650,fontCN,0,516);
+  const desc=!f?storySignLine():z?promises37[f][z.d]+'。':!open?'':f<g.floor?'那一分钟还留在那场梦里。':'在起点点亮右侧的物件，接上这一分钟。';
+  text(desc,x+23,y+113,20,open?stock32.mint:muted,'left',500,fontCN,0,514)
+ }
+ text(n===5?'五分钟全找齐了。走到钟楼尽头，听他最后的回答。':'每章的解谜都在起点。离开这一章前，可以从地图回去继续。',X,654,21,stock32.milk)
+}
+endings.push(
+ ['迟到五分钟','他跑出校门时，手里还捏着那枚分针。','我故意把鞋带系了两次。\n这回，第二串脚印终于追了上来。','找齐五分钟，在钟楼把五分钟还给他。'],
+ ['转学第一天','新学校里，靠窗的位子正好空着。','我拉开铅笔盒，一只纸鹤自己站了起来。\n它朝旁边那张桌子鞠了一躬。','找齐五分钟，在钟楼给明天上发条。'],
+ ['回信有声','我按下录音键，把那声「到」寄了回去。','多年后，我在一卷空白磁带的开头，\n听见有人轻轻说，「收到」。','找齐五分钟，在钟楼把声音寄回去。']
+);
+endActions32.push('在门口等他','走进新教室','按下录音键');
+endReasons32.push('把时间还给他','和明天打声招呼','寄给转学前的我');
+captions36.push('迟到五分钟 · 两行脚印','转学第一天 · 新同桌','回信有声 · 空白磁带','钟楼 · 第五分钟');
+function finalThread37(id,j){
+ const s=g.story,a=minutes37(),d=f=>a.find(z=>z.f===f)?.d??2;
+ return [
+  ['我替他答到的那一声，还留在走廊里。','我擦过的第 32 行，慢慢洇出了两个名字。','那一栏我没落笔。我一直在等他亲自开口。'][school37(s)],
+  ['按小票上的地址寄来的，','失物包裹里，','柜台替我保管的，'][d(1)]+['是那颗纸星。','是折好的月亮。','是那只没湿的纸船。'][d(2)],
+  ['星星贴纸','红围巾','蓝雨伞'][d(3)]+'和'+keeps37[4][d(4)]+['，都在校门口等我。','，塞满了新书包。','，在录音机旁投下长长的影子。'][id-18]
+ ][j]
+}
+const coda37=[
+ [],
+ ['签完地址，笔尖被风吹歪了。纸上多出一条向东的路。','我抱紧包裹。衣角朝前飘，风从身后那场梦里吹来。','店员把号码牌撕成两半。两半都写着「收件人」。'],
+ ['纸星飞走了。很远的地方，摩天轮左边亮了一格。','我把月亮对折。再展开，右边多出一排灯。','纸船没有落地。它沿着一条光，慢慢往天上漂。'],
+ ['他贴好星星，挤进了人群。隔着车窗，我还认得那个包。','他跑去赶车。围巾的另一头，还攥在我手里。','他撑开蓝伞走进车厢。雨声也跟着进去了。'],
+ ['两张票叠起来，针孔恰好咬合。远处有两只钟一起响。','单程票背面印着回程。日期是昨天。','我写了「等我」。他又添了一排一正一反的箭头。']
+];
+
+// The first room after a solved puzzle becomes a short, enemy-free scene.
+// It uses the same map, exits and one-time completion as a normal encounter.
+const walkTitle37=['','打烊后的柜台','风的渡口','倒影的手','最后的查票','倒流的钟摆'];
+const walkReward37=['','寄存单的背面印着明天。','第二枚邮戳从云底浮起来。','倒影的手指是暖的。','车票上多了一个小小的孔。','停下的钟摆，往回走了一格。'];
+function quietRoute37(room=c){
+ return g.floor>0&&room.id===1&&room.kind==='fight'&&!!room.scene&&!room.clear&&!!record37()
+}
+function openWalk37(){
+ const f=g.floor,d=record37().d;
+ const rand=rng('quiet/'+g.seed+'/'+g.floor+'/'+c.deco+'/'+d);
+ 
+ const points=shuffle([-305,0,305].map(dx=>({x:X+dx,y:Y})),rand);
+ const target=choose([0,1,2],rand);
+ w.way37={points,target,d,t:0,step:clamp(c.pace37||0,0,2),wrong:-1,back:0};
+ w.intro=0;w.waves=0;w.foes=[];w.mission=null;w.holdFire=true;
+ if(f===3){w.way37.target=points.findIndex(pt=>pt.x===X+(d===1?305:-305))}
+ if(f===2){points.sort((a,b)=>a.x-b.x);if(d===1)points.reverse()}
+ if(f===4)w.way37.target=route37();
+ storyWrite(walkTitle37[f]+'  ·  '+labels37[f][d]+'。这里没有梦影。')
+}
+function walkGoal37(a){
+ if(g.floor===3)return a.points.findIndex(q=>q.x===W-a.points[a.target].x);
+ if(g.floor===2||g.floor===5)return a.step;
+ return a.target
+}
+function walkTask37(a){
+ const f=g.floor;
+ return [null,
+  '对照柜门，取出'+['写有地址的单子','要带走的包裹','寄存的号牌'][a.d],
+  a.step?'沿风路送信  ·  已过 '+a.step+' / 3 道风口':'从亮起的风口出发，送出纸飞机',
+  '站到光圈对面，让镜中的你碰到星星',
+  '找'+['星贴纸','红围巾','蓝雨伞'][route37()]+'旁的座位，补上最后一孔',
+  '让时间倒流  ·  依次按 3、2、1 退回放学前'][f]
+}
+function touchWay37(i){
+ const a=w?.way37;
+ if(!a||mode!=='play'||!w.attacking||w.t<a.back||c.clear)return;
+ const f=g.floor,q=a.points[i];
+ if(i!==walkGoal37(a)){
+  a.wrong=i;a.back=w.t+.28;a.t=w.t+1.4;
+  label(q,f===3?'试试正对面':f===5?'再往前一分钟':'再找找',gold);beep('page');return
+ }
+ ring(q,65,mint);beep('take');a.wrong=-1;
+ if((f===2||f===5)&&a.step<2){
+  c.pace37=++a.step;a.back=w.t+.12;checkpoint();return
+ }
+ c.peace37=true;delete c.pace37;w.way37=null;w.holdFire=false;
+ w.missionSolved=['','pages','mail','stay','pages','stay'][f];
+ victory()
+}
+function walkStep37(input){
+ const a=w.way37;
+ const i=walkGoal37(a),q=a.points[i];
+ if(dist(p,q)<45||input.interact&&dist(p,q)<96)touchWay37(i);
+ input.interact=false;input.use=false;input.tapShot36=null
+}
+function walkPaint37(){
+ const f=g.floor,a=w.way37;
+ const labels=[null,['地址单','包裹','号码牌'],['起风','云中','送达'],['左侧','镜面','右侧'],['星贴纸','红围巾','蓝雨伞'],['3','2','1']][f];
+ const icons=[null,['scroll','bag','key'],['plane','planet','scroll'],['mirror','mirror','mirror'],['star','feather','umbrella'],['clock','clock','clock']][f];
+ const tip=walkGoal37(a),randOrder=[...a.points].sort((b,d)=>b.x-d.x);
+ if(f===3){
+  line(X,176,X,600,'#bee8ff70',3);
+  let echo={...p,x:W-p.x};
+  ctx.save();ctx.globalAlpha=.63;drawHero(echo,g.hero,77,true);ctx.restore();
+  line(p.x,p.y,W-p.x,p.y,'#bae7ff69',2)
+ }
+ if(f===2){
+  for(let i=0;i<2;i++){
+   const q=a.points[i],r=a.points[i+1];
+   for(let j=0;j<5;j++){
+    const x=mix(q.x,r.x,((j+w.t%1)/5)*.56+.22);
+    const dir=Math.sign(r.x-q.x);
+    poly([x-6*dir,Y-6,x,Y,x-6*dir,Y+6],null,i<a.step?mint:cream,3,false)
+   }
+  }
+ }
+ for(let i=0;i<3;i++){
+  const q=a.points[i],x=q.x,y=q.y;
+  const value=f===1?(i-a.target+a.d+3)%3:f===3?randOrder.indexOf(q):i;
+  const on=f===3?i===a.target:f===2?i===tip:false;
+  const passed=(f===2||f===5)&&i<a.step;
+  const hint=w.t>9&&(i===tip),col=passed?mint:a.wrong===i&&w.t<a.t?coral:on||hint?gold:pigments37[f];
+  if(hint||on)light(x,y,100,col,.43);
+  ellipse(x,y+10,61,21,'#071b239e',col,2.6);
+  const yy=y-31+3*Math.sin(w.t*2+i);
+  if(f===5){
+   circle(x,yy,39,'#251c2b',col,4);circle(x,yy,33,'#e6d298','#513839',2);
+   text(labels[i],x,yy+1,40,'#3c302e','center',800,'Georgia,serif')
+  }else{
+   box(x-45,yy-42,90,82,13,'#0e1f2bf3',col,2.5);
+   if(f===4&&i===1){
+    line(x-15,yy-22,x-8,yy+31,'#e56858',11);line(x+6,yy+22,x+12,yy-18,'#ab3833',12);ellipse(x,yy-19,24,8,'#ff7964')
+   }else icon(f===3&&on?'star':icons[value],x,yy,54,col)
+  }
+  const cap=passed?'已点亮':f===3&&hint?'站到这里':labels[value];
+  box(x-62,y+37,124,41,8,'#081620f5',col,1.7);text(cap,x,y+57,20,col);
+  hit('way37_'+i,x-65,y-83,130,163,()=>touchWay37(i),cap,true)
+ }
+ storyStrip(walkTask37(a),89,gold,21);
+ storyStrip(useTouch()?'轻点物件，或走到它旁边':'走近物件，也可以直接点击',139,mint,18);
+}
+function pact37(){
+ if(c.kind!=='boss'||!g.floor||w.pact37||!w.attacking||w.winDelay>=0)return;
+ const z=record37();if(!z)return;
+ const b=w.foes.find(t=>t.kind==='boss'&&t.hp>0);if(!b||b.hp>b.max*.5)return;
+ w.pact37=true;
+ if(z.d===0){
+  for(let bullet of w.bad)if(dist(bullet,p)<220)bullet.dead=true;
+  p.inv=Math.max(p.inv,.4);ring(p,222,sky,.55)
+ }else if(z.d===1){
+  b.charge=0;b.warn=0;b.cast='';b.rays35=null;b.frozen=Math.max(.96,b.frozen);
+  ring(b,100,gold,.56)
+ }else{
+  p.dashCD=0;p.haste=Math.max(p.haste,1.7);ring(p,88,mint,.44)
+ }
+ label(p,['他挡住了弹幕','他打断了梦主','他催我快跑'][z.d],mint,true);beep('combo')
 }
 
 function newRun(hero=0,diff=1,seed=keyOf(),weapon=heroes[hero].weapon,cycle=Math.min(3,profile.stats.wins),daily=''){
@@ -5573,6 +7061,7 @@ function continueRun(daily=false){
  if(g.pending)restorePending();
 }
 function descend(){
+ if(g.story)delete g.story.draft37;
  g.floor++;g.ed35=1;g.map=chapter35(g);g.rule=-1;g.rerolls=1;g.shell=g.hero===0;
  let variant=Math.floor(rng('boss/'+g.seed+'/'+g.floor)()*4);
  g.boss=conductor35(g,variant);
@@ -5636,7 +7125,8 @@ function enter(id,from=-1,resume=false){
  w.photoIntro=!resume&&!!c.scene&&c.kind==='start'&&c.visits===1;
  w.photoTime=0;
  screen('play');
- if(danger){
+ if(danger&&quietRoute37())openWalk37();
+ else if(danger){
  let start=c.kind==='boss'||c.kind==='mirror';
  w.waves=start?1:c.kind==='trial'?3:c.kind==='gate'||c.kind==='elite'?(g.floor>=3?3:2):c.id===1&&g.floor===0?1:(g.floor>=1||c.layout%3===1?2:1);
  spawnWave();missionInit();
@@ -5682,6 +7172,10 @@ function randomRelics(n,rare=false,pool=null,avoid=[]){
 }
 function reward(reason,next='',rare=false,pool=null){
  let offers=randomRelics(3,rare,pool);
+ if(c.peace37){
+  if(g.floor%2){finishChoice(next);return}
+  offers=offers.slice(0,2)
+ }
  if(!offers.length){
  if(!g.loop||g.up<5){g.up+=.12;toast('重复的礼物','基础伤害加成 +12%','star',gold)}
  else {let healed=grantHeal(1);earn(3);toast('重复的礼物',(healed?'回复一心，':'')+'月牙糖 +3','candy',gold)}
@@ -5707,7 +7201,7 @@ function chooseRelic(id){
 }
 function shuffleRelics(){
  let d=panel;if(!d.free&&!g.rerolls)return;
- let a=randomRelics(3,d.rare,d.pool,d.offers);if(!a.length)return;
+ let a=randomRelics(3,d.rare,d.pool,d.offers);if(c.peace37)a=a.slice(0,2);if(!a.length)return;
  if(d.free)d.free=false;else g.rerolls--;d.offers=a;beep('page');pending('loot',d)
 }
 function offerRoom(){
@@ -5784,9 +7278,11 @@ function victory(){
  }w.shots=[];w.bad=[];w.zones=[];w.queue=[];w.turrets=[];w.orbs=[];w.foes=[];p.dash=0;
  let boss=c.kind==='boss',elite=['elite','mirror','trial'].includes(c.kind);
  let money=(boss?8:elite?7:3+Math.floor(pickR()*3))+(has('coin')?2:0);
+ if(c.peace37&&g.floor%2===0)money=0;
  c.perfect34=!w.damageTaken;storyClear();lightAttic35(false);earn(money);g.clears++;profile.stats.rooms++;if(g.charge>0)g.charge--;if(combo(41))g.cd=0;
  if(w.damageTaken===0)profile.stats.perfect++;
- toast(w.missionSolved?'找回了线索':c.kind==='boss'?'梦主让开了门':'房间清空','月牙糖 +'+money+(w.damageTaken?'':'  ·  无伤'),'candy');beep(boss?'win':'clear');
+ if(c.peace37)toast(walkTitle37[g.floor],money?'找回了线索  ·  月牙糖 +'+money:'找回了线索  ·  带走一件纪念品',money?'candy':'bag',mint);
+ else toast(w.missionSolved?'找回了线索':c.kind==='boss'?'梦主让开了门':'房间清空','月牙糖 +'+money+(w.damageTaken?'':'  ·  无伤'),'candy');beep(boss?'win':'clear');
  if(c.kind==='mirror')g.mirror=true;
  if(boss){
  profile.stats.bosses++;remember('bossIds',g.floor*4+g.boss);g.defeated.push(g.floor*4+g.boss);
@@ -5797,7 +7293,7 @@ function victory(){
  pending('keepsake');return
  }
  let follow=c.id===1&&g.active<0?'active':'';
- if(!!follow||c.kind==='gate'||elite||c.id===1)reward(w.missionSolved?quietProof32[g.floor]:elite?'险境的奖赏':!g.floor&&c.id===1?'名册上，露出两行一模一样的名字':'梦里拾到的东西',follow,elite);
+ if(!!follow||c.kind==='gate'||elite||c.id===1)reward(c.peace37?walkReward37[g.floor]:w.missionSolved?quietProof32[g.floor]:elite?'险境的奖赏':!g.floor&&c.id===1?'名册上，露出两行一模一样的名字':'梦里拾到的东西',follow,elite);
  else releasePanel()
 }
 function keepsake(i){
@@ -6069,6 +7565,7 @@ function secretShot(q){
 }
 
 function useActive(){
+ if(w?.way37)return;
  if(mode!=='play'||g.active<0||g.cd>0||g.charge>0||w.intro>0||w.winDelay>=0)return;
  let id=g.active,m=actives[id],a=p.aim,q=nearest(p),d=basePower();
  if(!w.attacking&&![2,26].includes(id)){toast('留到战斗时使用',m.name,m.icon);return}
@@ -6550,7 +8047,7 @@ function tick(dt,input){
  if(mode!=='play')return;
  if(w.photoIntro){
   w.photoTime+=dt;
-  if(input.interact||input.dash||input.use||input.shoot||input.x||input.y||w.photoTime>(g.floor?4.6:6.7))w.photoIntro=false;
+  if(input.interact||input.dash||input.use||input.shoot||input.x||input.y||w.photoTime>(g.floor?8:6.7))w.photoIntro=false;
   else return
  }
  terrainTick(dt);dreamStep();simClock+=dt;g.time+=dt;w.t+=dt;w.step++;w.moveLock-=dt;w.thorns-=dt;w.timeStop-=dt;w.roomTitle-=dt;
@@ -6598,7 +8095,8 @@ function tick(dt,input){
  p.x+=Math.cos(p.move)*v;p.y+=Math.sin(p.move)*v;p.walk+=dt*14
  }
  bound(p,p.r,w.blocks);
- tickEcho35(dt);
+ if(w.way37){walkStep37(input);return}
+ pact37();tickEcho35(dt);
  if(w.attacking&&w.mission&&missionTick(dt))return;
  if(!w.attacking&&w.moveLock<=0){
  for(let i=0;i<4;i++){
@@ -7104,6 +8602,7 @@ function drawDoors(){
  if(locked){icon('lock',x,y,34,'#bb8195');continue}
  if(!front||close){
  if(!front&&room.scene&&room.kind==='fight')name=dreamLabels[room.scene];
+ if(quietRoute37(room)){name=walkTitle37[g.floor];symbol='moon';col=mint}
  let len=name.length*17+44;
  if(!front&&room.kind==='boss')name='梦主';
  box(labelX-len/2,labelY-16,len,32,9,'#211635f5',col,1.5);
@@ -7165,7 +8664,7 @@ function drawLegacyBackdrop(id){
  else rect(0,0,W,H,gradient(0,H,'#27223f','#4d4260','#272038'))
 }
 function drawRoomBase(){
- if(c.scene){if(!g.floor)schoolBase(c);else worldBase(c)}else drawLegacyBackdrop(g.floor);
+ if(c.scene){if(!g.floor)schoolBase(c);else {worldBase(c);atmosphere37()}}else drawLegacyBackdrop(g.floor);
  if(w.attacking)rect(0,0,W,H,c.kind==='boss'?'#210c3844':'#110b301a');
  if(config.contrast)rect(0,0,W,H,'#0b082c48');
  // Ambient flecks and drifting dust. Their placement belongs to the room seed.
@@ -7269,7 +8768,7 @@ function drawArena(){
  ctx.save();let j=config.shake*w.shake;if(j)ctx.translate((Math.random()-.5)*j,(Math.random()-.5)*j);
  drawRoomBase();windowLight36();fadeDust();surfaceArt();
  for(let b of w.blocks)if(b.soft)obstacle(b);
- drawTrail35();if(c.kind==='attic')drawAtticPick35();
+ if(!w.way37)drawTrail35();if(c.kind==='attic')drawAtticPick35();
  if(w.mission)missionDraw();
  ctx.save();ctx.beginPath();ctx.rect(L-10,T-12,R-L+20,B-T+20);ctx.clip();
  drawTelegraphs();
@@ -7519,7 +9018,7 @@ function drawMap(inner=false,x=0,y=0){
  if(here)circle(u.x,u.y,2.3,ink)
  }else{
  if(r.kind==='attic')label=chamberName35(r);
- if(r.kind==='fight'&&r.scene)label=dreamLabels[r.scene]; let hot=!w.attacking&&r.clear&&!here&&hit('warp'+r.id,u.x-48,u.y-31,96,62,()=>warp(r.id),'前往'+label);
+ if(r.kind==='fight'&&r.scene)label=dreamLabels[r.scene]; if(quietRoute37(r)){label=walkTitle37[g.floor];k='moon';col=mint} let hot=!w.attacking&&r.clear&&!here&&hit('warp'+r.id,u.x-48,u.y-31,96,62,()=>warp(r.id),'前往'+label);
  box(u.x-47,u.y-30,94,60,11,here?'#73536c':last?'#27223d':'#372955',here||hot?gold:col,here?3:1.6);
  icon(k,u.x,u.y-9,30,last?muted:col);
  text(here?'你在这里':label,u.x,u.y+15,15,here?gold:last?muted:cream,'center',600,fontCN,0,87);
@@ -7550,6 +9049,7 @@ function hotBar(id,x,y,k,cap,fill,iconName,onClick,label,ready,cool=0){
 }
 function hud(){
  let boss=w.foes.find(t=>t.kind==='boss'),ys=26;
+
  box(16,14,Math.max(198,72+Math.min(9,p.max)*28),70,16,'#17112bdd','#977bac',1.5);
  blit(heroArt(g.hero,0),51,49,54);
  for(let i=0;i<p.max;i++)icon('heart',92+i%9*27,ys+11+Math.floor(i/9)*26,28,i<p.hp?coral:'#655273');
@@ -7595,7 +9095,7 @@ function hud(){
  }else if(!w.attacking&&c.kind!=='attic'&&config.guide&&g.floor===0&&g.clears<=1&&profile.stats.rooms<=1){
  box(X-252,584,504,39,12,'#18112edb');text(hasRegister()?'先点右边的点名册，或选择一扇门探索':'选择一扇门探索   ·   点击右上角地图查看路线',X,604,17,cream)
  }
- storyHud();drawSchoolNote();dreamWhisper();
+ if(w.way37)walkPaint37();else{storyHud();drawSchoolNote();dreamWhisper()}
  if(w.nextSpawn)titleText('下一波即将出现',X,315,32,gold);
  if(!useTouch()){
  let a=actives[g.active];
@@ -7609,7 +9109,8 @@ function hud(){
  }
  }else drawTouch();
  if(g.items.length){
- let pool=g.items.slice(-8),x=X-(pool.length-1)*37/2;
+ const bottom=!w.attacking&&canSee(c.doors[2]);
+ let pool=g.items.slice(bottom?-6:-8),x=(bottom?420:X)-(pool.length-1)*37/2;
  box(x-23,663,pool.length*37+9,44,13,'#17132ecf','#85719f',1.5);
  pool.forEach((id,i)=>icon(byId[id].icon,x+37*i,684,34,tierColor(byId[id].tier)));
  hit('bag',x-23,661,pool.length*37+9,48,pause,'查看道具',true)
@@ -7619,7 +9120,9 @@ function hud(){
  if(w.echo35){const e=w.echo35;
   storyStrip('「'+choiceName34(g.story.traces[c.actor35])+'」 · '+bossHint35(),523,mint);
   if(e.boon)storyStrip(e.boon===1?'他会为你挡下一击':'梦主剩六成生命时，他会按住时间',570,gold,17)
- }}
+ }
+ if(record37())storyStrip(reward37[record37().d],617,pigments37[g.floor],18)
+ }
  if(mode==='play'&&!useTouch()&&mouseDown&&my>T&&my<B){circle(mx,my,11,null,cream);star(mx,my,3,gold)}
 }
 function drawTouch(){
@@ -7685,7 +9188,7 @@ function pauseScreen(){
  btn('save',758,448,325,52,'保存并返回标题',()=>{if(!w.attacking)checkpoint();else saveProfile();home()},{prefix:'moon'});
  text(w.attacking?'重返时从本房开战前恢复':'已保存当前房间进度',920,537,15,pale);
  btn('book32',758,563,325,52,'本局线索 · 第 32 号',()=>openStory32(),{prefix:'scroll',color:mint});
- text('Esc  返回    ·    R  同种子重试',918,641,15,muted)
+ text(useTouch()?'点本局线索，查看五分钟手记':'Esc  返回    ·    R  同种子重试',918,641,17,muted)
 }
 
 const tierColor=n=>[cream,sky,lilac,gold][n||0];
@@ -7923,11 +9426,14 @@ function drawUI(dt){
  else if(mode==='setup')drawSetup();
  else if(mode==='report')report();
  else{
- const board=['attic35','vows35','scene34','find34','cabinet34','lightbox32','bag32','rollCall32','anchor32','chapter','ending','endChoice','story32','letter'].includes(mode)||mode==='detail'&&(diaryDetail?.note32!=null||diaryDetail?.photo36!=null);
+ const board=['minute37','answer37','journal37','attic35','vows35','scene34','find34','cabinet34','lightbox32','bag32','rollCall32','anchor32','chapter','ending','endChoice','story32','letter'].includes(mode)||mode==='detail'&&(diaryDetail?.note32!=null||diaryDetail?.photo36!=null);
  if(board)capture=true;
  else if(live){capture=mode==='play';drawArena();hud();capture=true;if(mode!=='play')veil(.71)}
  else if(mode!=='ending'){night();veil()}
- if(mode==='pause')pauseScreen();
+ if(mode==='minute37')drawMinute37();
+ else if(mode==='answer37')drawAnswer37();
+ else if(mode==='journal37')drawJournal37();
+ else if(mode==='pause')pauseScreen();
  else if(mode==='map')mapScreen();
  else if(mode==='help')drawHelp();
  else if(mode==='diary')drawDiary();
@@ -8075,7 +9581,7 @@ function verified(source){
  source.dailyLog.some(d=>!d||typeof d.day!=='string'||!/^\d{8}$/.test(d.day)||!n(d.plays)||!n(d.wins)||!n(d.floor)||d.floor>6||!n(d.rooms)||!Number.isFinite(d.best)||d.best<0)))throw Error('daily');
  if(source.endlessBest!==undefined&&!n(source.endlessBest))throw Error('endless');
  for(let run of [source.last,source.dailyLast])if(run){
- if(!validFinds34(run)||run.story!=null&&!validStory32(run.story))throw Error('story');
+ if(!validMinutes37(run)||!validFinds34(run)||run.story!=null&&!validStory32(run.story))throw Error('story');
  if(run.loop!==undefined&&!n(run.loop))throw Error('loop');
  if(run.daily?run!==source.dailyLast||typeof run.daily!=='string'||!/^\d{8}$/.test(run.daily)||run.seed!=='D'+run.daily||run.loop:run===source.dailyLast)throw Error('day');
  if(run.version!==1||!run.live||!n(run.floor)||run.floor>=6||!n(run.hero)||run.hero>=12||!n(run.weapon)||run.weapon>=25||![0,1,2].includes(run.diff)||!run.player||!Number.isFinite(run.player.hp)||run.player.hp<=0||run.player.hp>16)throw Error('run');
@@ -8162,6 +9668,8 @@ function openMap(){if(mode==='play'||mode==='pause')screen('map',{origin:mode})}
 function pause(){if(mode==='play')screen('pause')}
 function back(){
  let m=mode,opt=panel;beep('page');
+ if(m==='minute37'||m==='answer37'){exit37();return}
+ if(m==='journal37'){screen('story32',panel.prior);return}
  if(m==='title')return;
  if(m==='play'){pause();return}
  if(m==='vows35'){screen('cabinet34',panel.prior);return}
@@ -8206,6 +9714,7 @@ function toggleFull(){
 function runTarget(t){
  if(!t)return;
  if(!t.game)beep('page');t.fn();
+ if(mode==='minute37')changed37();
 }
 function atPoint(x,y){
  for(let i=targets.length-1;i>=0;i--){let z=targets[i];if(x>=z.x&&x<=z.x+z.width&&y>=z.y&&y<=z.y+z.height)return z}
@@ -8363,6 +9872,7 @@ function keyboard(code){
  if(code==='KeyE')input.use=true;
  if(code==='KeyQ')toggleQuiet32();
  if(code==='KeyR')findNext34();
+ if(code==='KeyG')start37();
  if(code==='KeyF')input.interact=true;
  if(code==='KeyP')pause();
  return
@@ -8374,7 +9884,7 @@ function keyboard(code){
  let a=targets.filter(t=>!t.game);focusId=a[(a.findIndex(t=>t.id===focusId)+1)%a.length]?.id;mx=my=-1;return
  }
  if(['Enter','Space'].includes(code)){
- let def={vows35:'back',attic35:'back',find34:'back',cabinet34:'back',scene34:'back',bag32:'back',lightbox32:'back',story32:'back',anchor32:'back',endChoice:'yes',shelfCrown:'no',rollCall32:'back',cloud:'back',cloudUp:'no',cloudDown:'no',daily:profile.dailyLast?'resumeDaily':'startDaily',dailyReplace:'no',title:profile.last?'continue':'start',setup:'sleep',pause:'resume',map:'back',shop:'leave',chapter:'next',letter:'read',report:'again',ending:'report',help:'ok',settings:'back',detail:'back',confirmBoss:'yes',loot:'choice0',keepsake:'choice0',active:'choice0',weapon:'choice0'};
+ let def={minute37:'hint37',answer37:'choice0',journal37:'back',vows35:'back',attic35:'back',find34:'back',cabinet34:'back',scene34:'back',bag32:'back',lightbox32:'back',story32:'back',anchor32:'back',endChoice:'yes',shelfCrown:'no',rollCall32:'back',cloud:'back',cloudUp:'no',cloudDown:'no',daily:profile.dailyLast?'resumeDaily':'startDaily',dailyReplace:'no',title:profile.last?'continue':'start',setup:'sleep',pause:'resume',map:'back',shop:'leave',chapter:'next',letter:'read',report:'again',ending:'report',help:'ok',settings:'back',detail:'back',confirmBoss:'yes',loot:'choice0',keepsake:'choice0',active:'choice0',weapon:'choice0'};
  let t=targets.find(z=>z.id===(focusId||def[mode]));if(t)runTarget(t);else nav(0,1);return
  }
  if(['ArrowUp','KeyW'].includes(code))nav(0,-1);
@@ -8434,7 +9944,7 @@ function pollInput(){
 let loading=true;
 const assetURL=name=>embedded?embedded[name]:'./assets/'+name+'?v='+VERSION;
 // Keep story images out of the critical loading path and out of saved game data.
-const filmKeys=['paper','reel','souvenir','clock','first','traces','drawer','evening','morning'];
+const filmKeys=['paper','reel','souvenir','clock','first','traces','drawer','evening','morning','minute'];
 const imageNames=['title','room1','room2','room3','room4','room5','room6',...filmKeys.map(k=>'film-'+k)];
 const filmFrames=new Map();
 function loadFilm(key){
@@ -8464,7 +9974,7 @@ function modeSwitch(next,old){
  if(next!=='play'&&w)w.photoIntro=false;
  if(next==='title'){g=null;c=null;w=null;p=null;mist=0;notifications=[]}
  if(next==='play'&&w&&w.attacking)w.moveLock=.18;
- canvas.setAttribute('aria-label','梦境失控 · '+({title:'标题画面',setup:'选择角色与武器',play:'游戏中，按 Esc 暂停',pause:'暂停菜单',anchor32:'查看本章物证',story32:'本局线索',find34:'调查线索',cabinet34:'探索手记',attic35:'墙后的夹层',vows35:'夹层手记',scene34:'查看现场',bag32:'书包的纸条',lightbox32:'放大查看',chapter:'本章回忆',letter:'隐室的信',rollCall32:'点名册',endChoice:'选择告别方式',ending:'梦境结局',loot:'选择道具',diary:'梦境日记',report:'本局结算'}[next]||'菜单'))
+ canvas.setAttribute('aria-label','梦境失控 · '+({minute37:'找回五分钟 · '+minuteTitles37[g?.floor],answer37:'把时间带走',journal37:'五分钟手记',title:'标题画面',setup:'选择角色与武器',play:'游戏中，按 Esc 暂停',pause:'暂停菜单',anchor32:'查看本章物证',story32:'本局线索',find34:'调查线索',cabinet34:'探索手记',attic35:'墙后的夹层',vows35:'夹层手记',scene34:'查看现场',bag32:'书包的纸条',lightbox32:'放大查看',chapter:'本章回忆',letter:'隐室的信',rollCall32:'点名册',endChoice:'选择告别方式',ending:'梦境结局',loot:'选择道具',diary:'梦境日记',report:'本局结算'}[next]||'菜单'))
 }
 hooks={save:storeGame,sound:sfx,music:switchMusic,mode:modeSwitch,toast:announce,end:()=>{}};
 let prior=0,acc=0,stepSize=1/60,nextPaint=0,paintMode='';
@@ -8498,7 +10008,7 @@ async function startup(){
  face.load().catch(()=>{});
  const title=new Image();
  title.src=assetURL('title.webp');
- for(const key of filmKeys)if(key!=='morning'&&!filmFrames.has(key))loadFilm(key);
+ for(const key of filmKeys)if(key!=='morning'&&key!=='minute'&&!filmFrames.has(key))loadFilm(key);
  await title.decode();art.title=title;
  if(profile.last&&profile.last.geometry!==2)loadLegacyBackdrop(profile.last.floor);
  await Promise.race([document.fonts.ready,new Promise(ok=>setTimeout(ok,1250))]);
