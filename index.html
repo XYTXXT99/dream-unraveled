@@ -10,10 +10,10 @@
 <link data-online rel="icon" href="./icon.png">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{position:fixed;inset:0;margin:0;overflow:hidden;background:#0a0717;color:#ffe6bb;font:18px/1.5 "Microsoft YaHei",sans-serif;overscroll-behavior:none}#stage{width:100%;height:100%;display:grid;place-items:center;background:#0c0719;user-select:none;touch-action:none}canvas{outline:none;display:block;width:min(100vw,177.77777778vh);height:min(100vh,56.25vw);aspect-ratio:16/9}#status,#seedForm{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;padding:1em}#status{font-size:min(22px,4vw)}#seedForm{width:min(420px,93vw);background:#302143;border:2px solid #bd95be;box-shadow:0 0 0 110vmax #090623c9;border-radius:22px;padding:1.6em 1.1em;color:#fff7df}button,input{font:inherit;border-radius:10px;padding:.5em 1em;border:1px solid #957baf;color:#fff0cd;background:#382c5a}#seedForm input{display:block;width:95%;margin:16px auto;border:1px solid #ffdb96;background:#170e2a;text-align:center}button{cursor:pointer;margin:0 5px}button[type=submit]{background:#ffcf76;color:#372145}#rotate{display:none}@media(orientation:portrait) and (max-width:1000px){#rotate{display:block;position:absolute;top:10%;width:100%;text-align:center;color:#faddb4;font-size:17px;pointer-events:none}}
-@font-face{font-family:DreamGate;src:url("./assets/dream.woff2?v=0.9.4") format("woff2");font-display:swap}
+@font-face{font-family:DreamGate;src:url("./assets/dream.woff2?v=0.9.5") format("woff2");font-display:swap}
 body.wait #stage,body:not(.wait) #gate{display:none}
 #gate{position:fixed;inset:0;overflow:auto;overscroll-behavior:contain;background:#100826;color:#fff0dc;isolation:isolate;-webkit-overflow-scrolling:touch}
-#gate:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(90deg,#0f072bef 0%,#150a28a8 33%,transparent 63%),url("./assets/title.webp?v=0.9.4") center 47%/cover no-repeat}
+#gate:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(90deg,#0f072bef 0%,#150a28a8 33%,transparent 63%),url("./assets/title.webp?v=0.9.5") center 47%/cover no-repeat}
 #gate .entry{min-height:100%;width:50%;max-width:900px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px max(22px,env(safe-area-inset-left))}
 #gate h1{font:400 clamp(54px,6.6vw,102px)/1.24 DreamGate,"Microsoft YaHei",sans-serif;text-align:center;letter-spacing:.04em;margin:0;transform:rotate(-3deg);text-shadow:0 4px #92466d,0 8px 16px #170929;color:#fff0cd}
 #gate h1 span{color:#ffd476}
@@ -32,7 +32,7 @@ body.wait #stage,body:not(.wait) #gate{display:none}
 #gate .err{color:#ffacbb;font-size:15px}
 #gate .err:empty{display:none}
 @media(max-aspect-ratio: 1/1){
- #gate:before{background:linear-gradient(0deg,#110926 42%,transparent 75%),url("./assets/title.webp?v=0.9.4") 84% top/auto 62% no-repeat}
+ #gate:before{background:linear-gradient(0deg,#110926 42%,transparent 75%),url("./assets/title.webp?v=0.9.5") 84% top/auto 62% no-repeat}
  #gate .entry{width:100%;padding-top:max(168px,30svh);padding-bottom:max(24px,env(safe-area-inset-bottom));justify-content:flex-end}
  #gate h1{font-size:clamp(50px,14vw,76px)}
  #gate form{gap:12px}
@@ -72,7 +72,7 @@ body.wait #stage,body:not(.wait) #gate{display:none}
 <script>
 (()=>{
 "use strict";
-const VERSION="0.9.4";
+const VERSION="0.9.5";
 const embedded=null;
 'use strict';
 // Simulation runs on a fixed 60 Hz clock. Cosmetic randomness never touches a run.
@@ -1703,6 +1703,75 @@ const dreamWorldPainter=(()=>{
 function worldBase(room){dreamWorldPainter.base(room)}
 function worldFurniture(b){dreamWorldPainter.furniture(b)}
 
+
+// Small discontinuities, not jump scares. All triggers use room identity, never the combat stream.
+const dreamEchoes=[
+ ['广播室','放学了。请最后一位同学把椅子放回去。','值日表','最后一行有两个一样的名字。'],
+ ['商场广播','今天的最后一位顾客，请到一楼接自己。','收银小票','两张儿童票。一张没有撕过。'],
+ ['末班车','下一站，还是你家楼下。','退回的信','收件人一栏写着「明天的我」。'],
+ ['闭园铃','旋转木马停了。马背上的影子又转了一圈。','游园照片','拍照时我一个人，却领到了两份底片。'],
+ ['到站提示','列车即将驶入第七节车厢。','车票背面','七号车厢，三十二座。票是明天的。'],
+ ['对时广播','请把指针拨回放学前一分钟。','修理记录','换了六次电池。还是停在十七点三十二。']
+];
+function afterBell(){
+ if(!c.scene)return;
+ let f=g.floor,h=dreamEchoes[f];
+ w.eerie=c.visits>1||c.kind==='secret'||c.deco%5===1;
+ w.echoText='';
+ if(!w.attacking&&c.visits===2&&c.kind==='start')w.echoText=h[1];
+ if(!w.attacking&&c.kind==='secret')w.echoText=h[3];
+ if(w.eerie&&!w.attacking)w.toneDue=1.3;
+ if(c.kind==='start'&&!f&&c.visits===1)w.toneDue=3.6;
+ if(!c.clear||c.kind==='start')return;
+}
+function fadeDust(){
+ if(!c.scene)return;
+ const k=c.deco%637,q=w.t,s=clock;
+ ctx.save();
+ if(c.weather==='fog'||g.floor===2){
+  for(let j=0;j<3;j++)ellipse((k+400*j+q*9)%2000-320,175+j*200,412,44,'#b8ecd20a',null,0,-.09)
+ }
+ if(c.weather==='rain'&&(g.floor===0||g.floor===2||g.floor===3)){
+  ctx.beginPath();ctx.rect(0,0,W,110);ctx.clip();
+  for(let i=0;i<68;i++){
+   let x=(i*137+k-s*27%1280+1280)%1280,y=(i*212+s*170)%117;
+   if(!g.floor&&x>445&&x<1010)continue;
+   line(x,y,x-2,y+10,'#b9e2ef45',1.4)
+  }
+ }
+ ctx.restore();
+ // A second shadow walks a moment late, only after combat.
+ if(w.eerie&&!w.attacking&&w.trail?.length>23){
+  let at=w.trail[0],dx=at.x-p.x,dy=at.y-p.y;
+  if(dx*dx+dy*dy>1400){
+   ctx.save();ctx.globalAlpha=.24;
+   ellipse(at.x-6,at.y+5,19,9,'#171127');ellipse(at.x-13,at.y-9,12,13,'#171127');
+   if(!g.hero){ellipse(at.x-22,at.y-23,4,12,'#171127',null,0,-.48);ellipse(at.x-12,at.y-25,4,11,'#171127')}
+   ctx.restore()
+  }
+ }
+ if(!w.attacking&&c.scene==='corridor'&&c.visits>1)for(let j=0;j<7;j++){
+  let x=172+65*j,y=309+13*j+12*(j%2);
+  ellipse(x,y,6,11,'#2d253739',null,0,1.6)
+ }
+}
+function dreamStep(){
+ if(!c.scene)return;
+ if(!w.attacking){
+  const t=w.trail??=[];t.push({x:p.x,y:p.y});if(t.length>29)t.shift();
+  if(w.toneDue&&w.t>=w.toneDue){w.toneDue=0;beep(!g.floor?'schoolBell':'hiss')}
+  if(w.t>3&&w.step%995===0&&c.weather==='rain')beep('hiss')
+ }
+}
+function dreamWhisper(){
+ if(!w.echoText||notifications.length||w.attacking)return;
+ let t=w.t-(w.echoAt||0);if(t<.9||t>6)return;
+ ctx.save();ctx.globalAlpha=clamp(Math.min(t-.9,6-t)*1.6,0,1);
+ let wid=42+w.echoText.length*18;
+ box(X-wid/2,136,wid,39,9,'#161725de');
+ text(w.echoText,X,156,17,'#f3e5bd');ctx.restore()
+}
+
 function newRun(hero=0,diff=1,seed=keyOf(),weapon=heroes[hero].weapon,cycle=Math.min(3,profile.stats.wins)){
  let h=heroes[hero],hp=h.hp+[2,0,-1][diff];profile.stats.runs++;
  g={version:1,geometry:2,live:true,hero,diff,seed,startGun:weapon,weapon,floor:-1,room:0,map:[],items:[],combos:[],rule:-1,rules:[],notes:[],mirror:false,
@@ -1780,7 +1849,7 @@ function enter(id,from=-1,resume=false){
  w={t:0,step:0,random:{n:seedOf(g.seed+'/'+g.floor+'/'+id)},foes:[],shots:[],bad:[],zones:[],fx:[],pets:[],queue:[],history:[],turrets:[],beams:[],text:[],orbs:[],
  cool:{},blocks:c.scene?dreamBlocks(c,g.floor).filter(b=>!c.removed?.includes(b.key)):roomBlocks(c,g.floor),uid:0,damageTaken:0,shotCount:0,moveLock:.25,doorTime:0,thorns:0,shake:0,flash:0,nextSpawn:0,attacking:danger,winDelay:-1,wave:0,secretHits:0,scored:false,
  intro:danger?(c.kind==='boss'?1.85:1):0,frozen:0,timeStop:0,pulses:0,seq:0,stat:{},drawn:0,roomTitle:1.9};
- bound(p,20,w.blocks);refreshBuild();mist=1;
+ bound(p,20,w.blocks);refreshBuild();mist=1;afterBell();
  if(!danger)c.clear=true;
  if(c.kind==='secret'&&!g.notes.includes(g.floor)){
  g.notes.push(g.floor);remember('notes',g.floor);profile.stats.secrets++;
@@ -1920,7 +1989,10 @@ function doEvent(k){
 }
 function victory(){
  if(c.clear||!g.live)return;
- c.clear=c.used=true;w.attacking=false;w.shots=[];w.bad=[];w.zones=[];w.queue=[];w.turrets=[];w.orbs=[];w.foes=[];p.dash=0;
+ c.clear=c.used=true;w.attacking=false;
+ if(c.scene&&(c.kind==='gate'||c.deco%6===0)){
+ w.echoText=dreamEchoes[g.floor][c.kind==='gate'?1:3];w.echoAt=w.t+1;w.toneDue=w.t+1.4;w.eerie=true
+ }w.shots=[];w.bad=[];w.zones=[];w.queue=[];w.turrets=[];w.orbs=[];w.foes=[];p.dash=0;
  let boss=c.kind==='boss',elite=['elite','mirror','trial'].includes(c.kind);
  let money=(boss?8:elite?7:3+Math.floor(pickR()*3))+(has('coin')?2:0);
  earn(money);g.clears++;profile.stats.rooms++;if(g.charge>0)g.charge--;if(combo(41))g.cd=0;
@@ -2598,7 +2670,7 @@ function holdTime(){return g.rule===1&&w.t%8>=7}
 function stopTime(){return w.timeStop>0||has('clock')&&w.t%(combo(22)?5:7)>(combo(22)?3.5:5.5)||g.rule===10&&w.t%6>5}
 function tick(dt,input){
  if(mode!=='play')return;
- simClock+=dt;g.time+=dt;w.t+=dt;w.step++;w.moveLock-=dt;w.thorns-=dt;w.timeStop-=dt;w.roomTitle-=dt;
+ dreamStep();simClock+=dt;g.time+=dt;w.t+=dt;w.step++;w.moveLock-=dt;w.thorns-=dt;w.timeStop-=dt;w.roomTitle-=dt;
  w.shake=Math.max(0,w.shake-dt*20);w.flash=Math.max(0,w.flash-dt);
  for(let xs of [w.fx,w.text,w.beams]){
  for(let i=xs.length-1;i>=0;i--){let f=xs[i];f.t-=dt;
@@ -3147,10 +3219,10 @@ function drawRoomBase(){
  if(w.attacking)rect(0,0,W,H,c.kind==='boss'?'#210c3844':'#110b301a');
  if(config.contrast)rect(0,0,W,H,'#0b082c48');
  // Ambient flecks and drifting dust. Their placement belongs to the room seed.
- for(let i=0;i<51;i++){
+ for(let i=0;i<(c.scene?21:51);i++){
  let x=(i*239.9+Math.sin(clock*.46+i)*16+c.layout*67)%W,y=(i*77.7+H*10-(clock*7.4)%H)%H;
  ctx.globalAlpha=.28+Math.sin(i*3+clock)*.22;
- if(i%11)rect(x,y,2.4,2.4,cream);else star(x,y,5,cream)
+ if(c.scene||i%11)rect(x,y,2,2,cream);else star(x,y,5,cream)
  }
  ctx.globalAlpha=1;
  if(g.rule===4){ctx.globalAlpha=.27;for(let i=0;i<18;i++){
@@ -3238,7 +3310,7 @@ function drawHostile(){
 }
 function drawArena(){
  ctx.save();let j=config.shake*w.shake;if(j)ctx.translate((Math.random()-.5)*j,(Math.random()-.5)*j);
- drawRoomBase();
+ drawRoomBase();fadeDust();
  for(let b of w.blocks)if(b.soft)obstacle(b);
  ctx.save();ctx.beginPath();ctx.rect(L-10,T-12,R-L+20,B-T+20);ctx.clip();
  drawTelegraphs();
@@ -3538,6 +3610,7 @@ function hud(){
  }else if(!w.attacking&&config.guide&&g.floor===0&&g.clears<=1&&profile.stats.rooms<=1){
  box(X-252,584,504,39,12,'#18112edb');text('选择一扇门探索   ·   点击右上角地图查看路线',X,604,17,cream)
  }
+ dreamWhisper();
  if(w.nextSpawn)titleText('下一波即将出现',X,315,32,gold);
  if(!useTouch()){
  let a=actives[g.active];
@@ -3839,7 +3912,7 @@ function switchMusic(key){
 }
 function mixer(dt){
  for(let k in tracks){
- let a=tracks[k],on=a===song?.a,level=on&&!mutedAll?config.music*(mode==='play'?.69:.56):0;
+ let a=tracks[k],on=a===song?.a,level=on&&!mutedAll?config.music*(mode==='play'?(w?.attacking?.46:.23):.50):0;
  if(mode==='pause'||mode==='map')level*=.57;
  a.volume=clamp(mix(a.volume,level,Math.min(1,dt*4)),0,1);
  if(!on&&a.volume<.003&&!a.paused)a.pause()
@@ -3864,6 +3937,8 @@ function sfx(name){
  b.connect(f).connect(a).connect(bus);a.gain.setValueAtTime(level,n);a.gain.exponentialRampToValueAtTime(.0001,n+time);b.start(n);b.stop(n+time)
  }
  switch(name){
+ case 'schoolBell':rustle(870,.39,.066);chirp(805,796,.94,.038);chirp(1580,1565,.58,.012);break;
+ case 'hiss':rustle(710,.43,.078);break;
  case 'shot':chirp(570,145,.106,.061,'triangle');rustle(3150,.06,.045);break;
  case 'hit':chirp(210,77,.097,.086);rustle(1800,.064,.08);break;
  case 'kill':chirp(265,69,.22,.14,'triangle');rustle(2700,.13,.1);break;

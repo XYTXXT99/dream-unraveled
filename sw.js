@@ -1,4 +1,4 @@
-const version='0.9.4',base='dream-unraveled-',cacheId=base+version;
+const version='0.9.5',base='dream-unraveled-',cacheId=base+version;
 const files=["boss.mp3","city.mp3","class.mp3","dream.woff2","OFL.txt","room1.webp","room2.webp","room3.webp","room4.webp","room5.webp","room6.webp","title.mp3","title.webp"].map(name=>'./assets/'+name+'?v='+version);
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  let c=await caches.open(cacheId);await c.addAll(['./','./index.html','./dream.webmanifest','./icon.png',...files]);await self.skipWaiting()
