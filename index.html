@@ -14,10 +14,10 @@
 #rotate{display:none;position:absolute;top:calc(3px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);padding:0 17px;height:38px;margin:0;background:#1f1732;border-color:#77628c;font-size:15px;color:#ffda98;white-space:nowrap;touch-action:manipulation}
 #stage[data-portrait] #rotate{display:block}
 #rotate:active{background:#45305e}
-@font-face{font-family:DreamGate;src:url("./assets/dream.woff2?v=1.3.0") format("woff2");font-display:swap}
+@font-face{font-family:DreamGate;src:url("./assets/dream.woff2?v=1.4.0") format("woff2");font-display:swap}
 body.wait #stage,body:not(.wait) #gate{display:none}
 #gate{position:fixed;inset:0;overflow:auto;overscroll-behavior:contain;background:#100826;color:#fff0dc;isolation:isolate;-webkit-overflow-scrolling:touch}
-#gate:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(90deg,#0f072bef 0%,#150a28a8 33%,transparent 63%),url("./assets/title.webp?v=1.3.0") center 47%/cover no-repeat}
+#gate:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(90deg,#0f072bef 0%,#150a28a8 33%,transparent 63%),url("./assets/title.webp?v=1.4.0") center 47%/cover no-repeat}
 #gate .entry{min-height:100%;width:50%;max-width:900px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px max(22px,env(safe-area-inset-left))}
 #gate h1{font:400 clamp(54px,6.6vw,102px)/1.24 DreamGate,"Microsoft YaHei",sans-serif;text-align:center;letter-spacing:.04em;margin:0;transform:rotate(-3deg);text-shadow:0 4px #92466d,0 8px 16px #170929;color:#fff0cd}
 #gate h1 span{color:#ffd476}
@@ -36,7 +36,7 @@ body.wait #stage,body:not(.wait) #gate{display:none}
 #gate .err{color:#ffacbb;font-size:15px}
 #gate .err:empty{display:none}
 @media(max-aspect-ratio: 1/1){
- #gate:before{background:linear-gradient(0deg,#110926 42%,transparent 75%),url("./assets/title.webp?v=1.3.0") 84% top/auto 62% no-repeat}
+ #gate:before{background:linear-gradient(0deg,#110926 42%,transparent 75%),url("./assets/title.webp?v=1.4.0") 84% top/auto 62% no-repeat}
  #gate .entry{width:100%;padding-top:max(168px,30svh);padding-bottom:max(24px,env(safe-area-inset-bottom));justify-content:flex-end}
  #gate h1{font-size:clamp(50px,14vw,76px)}
  #gate form{gap:12px}
@@ -76,7 +76,7 @@ body.wait #stage,body:not(.wait) #gate{display:none}
 <script>
 (()=>{
 "use strict";
-const VERSION="1.3.0";
+const VERSION="1.4.0";
 const embedded=null;
 'use strict';
 // Simulation runs on a fixed 60 Hz clock. Cosmetic randomness never touches a run.
@@ -2798,7 +2798,7 @@ function storyChoices(){
  const mailed=s.proofs.some(e=>e.kind==='mail')||s.read.includes(2)&&has('home')||s.read.includes(2)&&s.read.includes(4);
  if(together&&(found||s.thread===0&&s.sign==='here'&&s.visits>0))choices.push(6);
  if(voice&&(mailed||s.thread===1&&s.visits>0&&s.read.length>0))choices.push(7);
- return choices
+ return choices.concat(endingPaths34())
 }
 function storyReturn(){
  const s=g.story;
@@ -2987,6 +2987,7 @@ const plateNames32=['放学后的教室','无人认领处','云端邮局','闭�
 const plateIds32=['room0','receipt','post','photo','tickets','room5'];
 const oldInk32='#253e50',crimson32='#953827',graphite32='#403833';
 function printTitle32(key){
+ if(key.startsWith('find/')||key.startsWith('route/'))return traceTitle34(key);
  if(key.startsWith('room'))return plateNames32[+key.at(-1)];
  if(key.startsWith('note'))return floors[+key.at(-1)][6];
  return {register:'三班点名册',slip:'书包里的折页',receipt:'失物领取单',post:'未投递的蓝信封',photo:'闭园前的合照',tickets:'两张旧车票'}[key]
@@ -3175,7 +3176,8 @@ function stubs32(run){
 function plate32(key,x,y,width,opts={}){
  ctx.save();ctx.translate(x,y);ctx.scale(width/768,width/768);
  const run=opts.archive?null:g;
- if(key==='photo'&&opts.flip)letterArt32(7,run);
+ if(key.startsWith('find/')||key.startsWith('route/'))tracePrint34(key,opts);
+ else if(key==='photo'&&opts.flip)letterArt32(7,run);
  else if(key==='photo')filmScene32(3,0,0,768,512,!!opts.closer);
  else if(key.startsWith('room'))filmScene32(+key.at(-1),0,0,768,512);
  else if(key.startsWith('note')){if(key==='note2'&&opts.flip)ocean32();else letterArt32(+key.at(-1),run)}
@@ -3267,6 +3269,10 @@ function drawLens32(){
  text(Math.round(z*100)+'%',180,678,21,c.milk);
  filmBtn32('zoomIn32',244,649,82,56,'＋',()=>scaleLens32(z*1.3),false,'',26,z>=3.5);
  filmBtn32('reset32',348,649,142,56,'看全图',()=>scaleLens32(1),false,'',21);
+ if(k.startsWith('find/')){
+  const z=g.story.traces[+k.slice(5)];
+  if(z.a>=0)filmBtn32('flip32',925,649,320,56,a.flip?'翻回正面':z.face>=0?'翻看夹着的照片':'翻看背面的旧物记录',()=>{a.flip=!a.flip;scaleLens32(1)},true)
+ }
  if(k==='photo'&&!a.flip)filmBtn32('compare32',749,649,275,56,a.closer?'对照第一张':'再冲印一次',()=>{a.closer=!a.closer;scaleLens32(1)},true);
  if(k==='photo'||k==='note2'||k==='tickets')filmBtn32('flip32',1044,649,201,56,a.flip?'翻回正面':'看看背面',()=>{a.flip=!a.flip;scaleLens32(1)},true)
 }
@@ -3280,7 +3286,14 @@ function focusShot32(key,x,y,width,opts={}){
  const hot=hit('inspect32',x,y,width,height,()=>openLens32(key,!!opts.archive),'放大'+printTitle32(key));
  if(hot)box(x-d,y-d,width+2*d,height+2*d,1,null,stock32.sand,2);
  const co=hot?'#fff2cf':'#d3d1c8',sy=y+height+41;
- const hint=key==='photo'?'放大合照  ·  对照两次冲印、翻面':key==='note2'?'放大信纸  ·  翻看背面':key==='tickets'?'放大车票  ·  翻看背面':'放大查看';
+ const hint=key.startsWith('find/')&&g.story.traces[+key.slice(5)].a>=0?'放大查看   ·   可翻面':key==='photo'?'放大合照  ·  对照两次冲印、翻面':key==='note2'?'放大信纸  ·  翻看背面':key==='tickets'?'放大车票  ·  翻看背面':'放大查看';
+ if(key.startsWith('find/')){
+  const xx=x+width-29-hint.length*19-22,yy=y+height-33;
+  box(xx-23,yy-21,x+width-xx+9,42,5,'#12191be6','#ffe5bf70',1);
+  circle(xx,yy-1,8,null,co,2);line(xx+6,yy+5,xx+13,yy+12,co,2.6);
+  text(hint,xx+25,yy,18,co,'left');
+  return
+ }
  const ofs=X-(x+width/2);
  const cx=X-ofs-hint.length*9.5-18;
  circle(cx,sy-1,8,null,co,2);line(cx+6,sy+5,cx+13,sy+12,co,2.6);
@@ -3387,7 +3400,7 @@ function chapterShot32(f,key){
  const co=stock32;
  darkroom32(f,.18);
  smallCap32('第 0'+(f+1)+' 梦   /   '+chapters32[f],57,54);
- text(threadNames[g.story.thread],1220,54,19,co.faint,'right');line(56,84,1224,84,co.line,1);
+ text(threadNames[g.story.thread],844,54,19,co.faint,'left');checkScene34();line(56,91,1224,91,co.line,1);
  focusShot32(key,54,118,768)
 }
 function drawChapter32(){
@@ -3448,31 +3461,32 @@ function drawBook32(){
  filmBtn32('storyNext',892,560,119,47,'下一页',()=>openStory32(f,offset+7),false,'',18,offset+7>=entries.length);
  filmBtn32('back',1034,560,188,47,'收起线索',back,true,'',19);
  line(58,636,1221,636,co.line,1);text(storyHint(),60,673,18,co.mint,'left',550,fontCN,0,880);
- text('点物件可放大',1221,673,18,co.faint,'right')
+ filmBtn32('cabinet34',963,648,258,53,'探索手记   ·   '+s.traces.length+' 件',openCabinet34,true,'',19)
 }
 function drawEnd32(){
  const co=stock32,choices=storyChoices(),f=5;
  filmScene32(f,0,0,W,H);
  rect(0,0,W,H,filmFade32(0,0,W,0,[[0,'#090e10f9'],[.45,'#0a1015cd'],[1,'#0f0c130d']]));
  rect(0,0,W,H,filmFade32(0,210,0,H,[[0,'#10121912'],[.54,'#101213b0'],[1,'#080b0efd']]));
- smallCap32('钟楼    /    '+bossNames[5][g.boss],66,61);
- serif32('五分钟到了',62,136,54);
- text(novelProof(),66,209,24,co.milk,'left',550,fontCN,0,807);
- text('转学前的最后一天，我拨停了钟，想再晚五分钟放学。',66,257,22,co.faint,'left');
- text('每晚 03:03，梦都回去替我值日。留下的那个我，就是第 32 号。',66,298,22,co.faint,'left');
- text(storyReturn(),66,355,21,co.mint,'left');
- smallCap32('这一次，要怎么告别？',65,419);
- const y0=choices.length>4?457:500;
+ smallCap32('钟楼    /    '+bossNames[5][g.boss],66,60);
+ checkScene34();
+ serif32('五分钟到了',62,127,51);
+ text(novelProof(),66,192,23,co.milk,'left',550,fontCN,0,900);
+ text('转学前的最后一天，我拨停了钟，想再晚五分钟放学。',66,239,22,co.faint,'left');
+ text('每晚 03:03，梦都回去替我值日。留下的那个我，就是第 32 号。',66,278,22,co.faint,'left');
+ text(storyReturn(),66,323,21,co.mint,'left');
+ smallCap32('这一次，要怎么告别？',65,389);
+ const y0=choices.length>8?426:choices.length>4?445:481;
  choices.forEach((id,j)=>{
-  const x=64+291*(j%4),y=y0+105*Math.floor(j/4);
-  filmBtn32(id===0?'yes':id===1?'no':'end'+id,x,y,273,57,endActions32[id],()=>finishRun(true,id===1,id),id>=5);
-  text(endReasons32[id],x+135,y+81,17,co.faint,'center',550,fontCN,0,263)
+  const x=64+291*(j%4),y=y0+93*Math.floor(j/4);
+  filmBtn32(id===0?'yes':id===1?'no':'end'+id,x,y,272,52,endActions32[id],()=>finishRun(true,id===1,id),id>=8,false,21);
+  text(endReasons32[id],x+135,y+72,17,co.faint,'center',550,fontCN,0,270)
  })
 }
 function endingShot32(r){
- const id=r.ending,f=[0,5,2,0,3,5,3,4][id],co=stock32;
+ const id=r.ending,f=[0,5,2,0,3,5,3,4,0,0,2,0,0,0,1,3,2][id],co=stock32;
  const [caption,first,last]=endings[id];
- filmScene32(f,0,0,W,H,id===6);
+ if(id>=8&&id<14)tracePhoto34(id-8,0,0,W,H);else filmScene32(f,0,0,W,H,id===6);
  rect(0,0,W,H,filmFade32(0,0,W,0,[[0,'#0a0f13fa'],[.41,'#0b1318d2'],[.83,'#10101016']]));
  smallCap32('第 32 号    /    '+r.storyName,62,82);serif32(caption,60,167,62);
  text(first,64,262,25,co.milk,'left',550,fontCN,0,747);
@@ -3481,7 +3495,888 @@ function endingShot32(r){
  text(r.recollection||'',64,469,20,co.faint,'left',500,fontCN,0,705);
  text(r.postscript||'',64,516,21,co.sand,'left',550,fontCN,0,720);
  filmBtn32('report',62,588,265,62,'翻开梦境日记',()=>screen('report',lastReport),true);
- filmBtn32('inspect32',350,588,191,62,'查看照片',()=>{openLens32(f===3?'photo':'room'+f);panel.closer=id===6},false,'',20)
+ filmBtn32('inspect32',350,588,191,62,'查看照片',()=>{openLens32(id>=15?'find/'+g.story.traces.findIndex(q=>q.pick===id-15&&q.pair):id>=8&&id<14?'route/'+(id-8):f===3?'photo':'room'+f);panel.closer=id===6},false,'',20)
+}
+
+// Object hotspots use the *pristine* prop generator, not the mutable w.blocks.
+// Room revisits, broken props and the order of exploration cannot reroll them.
+const traceProp34={
+ desk:['课桌抽屉',0,-3],duo:['双人课桌抽屉',0,-3],chair:['椅背的缝隙',0,-16],
+ lectern:['讲台上的粉笔',30,-27],bookcase:['书架的夹层',0,-32],computer:['显示器背后',-5,-38],
+ piano:['琴盖下的乐谱',0,-37],stand:['谱架上的纸',0,-33],easel:['画布背面',0,-32],bust:['石膏像底座',0,-5],
+ bed:['枕头下面',-27,-20],mat:['体操垫夹层',0,-5],plant:['花盆底下',0,-4],bin:['废纸篓',0,-17],
+ locker:['储物柜的锁眼',0,-27],crate:['木箱的夹缝',0,-7],cart:['推车的夹层',0,-9],bench:['长凳底下',0,2],
+ shelf:['货架的里侧',0,-21],claw:['抓娃娃机的取物口',0,8],mannequin:['模特衣袋',0,-25],
+ counter:['柜台收银机',-14,-40],cone:['路锥底座',0,4],planter:['花槽的泥土',0,-9],
+ mail:['邮筒的投信口',0,-59],vent:['通风口的格栅',0,-9],parcel:['包裹的封条',0,-9],
+ ticket:['售票窗口',0,-31],horse:['木马的鞍座',0,-39],bumper:['碰碰车座椅',0,-21],drum:['鼓面边缘',0,-26],
+ mirror:['镜框的裂缝',0,-37],seat:['座椅的缝隙',0,-10],trunk:['行李箱的搭扣',0,-6],
+ table:['桌上的瓷盘',13,-19],gear:['齿轮中心',0,-24],clock:['钟摆的背面',0,1],cabinet:['旧柜的夹层',0,-18]
+};
+function traceSlots34(room=c,run=g){
+ const f=run.floor,sc=room.scene,start=room.kind==='start',exam=!f&&sc==='exam'&&room.id===1;
+ const rand=rng('trace-v1/'+run.seed+'/'+f+'/'+room.id+'/'+(room.deco||0));
+ const props=sc?dreamBlocks(room,f):roomBlocks(room,f);
+ const slot=(x,y,label,kind)=>({x,y,label,kind});
+ // Each test includes a 34 px touch margin, even when the relevant control
+ // is hidden. Thus switching input methods never moves an investigation.
+ function safe(x,y){
+  if(y<143||y>599||x<112||x>1168)return false;
+  if(y>=290&&y<=478&&(x<=226||x>=1058))return false;
+  if(Math.abs(x-X)<=105&&(y<=200||y>=565))return false;
+  if(y>=445&&x<260||y>=445&&x>1039||y>=502&&x>=918)return false;
+  if(start&&x>=336&&x<=564&&y>=283&&y<=498)return false;
+  if(exam&&x>=726&&x<=934&&y>=282&&y<=476)return false;
+  if(!start&&x>=514&&x<=766&&y>=273&&y<=513)return false;
+  if(!f&&start&&x>=306&&x<=974&&y>=473)return false;
+  if(!f&&!start&&x>=352&&x<=928&&y>=548)return false;
+  return true
+ }
+ function board(){
+  // The 640 x 360 school background is drawn at 2x. Most of the lower
+  // left edge of this board overlaps the objective strip, so use its top.
+  const [x,y,text]=choose([[801,31,'黑板左上角'],[840,31,'黑板左边的粉笔印'],[880,31,'黑板上沿'],
+   [920,31,'黑板右边的粉笔印'],[965,31,'黑板右上角'],[959,81,'黑板右下角的板擦']],rand);
+  return slot(x,y,text,'board')
+ }
+ if(start&&!f&&sc==='classroom'){
+  const desks=[];
+  for(const b of props)if(b.kind==='desk'||b.kind==='duo'){
+   // A double desk sprite consists of two independently drawn drawers.
+   for(const dx of b.kind==='duo'?[-32,32]:[0])desks.push([b.x+dx,b.y])
+  }
+  const candidates=shuffle(desks,rand);
+  // Prefer the drawer itself, then its upper lip if the front overlaps
+  // the bag button or the one-time movement guide.
+  for(const [dx,dy] of [[0,-3],[0,-10],[-24,-4],[24,-4],[0,-18],[-24,-22],[24,-22]]){
+   for(const [cx,cy] of candidates)if(safe(cx+dx,cy+dy)){
+    return [slot(cx+dx,cy+dy,'课桌抽屉','desk'),board()]
+   }
+  }
+  // Sparse legacy layouts can leave only the teacher's desk.
+  const stand=props.find(b=>b.kind==='lectern');
+  return [slot(stand?.x??809,(stand?.y??179)+5,'讲台抽屉','desk'),board()]
+ }
+ const choices=[];
+ for(const b of props){
+  const q=traceProp34[b.kind];
+  if(!q||b.soft)continue; // Loose papers and kicked props can move.
+  let [label,dx,dy]=q;
+  if(b.kind==='duo')dx=rand()<.5?-32:32;
+  if(b.kind==='cart'&&!f){label='药车上的瓶子';dy=-39}
+  if(b.kind==='desk'&&sc==='office')label='办公桌抽屉';
+  const x=b.x+dx,y=b.y+dy;
+  if(safe(x,y))choices.push(slot(x,y,label,b.kind))
+ }
+ // Visible, fixed side-wall art in each world. The two top wall bays
+ // never overlap the side doors, the joystick or any top HUD control.
+ const wall=[['窗框的缝隙',sc==='infirmary'?'药柜夹层':sc==='gym'?'器材柜':'靠墙的书架'],
+  sc==='parking'?['车库卷闸','卷闸的缝隙']:['靠墙的货架','货架末端'],
+  ['天台护栏','栏杆的接缝'],sc==='mirror'?['左侧镜框','右侧镜框']:['气球的细线','气球下方的绳结'],
+  ['车壁的通风口','通风口的挡板'],['墙上的大齿轮','齿轮的轴心']][f];
+ const edges=[0,1].map(i=>{
+  const x=f===2?(i?1197:81):(i?1240:40);
+  const y=choose([[174,221,261],[178,274],[211,175],[175,265],[179,269],[158,274]][f],rand);
+  return slot(x,y,sc?wall[i]:i?'墙角的细缝':'墙边的擦痕','edge')
+ });
+ const first=choices.length?choose(choices,rand):choose(edges,rand);
+ const far=q=>dist(first,q)>=196;
+ let other=choices.filter(q=>far(q)&&q.kind!==first.kind);
+ if(!other.length)other=choices.filter(far);
+ if(!other.length||rand()<.16)other=edges.filter(far);
+ const second=choose(other,rand);
+ if(first.label===second.label){
+  const along=Math.abs(second.x-first.x)>Math.abs(second.y-first.y)?'x':'y';
+  const [a,b]=along==='x'?['左侧','右侧']:['上方','下方'];
+  first.label=(first[along]<second[along]?a:b)+first.label;
+  second.label=(first[along]<second[along]?b:a)+second.label
+ }
+ return [first,second]
+}
+
+// Three environmental finds per scene. None depend on accepting a branch.
+const placeTales34={
+ classroom:[
+  ['双面课程表','背面多了一节放学课。任课老师那一栏，贴着我的一寸照。'],
+  ['值日袖章','红布上有两排别针眼。低的那排，每年都往上挪一点。'],
+  ['请假条','理由写着「去接同桌」。老师批了假，又在下面问我同桌是谁。']
+ ],
+ music:[
+  ['缺齿八音盒','滚筒缺了三颗齿。曲子每次停下来，都有人哼完那三个音。'],
+  ['合唱队形图','三十二号站在最后一排。把纸对折，他刚好站进我的位置。'],
+  ['录音磁带','甲面录着上课铃，乙面是下课铃。两面都夹着同一声叹气。']
+ ],
+ art:[
+  ['蓝蜡笔','纸套上有两枚小牙印。握久了，指缝里竟然有海水的咸味。'],
+  ['拓印作业','硬币、树叶、钥匙，最后拓了一只手。掌纹跟我的严丝合缝。'],
+  ['橡皮章','刻的是一个歪歪扭扭的「到」。印泥已经干了，指尖却红着。']
+ ],
+ library:[
+  ['借书袋','三十二号借走了整套童话。每本都只还了最后一页。'],
+  ['旧书签','正面写着「读到这里等我」。背面的铅笔字还在往下写。'],
+  ['图书索引卡','查「转学」要去找「明天」。查到明天，卡片又让我找今天。']
+ ],
+ computer:[
+  ['旧软盘','标签是「三班通讯录」。晃一下，里面响起了家里的电话铃。'],
+  ['拆下的空格键','按键下面垫了张小纸条。展开看，是两个名字中间那一点空白。'],
+  ['针式打印纸','考勤表还连在一起。每撕掉一页，三十二号就往前坐一排。']
+ ],
+ gym:[
+  ['接力棒','两端都缠着写了名字的胶布。交棒人和接棒人，都写着我的名字。'],
+  ['半只口哨','缺口刚好能吹出下课铃的尾音。体育馆那头有个更小的回声。'],
+  ['记分牌','比赛早就结束了。客队那一分，等看台上的人走光才亮。']
+ ],
+ infirmary:[
+  ['退烧贴','包装袋上写着「醒了再撕」。摸到这几个字，额头就凉了一下。'],
+  ['病假存根','三十二号请了半天假。销假的日期，是下个学期开学那天。'],
+  ['听诊器','两只耳塞里各有一颗心在跳。摘下来一只，另一颗也停下来等。']
+ ],
+ corridor:[
+  ['巡楼记录','每晚只查三班。第一次写着灯没关，往后都写着「再等一会」。'],
+  ['旧门牌','油漆底下还有一层字。刮掉「三班」，露出来的是我家的门号。'],
+  ['粉笔头','每走一步，它就短一点。回头看，地上的线绕过我往前去了。']
+ ],
+ office:[
+  ['批改笔','老师用红笔圈出了我的错字。三十二号的本子也在同一处起了毛。'],
+  ['家长回执','监护人签名那栏写着我的名字。笔迹很稳，像我长大以后写的。'],
+  ['搪瓷茶杯','杯底泡开一朵小纸花。捞出来，花瓣上全是撕碎的转学申请。']
+ ],
+ stairs:[
+  ['半截卷尺','每个刻度旁都写了年份。去年夏天以后，身高又一格格矮了回去。'],
+  ['逃生图','疏散箭头绕了个大圈。所有楼层的「你在这里」都指着同一张课桌。'],
+  ['遗失的鞋带','两头各系了一个蝴蝶结。解开一头，另一头就有人轻轻地拉。']
+ ],
+ abandoned:[
+  ['毕业纪念册','大家都在问以后去哪儿。最后那页只写了句「今天能不能不算」。'],
+  ['积灰的板擦','拍掉灰，空中浮出一行倒着的座号。最末一个还没写完。'],
+  ['旧班费袋','三十一份春游费，正好多出一张车票的钱。封口写着「带上他」。']
+ ],
+ exam:[
+  ['备用试卷','最后一道是听写自己的名字。答题纸上却留了两行格子。'],
+  ['监考证','照片被反复换过。最底下那张，拍的是一把空椅子。'],
+  ['涂卡铅笔','笔杆上刻着三十二道划痕。削下来的木屑卷成了一只小小的耳朵。']
+ ],
+ market:[
+  ['称重标签','商品名是「放学后的书包」。每过一分钟，标签上的净重就多一克。'],
+  ['封口夹','夹子咬着一截金线。顺着线头一捻，能摸出半个月牙的弧度。'],
+  ['试吃纸杯','杯底压着两颗糖的印子。还有一小块牙齿咬过的蓝色蜡笔。']
+ ],
+ toys:[
+  ['玩偶保修卡','送修原因写着「总说同一句话」。取件时要有人对它说我来接你了。'],
+  ['玻璃眼珠','隔着它看，橱窗外挤满了放学的孩子。只有一个人朝里看。'],
+  ['玩具校车','司机的位置空着。三十二号小人抱着枕头，坐在唯一亮灯的窗口。']
+ ],
+ film:[
+  ['场次表','这一场从下午五点三十二分开始。散场时间要看最后一位观众。'],
+  ['废胶片','对着灯看，银幕里是我们班。每隔一格，就有个人回头看放映室。'],
+  ['半截电影票','撕口那边还有半个座号。把票放进掌心，那一边慢慢暖了起来。']
+ ],
+ arcade:[
+  ['游戏厅铜片','正面刻着再玩一次。反面那行小字说，上一次还没有结束。'],
+  ['抓来的纸星星','拆开全是课堂上传过的纸条。最新的一张问我，放学了怎么还不走。'],
+  ['褪色的奖券','三十二张换一个愿望。兑奖栏里，已经有人替我写好了「等」。']
+ ],
+ fashion:[
+  ['布尺','腰围那一段被剪走了。补上去的纸条，是三班合照里的一排笑脸。'],
+  ['校服吊牌','尺码那栏印着「明年」。衣袖已经照着我的手臂长短仔细挽好。'],
+  ['断了的衣钩','钩子上挂着两张号码牌。翻面一看，写的是前排和后排。']
+ ],
+ canteen:[
+  ['取餐器','一直停在三十一。捂住喇叭的孔，手心里有人小声念三十二。'],
+  ['儿童餐垫','纸上画着走迷宫回家。两条路都能到，出口却只画了一个人。'],
+  ['一次性筷子','筷套里塞着两根吸管。上面有我小时候和同桌分汽水的记号。']
+ ],
+ parking:[
+  ['停车卡','进场照片上只有两辆自行车。出场照片里，小一点的那辆还在原地。'],
+  ['反光贴','白天只是一颗星。遮住光，里面就亮起一扇教室的窗户。'],
+  ['倒车镜','镜面朝下时，能看见满天云彩。一封蓝信贴着镜子背面飞过去。']
+ ],
+ post:[
+  ['退信章','章面刻着查无此人。印在我的名字上，下面却又透出一行「已收」。'],
+  ['邮票齿孔','两枚邮票拼出同一片海。分开以后，浪花还从这枚溅到那枚。'],
+  ['小铜秤','空信封比装了信的重。邮差在秤盘上刻了几个字「话没说完」。']
+ ],
+ rooftop:[
+  ['晾干的信','墨迹被雨淋没了。对着风一抖，能听见有人把信从头念了一遍。'],
+  ['纸风车','只有朝着学校才肯转。背面画的箭头，却在指向明天。'],
+  ['望远镜盖','黑塑料上扎了一个小孔。凑近一看，我家的窗台上还趴着一个我。']
+ ],
+ bus:[
+  ['末班车票','乘车区间从三班后门到三班前门。换乘的那一站叫暑假。'],
+  ['失物招领单','寻人启事写得详细极了。连我还没想好要往哪儿走，它都知道。'],
+  ['报站按钮','按下去只响一声上课铃。等了一会儿，有个孩子说还没到呢。']
+ ],
+ garden:[
+  ['空花盆','名牌上写着勿忘我。泥里没有根，只有一封慢慢长出邮票的信。'],
+  ['压花纸','两朵花夹在同一页。花瓣都干透了，两朵花的影子却还在碰头。'],
+  ['浇水壶','壶嘴里卡着一只小纸船。倒出来的一点水，正好能让它靠岸。']
+ ],
+ crossing:[
+  ['行人按钮','按钮被磨出了小小的指印。按住不松，对面会有一只手也按住。'],
+  ['护栏上的小锁','两把钥匙都能打开它。锁上刻着「谁先到，谁等一等」。'],
+  ['旧路标','学校和邮局在同一个方向。路程一栏分别写着昨天和明天。']
+ ],
+ terrace:[
+  ['木头衣夹','夹口粘着半行蓝字。夹在空白纸上，另一半就从纸里渗了出来。'],
+  ['校服名条','三十二号的名字绣在反面。风一吹，白衬衫自己翻了个身。'],
+  ['晒褪色的床单','被太阳晒白的地方像一片海。还有两座小岛，在慢慢靠近。']
+ ],
+ plaza:[
+  ['报时铜片','敲第一下，鸽子都飞走了。敲第二下，地上的影子才扑棱着翅膀。'],
+  ['广场平面图','地图上有两个红点。一个标着我在这里，一个标着我还在这里。'],
+  ['气球线轴','细线缠着一小截游园票。每收一圈，远处的摩天轮就转一格。']
+ ],
+ circus:[
+  ['节目单','压轴节目叫大变活人。下面有一行铅笔字「这回记得变回来」。'],
+  ['小丑的红鼻子','捏一下会笑。把手松开，有人用跟我一样的声音说，轮到你了。'],
+  ['谢幕用的花','花梗裹着一张合影。照片里的人都在鞠躬，只有我在数观众。']
+ ],
+ ferris:[
+  ['检修单','第七个吊厢每天多转一圈。检修员说，里面的孩子还没拍好照片。'],
+  ['纪念相框','相框只能装下一张照片。玻璃上却有两道被小手擦干净的圆圈。'],
+  ['生锈的门闩','我听见它咔哒了一声。远处的天空里，有一小块黄昏被关了起来。']
+ ],
+ mirror:[
+  ['擦镜布','眼镜店送的。擦过的地方，镜子那头总还多留着一枚手印。'],
+  ['银色碎片','在这块碎片里，我把书包背在了另一边。肩膀上也轻了许多。'],
+  ['寻人广播稿','小朋友，请到镜子前找自己。念到这里，纸上画了个很长的停顿。']
+ ],
+ bumper:[
+  ['方向盘套','磨掉漆的地方刚好够放两只小手。我的手放上去，车就开始倒着走。'],
+  ['两枚代币','一枚写着碰面，一枚写着散场。搁在一起，边上的齿正好咬住。'],
+  ['安全须知','最后一条被圈了起来。下车前，请确认后座没有坐着昨天的乘客。']
+ ],
+ ticket:[
+  ['团体票存根','三班三十二人，实收三十一份。少的那一份，售票员说下次再给。'],
+  ['盖歪的手章','章面是一张笑脸。盖在手背上，笑脸把眼睛闭起来等着拍照。'],
+  ['寄存牌','三十二号柜里只准存放影子。领回时，要说出拍照那天的天气。']
+ ],
+ horses:[
+  ['掉漆的木耳朵','贴在耳边，有个声音一直数圈。数到三十一，它就从头开始。'],
+  ['缎带','缎带上别着一张车票。木马转到最高处时，远处传来了一声汽笛。'],
+  ['空鞍铭牌','别的木马都有名字。这块牌子却刻着「给放学来晚的那一个」。']
+ ],
+ target:[
+  ['打孔的靶纸','弹孔连起来是一幅星图。最亮的那颗星，正好落在三班的教室。'],
+  ['奖品兑换单','一等奖是两人合影一张。领走的人又回来问，另一个人什么时候来领。'],
+  ['弹弓皮筋','把皮筋拉直，能看见一小段铁轨。松手时，火车已经过去了。']
+ ],
+ coach:[
+  ['座套','白布上的座号拆过一次。顺着针眼描下去，还是三十二。'],
+  ['玻璃杯垫','两圈水印刚好碰在一起。车身一晃，其中一圈荡起了涟漪。'],
+  ['列车时刻表','到站时间是凌晨三点零三分。下一栏空着，像在等人来填日期。']
+ ],
+ sleeper:[
+  ['叠好的薄被','两头各压着一小块凹痕。中间有条用手指划出的三八线。'],
+  ['叫醒卡','请在到站前五分钟叫醒我。这句话下面密密麻麻，全是已叫过的勾。'],
+  ['小夜灯','拉绳垂到下铺。每拉一次，窗外就有一户人家关了灯。']
+ ],
+ dining:[
+  ['点菜单','两份儿童餐，一份打包。打包的那份，要求送到那年夏天的站台。'],
+  ['调羹','照着勺背，我看见自己在吃饭。翻到勺心，那个人还在等我先吃。'],
+  ['餐巾纸','一角沾了酱油，另一角画着半片海。火车过桥，那片海就有了声音。']
+ ],
+ baggage:[
+  ['行李标签','托运物品是一本点名册。件数一，随行人数那一栏填了三十二。'],
+  ['小号挂锁','密码盘只剩下零和三。火车每过一个隧道，它就自己拨动一格。'],
+  ['金线小梳子','梳背上绕了一圈金线。拨一下梳齿，能听见钟楼报时的声音。']
+ ],
+ station:[
+  ['接站牌','正反面都是我的名字。举起来，站台两头同时有人朝我挥手。'],
+  ['站台票','有效期写着「直到接到人为止」。纸都磨透了，印章还是湿的。'],
+  ['候车室钥匙','钥匙牌上写着第零节车厢。钥匙齿的形状，像极了远处的钟楼。']
+ ],
+ tunnel:[
+  ['夜光贴纸','在亮处是普通的箭头。熄灯后，箭头折回来指着我自己。'],
+  ['黑白底片','透过底片看漆黑的窗外，能看见那天下午，校门口的树还在摇。'],
+  ['里程牌','正面写着离家三公里。翻过来，离家还有三个没过完的暑假。']
+ ],
+ cabin:[
+  ['检票钳','钳口里有一叠小纸月亮。拼在一起，刚好补齐一张票上的名字。'],
+  ['交班簿','上一班留下的嘱咐只有一句。三十二号还在睡，报站时请轻一点。'],
+  ['列车长怀表','表背夹着一张合照。两个人之间，有一条被反复折过的白线。']
+ ],
+ dial:[
+  ['星盘卡尺','量过两颗星的距离，只有一张课桌那么宽。再量一次，隔了整整一年。'],
+  ['脱落的刻度','原以为是十二点的那一道。拿近一看，是根用完的白粉笔。'],
+  ['星座图','把星星按座号连起来，连到三十二，纸上出现了一扇没关的门。']
+ ],
+ gears:[
+  ['铜齿轮','齿缝里咬着一小片蓝信封。那片纸每转一圈，就多了一层折痕。'],
+  ['发条钥匙','只拧了半圈，就听见有人在上体育课。再拧半圈，操场上放学了。'],
+  ['机油罐','罐口浮着一圈彩色的光。低头时，摩天轮从里面慢慢转了出来。']
+ ],
+ hours:[
+  ['沙漏','玻璃里装的是橡皮屑。漏完以后，底下浮出半行没擦干净的名字。'],
+  ['校时记录','每天都慢五分钟。最后一次校时，师傅在旁边写了「让他慢吧」。'],
+  ['日晷拓片','纸上那道影子一直在走。快走到放学的刻度时，它犹豫了一下。']
+ ],
+ archives:[
+  ['缺页的台历','撕下来的那页被折成了纸飞机。展开一看，今天的日子还没用过。'],
+  ['档案借条','借走那年夏天的人签了我的名字。归还期限一栏，画了一弯月亮。'],
+  ['学籍照片袋','里面有两张一寸照。拍摄日期差了一年，领口却沾着同一粒饭。']
+ ],
+ repair:[
+  ['修理清单','换过发条，换过电池。最末一行写着「试试看，换个人来叫他」。'],
+  ['放大镜','透过镜片，金线变成一条小路。尽头有个孩子坐在书包上等人。'],
+  ['零件盒','装秒针的格子里有一截铅笔。拿起来，能感觉到它一下下跳动。']
+ ],
+ past:[
+  ['没交的作文','题目是长大以后。开头写了十几遍「明天」，都被轻轻地划掉了。'],
+  ['旧糖纸','包装早就停产了。纸上的兑奖日期，却是我每次醒来的那一天。'],
+  ['旧铅笔盒','里面的乘法口诀被刮掉了一行。底下刻着两个人约好见面的时间。']
+ ],
+ memory:[
+  ['拼错的拼图','一块是校门，一块是卧室的门。拼到一起，钥匙孔刚好对上。'],
+  ['两张描图纸','一张画了个等人的孩子，一张画了个赶路的。叠在一起只剩一双鞋。'],
+  ['合拢的相册','最后一页留了两个粘照片的角。合上相册，里面有人轻轻说了声茄子。']
+ ]
+};
+
+// The three acts are separated by chapter boundaries. The previous answer
+// changes the next scene and both verbs. A tool can resolve the second act.
+const tales34=[
+ {name:'值日灯',obj:'绿台灯',tools:['battery','halo','stars','burn','torch','chain'],
+ start:['值日生每天要关掉三十一盏灯。数到最后，照片里还有一盏亮着。','替他留灯','关灯等一等'],
+ middle:[
+ ['你留下的光漏到了走廊。影子在灯底下写作业，写的是明天的日期。','把灯移到门口','给他添一把椅子'],
+ ['灯灭了。黑暗里有人问，轮到我给你照路了吗？','牵着他往前走','教他按下开关']],
+ last:[
+ ['教室和家之间亮起了一条小路。脚下有两双鞋印，都只走到一半。','一起走完','让他走在前面'],
+ ['他学会了自己开灯。每晚三点零三分，窗对面总有盏灯向我眨眼。','隔窗回应','过去敲门']],
+ use:'接通旧灯',extra:'灯丝亮了。两道影子把同一把椅子拖了出来。',
+ outcomes:['我按灭了最后一盏灯。门外，还有人替我照着台阶。','他第一次走在我前面。走到拐角，还记得把灯举高一点。'],
+ end:['最后离校的人','校门外的路灯挨个亮了起来。','值日表最后一格画着两盏小灯。\n今天，我们都签了退。','替值日生关灯']},
+ {name:'空白磁带',obj:'磁带',tools:['magnet','swing','dash','clock','delay','coffee'],
+ start:['一盘班会录音。老师念到三十二号，两只耳机里的人都在等对方回答。','录下我的回答','留下三秒空白'],
+ middle:[
+ ['磁带里的我答了「到」。倒回去再听，声音后面跟着一句「我也在」。','把两段声音接上','剪掉我的那一声'],
+ ['那三秒空白里，有人用指节敲了三下。和当年上课传纸条的暗号一样。','跟着敲三下','把耳机递给他']],
+ last:[
+ ['录音机自己转了起来。教室里同时响起两个我的声音，没人笑。','录下全班的掌声','和他一起说再见'],
+ ['喇叭里只剩他一个人了。他清清嗓子，问我有没有在听。','轻轻敲一下','把话筒留给他']],
+ use:'还原尾音',extra:'最后一圈磁带转完，传出来一句不在点名册上的小名。',
+ outcomes:['我让录音机一直开着。后来录到的全是笑声。','我在自己的名字后面停了一会儿。这一次，他接了下去。'],
+ end:['第三声铃','录音的最后是两次铃声。第三次，从枕头下传来。','我坐起来，把梦里的最后一句话说完。\n「听到了。明天也一起走。」','放完这盘磁带']},
+ {name:'纸船回信',obj:'纸船',tools:['home','drone','rain','return','lily','dragon','frost'],
+ start:['纸船是用一张请假条折的。船舱里的小字问，转学以后还算同桌吗？','写下「当然」','画一张来我家的路'],
+ middle:[
+ ['那句「当然」被水泡开了。船里却整整齐齐坐了两个用橡皮捏的小人。','给小人搭座桥','把船送回操场'],
+ ['船顺着你画的路漂了回来。路尽头，多出了一扇画着三班的门。','把门折成码头','把地图寄回去']],
+ last:[
+ ['雨水从操场连到我家楼下。两个人影正脱了鞋站在水边。','把船推过去','换我去对岸'],
+ ['纸船回到出发的地方。远处的他把手合成喇叭，好像在等一句话。','喊出新地址','约在雨停后见']],
+ use:'送船靠岸',extra:'被压在折痕里的邮票浮上来，收件地址是两所学校的中点。',
+ outcomes:['船里又多了张纸条。字被雨泡开，只有「同桌」很清楚。','他站在小河对岸，朝我挥了挥两只湿透的鞋。'],
+ end:['雨停以后的海','下过一场雨，新学校门口多了一条小河。','上游漂来一张新课表。\n每个星期五的最后一格，都写着「老地方」。','放走最后一只船']},
+ {name:'无主的铃铛',obj:'猫项圈',tools:['chick','wolf','ghost','bento','glove','bloom','ribbon'],
+ start:['校猫的项圈里缝了半张名牌。晃一晃，有什么在我脚边轻轻蹭了一下。','喊它「三三」','把项圈放低'],
+ middle:[
+ ['「三三」从两间房里同时跑出来。一串脚印往左，另一串绕着我打转。','跟着第一串脚印','留在原地等它'],
+ ['项圈悬在半空。铃铛一响，地上就多了一只沾着白粉笔灰的小爪印。','顺着爪印找人','给它留点吃的']],
+ last:[
+ ['脚印停在三十二号的书包前。拉链从里面慢慢拉开了一小截。','把书包摊开','伸手接住它'],
+ ['铃声越来越近。空椅子上压出一个小窝，旁边还有人坐过的余温。','挨着它坐下','把门再开大些']],
+ use:'叫它过来',extra:'一只胖橘猫从照片外钻进来。项圈的另一半写着「我们班养的」。',
+ outcomes:['我把那张名牌缝完整。背面歪歪扭扭地写着全班的名字。','他把猫抱起来，我才发现，原来他也一直在等它。'],
+ end:['第 33 位同学','校门关上以前，一只猫从我们中间挤了过去。','第二天，值日表多了一项新任务。\n我和最后一排轮流负责，别让它又睡进书包。','带校猫回家']},
+ {name:'红绳钥匙',obj:'旧钥匙',tools:['key','cut','stamp','hammer','pierce','lucky','rose'],
+ start:['钥匙的木牌上刻着「三班后门」。可我们教室从来只有一扇门。','试着开锁','把钥匙挂回去'],
+ middle:[
+ ['门开了一条缝。那边也是放学，只有一个背着书包的小孩往里走。','叫他停一下','跟他走进去'],
+ ['红绳在门外晃了一下。门里面有人把另一把钥匙挂在同一颗钉子上。','敲门问是谁','交换两把钥匙']],
+ last:[
+ ['门那头的小孩把手放在门把上。隔着一块旧玻璃，两只手一样大。','同时压下门把','后退半步等他开门'],
+ ['两把钥匙对在一起，齿痕刚好互补。原来里面的人也一直想开门。','各自转动半圈','把整把钥匙给他']],
+ use:'解开旧锁',extra:'铜锁轻轻弹开。门两边的值日生，终于不必隔着墙说话。',
+ outcomes:['我们同时开门。两间教室中间，只隔着一小块午后的阳光。','我把手松开了。门从里面推开，有人替我挡着门。'],
+ end:['后门一直开着','从后门走出去，正好赶上搬家的那天。','我终于有时间回去挥了挥手。\n门口的他也朝我挥手。钥匙还留在锁里。','打开教室后门']},
+ {name:'身高线',obj:'旧卷尺',tools:['glass','laser','crayon','needle','echo','prism','rapid'],
+ start:['卷尺上有两个同一天的记号。一条和我齐平，另一条还停在三年级。','补上今年的身高','蹲到和他一样高'],
+ middle:[
+ ['新添的线旁边多了一道小刻痕。有人踮着脚，还是够不到。','从头教他读刻度','把尺子的零点上移'],
+ ['和他一样高的时候，我才看到桌子底下写着「长大以后还记得我吗」。','写下今天的日期','把他的名字描深']],
+ last:[
+ ['尺子一格格往回缩。缩到三年级，最后一排的椅子正好合适。','坐回去一次','把椅子调高'],
+ ['名字和日期排成了一把小梯子。他爬上最后一级，终于看见窗外。','给他看新学校','把窗推开']],
+ use:'对齐两条线',extra:'两把刻度叠在一起，空着的那些年里，原来也有人在慢慢长大。',
+ outcomes:['我站直了。他也站直了。两条刻度在窗框上碰到了一起。','我在最高的刻度旁边留了个空格。明年，我们再量一次。'],
+ end:['比昨天高一点','搬走那天没来得及量的身高，今天补上了。','我在门框上画了一个小小的箭头。\n这一次，箭头朝着明天。','量一量今天的我']}
+];
+for(let [k,t] of tales34.entries()){
+ const icons=[['bolt','flame','star'],['bell','music','clock'],['plane','leaf','ice'],['chick','ghost','feather'],['bow','swords','bomb'],['mirror','swap','moon']][k];
+ t.tools.push(...relics.filter(r=>r.when!=null&&icons.includes(r.icon)).map(r=>r.id));
+ const [title,one,two,action]=t.end;
+ endings.push([title,one,two,'追查「'+t.name+'」。在三个不同章节回应它，或在第二次用'+t.tools.slice(0,2).map(id=>byId[id].name).join('、')+'等道具。']);
+ endActions32.push(action);endReasons32.push(t.name+'  ·  已找齐')
+}
+endings.push(['失物归还日','广播里念出了六个地方的名字。','我推开失物招领处的门。来取东西的，\n是六个不同年纪的我。','每章都调查一次，并在至少三章调查起点以外的房间。']);
+endActions32.push('打开失物招领处');endReasons32.push('六章旧物都找到了主人');
+
+// Room placement and prose have their own random streams. Only compact facts
+// are saved; restoring the run never consumes a draw from combat or loot.
+function cast34(run=g){
+ return shuffle(seq(6),rng('threads/34/'+run.seed)).slice(0,3)
+}
+const heard34=(k,run=g)=>(run.story?.traces||[]).filter(z=>z.k===k&&z.d>=0);
+const closed34=h=>h.length>=3||h.some(z=>z.a===1&&z.d===2);
+function tool34(k){return k<0?'':tales34[k].tools.find(id=>has(id))||''}
+function breadth34(){
+ const seen=g.story?.traces||[];
+ return [new Set(seen.map(z=>z.f)).size,new Set(seen.filter(z=>z.r!==0).map(z=>z.f)).size]
+}
+function endingPaths34(){
+ const a=cast34().filter(k=>closed34(heard34(k))).map(k=>8+k);
+ const [n,out]=breadth34();if(n===6&&out>=3)a.push(14);
+ const pair=g.story.traces?.find(z=>z.pair&&z.pick>=0);if(pair)a.push(15+pair.pick);
+ return a
+}
+function siteKey34(room=c,f=g.floor){return room.scene||dreamScenes[f][room.id%dreamScenes[f].length]}
+function recordAt34(i){return g.story.traces.findIndex(z=>z.f===g.floor&&z.r===g.room&&z.i===i)}
+function placeFinds34(){
+ const s=g.story,f=g.floor,all=s.traces??=[],scene=siteKey34(),start=c.kind==='start';
+ const base='hidden/'+g.seed+'/'+f+'/'+g.room+'/',rand=rng(base+'site');
+ if(!c.finds34){
+  // At the start of a chapter bring an open question back. In side rooms,
+  // favour leads for the equipment in hand and the answers given so far.
+  const cast=cast34(),ctxSeed=base+s.sign+'/'+s.seat+'/'+s.pins.join('')+'/'+all.filter(z=>z.d>=0).map(z=>z.k+'-'+z.d).join(',');
+  const fwd=rng(ctxSeed),seen=new Set(all.filter(z=>z.sc===scene).map(z=>z.t));
+  const order=cast.map((k,n)=>{
+   const h=heard34(k),past=h.at(-1),done=closed34(h)||past?.f===f;
+   let priority=0;
+   if(start)priority=h.length?100+(h.length*8)-n:(f&&tool34(k)?5:0)-n;
+   else priority=(tool34(k)?3:0)+(h.length?1:0)+(past?.d===1?1:0)+fwd()*3;
+   return {k,priority,done}
+  }).filter(q=>!q.done).sort((x,y)=>y.priority-x.priority);
+  const types=shuffle([0,1,2],rng(ctxSeed+'/'+g.items.join(','))).sort((x,y)=>Number(seen.has(x))-Number(seen.has(y)));
+  const count=start||pairNow34()||rand()<.38?2:1;
+  if(!start&&fwd()<.5)c.reverse34=true;
+  c.finds34=seq(count).map(i=>({k:order[i]?.k??-1,t:types[i]}))
+ }
+ const spots=traceSlots34(c,g);if(c.reverse34)spots.reverse();
+ w.spots34=c.finds34.map((v,i)=>({...spots[i],...v}))
+}
+function askable34(z){
+ if(z.d>=0||z.a<0||z.f!==g.floor||z.r!==g.room)return false;
+ const h=heard34(z.k);
+ return h.length===z.a&&!closed34(h)&&!h.some(v=>v.f===g.floor)
+}
+function prompt34(z){
+ const t=tales34[z.k];
+ if(!t||z.a<0)return [];
+ return z.a===0?t.start:(z.a===1?t.middle:t.last)[z.prev]
+}
+function choiceName34(z){
+ return z.d===2?'用'+byId[z.tool].name+tales34[z.k].use:z.d>=0?prompt34(z)[z.d+1]:'暂时放回原处'
+}
+function resolution34(z){
+ const t=tales34[z.k];
+ if(z.d<0)return '';
+ if(z.d===2)return t.extra;
+ return z.a===2?t.outcomes[z.d]:(z.a===0?t.middle:t.last)[z.d][0]
+}
+function recentAnswer34(){
+ const s=g.story,z=s.traces?.[s.lastTrace34];
+ return z?.d>=0?z:s.traces?.filter(q=>q.d>=0).at(-1)
+}
+function allFindReplies34(z){
+ const replies=[z.echo],who=heroes[g.hero].name;
+ for(const k of cast34()){
+  const t=tales34[k],h=heard34(k),a=h.at(-1);
+  if(a){
+   replies.push('旁边写着「'+choiceName34(a)+'」。和我在'+chapters32[a.f]+'那次的回答，一个字也不差。');
+   if(closed34(h))replies.push(resolution34(a));
+  }
+  const id=tool34(k);
+  if(!id)continue;
+  replies.push('我把'+byId[id].name+'放在纸上。'+[
+   '字缝里漏出一格一格的光，像放学后忘了关灯的窗户。','纸张轻轻颤起来。那三秒钟的空白里，有人在听我呼吸。','纸边沁出潮气。折痕自己起了身，指向操场那头。','一排小爪印走到我的名字前，端端正正地坐下。','一根红线慢慢浮起来，另一头穿过钥匙孔。','旁边多了一条新刻度。上面写着「等你长到这里」。'
+  ][k])
+ }
+ const sign=g.story.sign;
+ replies.push(sign==='here'?'纸背的签到栏里，多出来的一笔把我们两个的名字牵在了一起。':sign==='erase'?'我擦过的那一行还在。橡皮屑被细心地粘回了纸上。':sign==='open'?'那支搁下的笔到现在还没干。没有人催我签字。':'背面只写着「'+who+'」。末尾那个字，是两个人一笔一笔轮流写的。');
+ if(c.kind==='boss'||c.kind==='fight'){
+  const proof=g.story.proofs.find(u=>u.f===g.floor&&u.room===g.room);
+  if(proof)replies.push(({pages:'我拼回的那一页，原来和它连在一起。接缝里藏着一根蓝线。',stay:'我在光里等过的那行字，终于肯从纸里透出来了。',mail:'邮戳还没干。我寄出去的东西刚刚从这里经过。'})[proof.kind]);
+  if(c.perfect34)replies.push('没人碰到我。可有人在纸角画了一块创可贴，说是留给下一次。')
+ }
+ return replies
+}
+function reply34(){
+ const s=g.story,prev=recentAnswer34();
+ if(prev&&prev.f===g.floor)return '刚才的「'+choiceName34(prev)+'」，也被记在了这张纸的背面。';
+ if(s.seat==='wait')return '角上折出一张小椅子。是我在列车上替他留的位子。';
+ if(s.seat==='voice')return '纸背有个小孔。和他亲手检过的车票叠在一起，严丝合缝。';
+ if(s.pins[g.floor])return c.answer&&c.kind==='start'?c.answer:'背面有行小字。「我沿着你选的路过来了。」';
+ if(s.proofs.some(t=>t.f===g.floor&&t.room===g.room))return '刚刚找回的字迹从纸底透了出来。这次我认得他的笔迹了。';
+ if(s.sign==='here')return '背面有两个出勤章。一个是我盖的。另一个还没干。';
+ if(s.sign==='erase')return '我擦过的地方，铅笔轻轻一涂，名字又浮了上来。';
+ if(s.sign==='open')return '我没签名的那一栏，粘着一根没削好的铅笔屑。';
+ if(prev)return '角落有人用小字写着「'+choiceName34(prev)+'」。他也记得。';
+ return ['有人在角落写了「我会等」。最后那个字快被手汗洇开了。','背面盖着三十二号的指印。他想亲口回答。','右下角画了个小信箱，收信日是明天。'][s.thread]
+}
+function openFind34(i){
+ if(!['play','scene34'].includes(mode)||w.attacking||!c.clear||w.photoIntro||!w.spots34?.[i])return;
+ const sp=w.spots34[i],s=g.story;
+ let idx=recordAt34(i);
+ if(idx<0){
+  const h=heard34(sp.k),last=h.at(-1);
+  const a=sp.k<0||closed34(h)||last?.f===g.floor?-1:h.length;
+  const z={f:g.floor,r:g.room,i,sc:siteKey34(),l:sp.label,k:sp.k,a,t:sp.t,prev:last?.d===1?1:0,
+   d:-1,tool:'',echo:reply34(),face:!g.floor&&!g.room&&c.scene==='classroom'?6+i:-1};
+  if(z.a<0){
+   const bundle=allFindReplies34(z);
+   const said=new Set(s.traces.map(t=>t.echo));
+   const fresh=bundle.filter(t=>!said.has(t));
+   z.echo=choose(fresh.length?fresh:bundle,rng('margin/'+g.seed+'/'+g.floor+'/'+g.room+'/'+i));
+   const pair=pairNow34();if(pair){z.pair=pair;z.pick=-1}
+  }
+  idx=s.traces.push(z)-1;checkpoint()
+ }
+ showFind34(idx,false)
+}
+function showFind34(idx,archive){
+ if(!g.story.traces[idx]||mode==='find34')return;
+ const prior={mode,panel};
+ screen('find34',{idx,archive,prior});beep('page')
+}
+function backFind34(){
+ const before=panel.prior;
+ if(before.mode==='play')w.moveLock=Math.max(.18,w.moveLock);
+ screen(before.mode,before.panel)
+}
+function chooseFind34(i){
+ if(mode!=='find34'||panel.archive||![0,1,2].includes(i))return;
+ const z=g.story.traces[panel.idx];
+ if(!z||!askable34(z))return;
+ const item=z.a===1?tool34(z.k):'';
+ if(i===2&&!item)return;
+ g.story.lastTrace34=panel.idx;z.d=i;if(i===2)z.tool=item;
+ const t=tales34[z.k],done=closed34(heard34(z.k));
+ storyWrite(t.name+'  ·  '+choiceName34(z));
+ if(done)storyWrite(t.name+'  ·  '+resolution34(z));
+ w.echoText=done?resolution34(z):'「'+choiceName34(z)+'」  ·  '+(g.floor<5?'下一场梦里，再找找'+t.obj+'。':'钟楼记下了这句话。');
+ w.echoAt=w.t;
+ checkpoint();backFind34();beep('take');
+ if(mode==='play'&&done)toast('钟楼多了一种告别','「'+t.end[0]+'」已解锁。','star',mint)
+}
+function binding34(ending){
+ const list=g.story.traces||[];
+ if(ending>=15)return pairText34(list.find(z=>z.pair&&z.pick===ending-15));
+ if(ending===14){
+  let first=list[0],last=list.at(-1);
+  return '柜台的两端，放着最早发现的'+findName34(first)+'和最后的'+findName34(last)+'。'
+ }
+ if(ending>=8){
+  const h=heard34(ending-8),z=h.at(-1);
+  return (z.tool?'我用'+byId[z.tool].name+'帮了忙。':'')+resolution34(z)
+ }
+ const z=recentAnswer34();
+ if(!z)return '';
+ if(closed34(heard34(z.k)))return resolution34(z);
+ return '临走前，我又想起'+chapters32[z.f]+'的'+z.l+'。那一次，我决定'+choiceName34(z)+'。'
+}
+function findName34(z){return placeTales34[z.sc][z.t][0]}
+function validFinds34(run){
+ const list=run.story?.traces;
+ if(list!=null){
+  if(!Array.isArray(list)||list.length>300)return false;
+  const last=run.story.lastTrace34;if(last!=null&&(!Number.isInteger(last)||!(list[last]?.d>=0)))return false;
+  const keys=new Set(),paths=seq(6).map(()=>[]),cast=cast34(run);let pairTaken=false;
+  const digit=(x,n)=>Number.isSafeInteger(x)&&x>=0&&x<n;
+  for(const z of list){
+   if(!z||!digit(z.f,6)||z.f>run.floor||!digit(z.r,80)||!digit(z.i,2)||!digit(z.t,3)||
+    !dreamScenes[z.f].includes(z.sc)||typeof z.l!=='string'||z.l.length>32||typeof z.echo!=='string'||z.echo.length>140||
+    ![-1,6,7].includes(z.face)||![-1,0,1,2].includes(z.d)||![-1,0,1,2].includes(z.a)||![0,1].includes(z.prev)||
+    !(z.k===-1||cast.includes(z.k))||z.a>=0&&z.k<0||z.a<0&&z.d>=0)return false;
+   const key=[z.f,z.r,z.i].join('.');
+   if(keys.has(key))return false;keys.add(key);
+   if(z.d===2?z.a!==1||!tales34[z.k].tools.includes(z.tool):z.tool!=='')return false;
+   if(z.face>=0&&(z.r!==0||z.f!==0||z.k<0||z.face!==6+z.i))return false;
+   if(z.pair!=null){
+    if(z.a!==-1||z.f<3||!z.r||!Array.isArray(z.pair)||z.pair.length!==2||z.pair[0]===z.pair[1]||!z.pair.every(k=>cast.includes(k)&&closed34(paths[k]))||![-1,0,1].includes(z.pick))return false;
+    if(z.pick>=0){if(pairTaken)return false;pairTaken=true}
+   }
+   if(z.d>=0){
+    const h=paths[z.k];
+    if(h.length!==z.a||closed34(h)||h.at(-1)?.f>=z.f)return false;
+    h.push(z)
+   }
+  }
+ }
+ return Array.isArray(run.map)&&run.map.every(room=>{
+  const a=room?.finds34;return a==null||Array.isArray(a)&&a.length>0&&a.length<=2&&a.every(s=>s&&[0,1,2].includes(s.t)&&(s.k===-1||cast34(run).includes(s.k)))
+ })
+}
+
+function tracePhoto34(n,x,y,width,height){
+ if(!lens32(n<4?'traces':'drawer',x,y,width,height,n%4)){
+  filmScene32(Math.min(5,n),x,y,width,height)
+ }
+}
+function traceTitle34(key){
+ if(key.startsWith('route/'))return tales34[+key.slice(6)].name;
+ const z=g.story.traces[+key.slice(5)];
+ return z.l+'  ·  '+findName34(z)
+}
+function traceCard34(z){
+ const [name,story]=placeTales34[z.sc][z.t];
+ stationary32([1,2,3][z.t]);
+ const co=oldInk32;
+ pencil32('第 0'+(z.f+1)+' 梦   /   '+dreamLabels[z.sc],88,83,23,co,-.018,446);
+ pencil32(name,93,153,39,co,-.017,495);
+ let a=story.match(/^(.{6,16}?[。，？！])(.+)$/u)||[null,story.slice(0,15),story.slice(15)];
+ pencil32(a[1],94,222,28,co,.01,585);
+ pencil32(a[2],94,273,28,co,-.006,585);
+ line(102,318,656,318,'#71543e65',1.1);
+ pencil32(z.l,95,381,22,'#6d523b',-.02,387);
+ pencil32('—— '+heroes[g.hero].name,635,427,24,co,-.04,256,'right');
+ stamp32(598,110,z.d>=0?'已回应':'拾遗',-.18,20)
+}
+function tracePrint34(key,opts){
+ if(key.startsWith('route/')){tracePhoto34(+key.slice(6),0,0,768,512);return}
+ const z=g.story.traces[+key.slice(5)];
+ if(z.pair){pairPage34(z);return}
+ const picture=opts.flip?(z.face>=0?z.k:-1):(z.face>=0?z.face:z.a>=0?z.k:-1);
+ if(picture>=0)tracePhoto34(picture,0,0,768,512);
+ else traceCard34(z);
+ if(z.face>=0&&!opts.flip){
+  const board=z.face===7;
+  ctx.save();ctx.translate(board?70:385,board?97:226);ctx.rotate(board?-.07:.052);
+  pinPrint34(z.k,board?212:183);
+  pencil32(tales34[z.k].obj,board?105:91,board?157:136,17,graphite32,-.02,142,'center');
+  if(board){rect(75,-19,71,25,'#c5b696aa');line(77,-14,143,-14,'#f7eac563',2)}
+  ctx.restore()
+ }
+}
+function usefulFor34(id){
+ const k=cast34().find(i=>heard34(i).length===1&&tales34[i].tools.includes(id)&&!tool34(i));
+ return k==null?'':tales34[k].name
+}
+function drawFind34(){
+ const {idx,archive}=panel,z=g.story.traces[idx],t=tales34[z.k];
+ const can=!archive&&askable34(z),path=z.a>=0,co=stock32;
+ const key='find/'+idx,x=859,tw=363;
+ const [name,story]=placeTales34[z.sc][z.t];
+ darkroom32(z.f,.25);
+ smallCap32('第 0'+(z.f+1)+' 梦    /    '+dreamLabels[z.sc]+'    /    '+z.l,57,53,793);
+ filmBtn32('back',1034,26,188,51,(can||z.pair&&!archive&&z.pick<0)?'先放回去':archive?'回到手记':'收好了',back,false,'',19);
+ line(57,96,1222,96,co.line,1);
+ focusShot32(key,56,132,711);
+ if(z.pair){
+  drawPair34(z);
+  text(name,59,654,19,co.sand,'left');
+  noteLines32(story,220,654,530,18,co.faint)
+ }else if(path){
+  const item=can&&z.a===1?tool34(z.k):'';
+  const intro=prompt34(z);
+  const earlier=z.a>0?heard34(z.k)[z.a-1]:null;
+  if(earlier)text(chapters32[earlier.f]+'那次    /    '+choiceName34(earlier),996,53,18,co.mint,'right',500,fontCN,0,367);
+  else if(z.f>0&&z.echo)text(z.echo,996,53,17,co.faint,'right',500,fontCN,0,425);
+  smallCap32((z.d>=0?'已回应':'第 0'+(z.a+1)+' 幕')+'    /    '+t.obj,x,150,tw);
+  serif32(t.name,x,207,41,co.milk,tw);
+  const y=275+noteLines32(intro[0],x,275,tw,23,co.milk);
+  if(can){
+   let hint=z.a===0?'下一章，留意泛着青光的'+t.obj+'线索。':z.a===1?(item?'道具能提前完成这条支线，不会消耗。':'还差一步。带着'+byId[t.tools[0]].name+'等物件也能提前完成。'):'这次决定会在钟楼留下一种新的告别。';
+   if(g.floor===5&&z.a<2&&!item)hint='这场梦快结束了。你的回答会留在回忆里。';
+   noteLines32(hint,x,y+13,tw,18,co.mint);
+   filmBtn32('choice0',x,item?448:514,tw,59,intro[1],()=>chooseFind34(0));
+   filmBtn32('choice1',x,item?521:589,tw,59,intro[2],()=>chooseFind34(1));
+   if(item)filmBtn32('choice2',x,594,tw,60,t.use,()=>chooseFind34(2),true,byId[item].name,21)
+  }else{
+   if(z.d>=0){
+    smallCap32('当时的选择',x,431,tw);
+    text(choiceName34(z),x,485,23,co.mint,'left',600,fontCN,0,tw);
+    const solved=z.a===2||z.d===2;
+    noteLines32(solved?resolution34(z):heard34(z.k).some(u=>u.a===z.a+1)?'下一页记在「'+chapters32[heard34(z.k)[z.a+1].f]+'」。':z.echo,x,550,tw,20,co.faint)
+   }else noteLines32(archive?'这一次，我把它放回了原处。':'这一章已经有了回答。',x,466,tw,21,co.mint)
+  }
+  text('夹页    /    '+name,60,649,18,co.sand,'left',650,fontCN,0,190);
+  noteLines32(story,258,649,505,18,co.faint)
+ }else{
+  smallCap32('随手记下的事',x,150);
+  serif32(name,x,214,39,co.milk,tw);
+  noteLines32(z.echo,x,297,tw,23,co.milk);
+  line(x,454,1222,454,co.line,1);
+  const [n,out]=breadth34();
+  noteLines32('失物归还日',x,508,tw,21,co.sand);
+  noteLines32('到访 '+n+' / 6 章，已在其中 '+Math.min(3,out)+' / 3 章\n调查过起点以外的房间。'.replace('\n',''),x,565,tw,19,co.faint);
+  text('已收进探索手记',411,672,19,co.mint)
+ }
+}
+function findSpot34(i){
+ const spot=w.spots34[i],{x,y,label}=spot,s=g.story,idx=recordAt34(i),z=s.traces[idx];
+ const active=idx<0||askable34(z)||!!(z.pair&&z.pick<0&&pairNow34()),unseen=idx<0;
+ const question=unseen?spot.k>=0&&!heard34(spot.k).some(r=>r.f===g.floor):askable34(z);
+ const plot=question&&heard34(spot.k).length>0;
+ const pulse=(Math.sin(clock*3.3+i*1.5)+1)*.5;
+ const over=hit('find34_'+i,x-34,Math.max(0,y-34),68,68,()=>openFind34(i),label,mode==='play');
+ const color=active?(plot?mint:gold):'#b4c2ba';
+ ctx.save();
+ if(active){
+  light(x,y,32+pulse*10,color,.24);
+  circle(x,y,14+pulse*5,'#181e2fd8',color,1.4);
+  star(x,y,10+2*pulse,color,4,.32);
+  star(x+10,y-10,3.5+pulse,cream)
+ }else{
+  circle(x,y,10,'#10191cc2','#b7c2ad99',1.3);
+  line(x-4,y,x-1,y+3,color,1.7);line(x-1,y+3,x+5,y-4,color,1.7)
+ }
+ const intro=!g.floor&&!g.room&&active&&config.guide;
+ if(over||intro||mode==='scene34'||active&&dist(p,spot)<90){
+  let hint=label;
+  if(plot)hint+='  ·  '+tales34[spot.k].obj;
+  const ww=hint.length*17+29,xx=clamp(x,ww/2+11,W-ww/2-11);
+  let yy=y<102?Math.max(122,y+45):y>550?y-40:y+39;
+  if(spot.kind==='board')yy=122;
+  if(intro&&spot.kind==='desk'&&(yy>480||Math.abs(x-450)<139&&yy>361&&yy<433))yy=y-41;
+  box(xx-ww/2,yy-16,ww,32,6,'#141828ed',color,1);
+  text(hint,xx,yy,17,color,'center',600,fontCN,0,ww-12)
+ }
+ ctx.restore()
+}
+function drawFinds34(){
+ if(w.attacking||!c.clear||!['play','scene34'].includes(mode))return;
+ w.spots34.forEach((_,i)=>findSpot34(i))
+}
+function findNext34(i=0){
+ if(isFrame32()||w.attacking||!w.spots34?.length)return;
+ if(!i)i=w.spots34.findIndex((_,j)=>recordAt34(j)<0);
+ if(i<0)i=w.spots34.findIndex((_,j)=>askable34(g.story.traces[recordAt34(j)]));
+ openFind34(Math.max(0,i))
+}
+function remaining34(room){
+ return room.finds34?.filter((_,i)=>!g.story.traces.some(z=>z.f===g.floor&&z.r===room.id&&z.i===i)).length||0
+}
+function checkScene34(){
+ let count=remaining34(c);
+ filmBtn32('search34',976,25,239,52,count?'查看现场   ·   '+count+' 处':'回看现场',()=>screen('scene34',{prior:{mode,panel}}),false,'',19)
+}
+function showScene34(){
+ capture=false;drawArena();capture=true;
+ rect(0,0,W,96,filmFade32(0,0,0,96,[[0,'#10171bf9'],[1,'#10171b00']]));
+ box(32,30,407,46,5,'#121b1fea','#d7bf943b',1);
+ smallCap32('梦主离开后   /   点微光查看物件',55,53);
+ filmBtn32('back',1002,25,219,54,'返回回忆',back,true,'',20);
+ drawFinds34()
+}
+function openCabinet34(){
+ screen('cabinet34',{prior:{mode,panel},at:0,filter:-1})
+}
+function drawCabinet34(){
+ const s=g.story,co=stock32,[n,out]=breadth34(),cs=cast34();
+ darkroom32(g.floor,.17);
+ serif32('探索手记',54,56,38);text('拾到 '+s.traces.length+' 件旧物',256,60,19,co.sand,'left');
+ const qp=endingPaths34();
+ if(qp.filter(v=>v>=8&&v<14).length>=2)text(qp.some(v=>v>=15)?'底片已经冲洗完毕。':'从游乐园开始，去起点以外的房间寻找两张照片。',1006,59,18,co.mint,'right',550,fontCN,0,573);
+ filmBtn32('back',1043,29,179,51,'回到线索',back,false,'',18);
+ line(55,101,1222,101,co.line,1);
+ smallCap32('追查中的故事',55,144);
+ let shown=s.traces.map((z,i)=>({z,i})).reverse().filter(({z})=>panel.filter<0||z.k===panel.filter&&z.a>=0);
+ for(let [j,k] of cs.entries()){
+  const t=tales34[k],h=heard34(k),found=s.traces.some(u=>u.k===k&&u.a>=0),last=h.at(-1);
+  const selected=k===panel.filter,done=closed34(h),x=55,y=182+132*j;
+  const hot=hit('thread34_'+k,x,y,474,113,()=>{panel.at=0;panel.filter=selected?-1:k},t.name,false,!found);
+  box(x,y,474,113,6,hot||selected?'#293737':'#0d171cc9',selected||hot?co.sand:co.line,1.4);
+  if(found)tracePhoto34(k,x+11,y+11,135,90);
+  else{rect(x+11,y+11,135,90,'#273030');text('？',x+79,y+57,29,co.faint)}
+  text(found?t.name:'未辨认的旧物',x+165,y+28,22,co.milk,'left');
+  text(done?'已完成':h.length+' / 3',x+452,y+28,17,done?co.mint:co.sand,'right');
+  const clue=done?'钟楼可选「'+endings[8+k][0]+'」':!found?'在不同房间里找找微光。':!h.length?'还没有做出选择。':h.length===1?'第二次可借助'+byId[t.tools[0]].name+'等道具。':'再回应一次就能完成。';
+  text(clue,x+165,y+64,17,co.faint,'left',500,fontCN,0,291);
+  const aim=done?'点这里回看经过':last?.f===g.floor?(g.floor<5?'下一章再找 '+t.obj:'手记已保存'):found?'留意 '+t.obj+' 的线索':'';
+  text(aim,x+165,y+90,16,co.mint,'left',550,fontCN,0,285)
+ }
+ smallCap32(panel.filter<0?'最近的发现':tales34[panel.filter].name+'   /   再点左图查看全部',583,144);
+ if(!shown.length)noteLines32('在没有敌人的房间里，点亮起的微光。\n发现的东西会按时间收在这里。',586,267,604,22,co.faint);
+ for(let j=0;j<5;j++){
+  const row=shown[panel.at+j];if(!row)break;
+  const {z,i}=row,x=582,y=182+j*79;
+  const hot=hit('record34_'+i,x,y,641,74,()=>showFind34(i,true),z.l);
+  if(hot)rect(x,y,641,73,'#3b413d');
+  text(chapters32[z.f]+'    /    '+dreamLabels[z.sc]+'    /    '+z.l,x+8,y+19,16,co.faint,'left',500,fontCN,0,568);
+  text(z.pair?'两张照片   ·   '+(z.pick<0?'尚未冲印':z.pick?'一人一张':'合印一张'):(z.a>=0?tales34[z.k].name+'   ·   ':'')+(z.d<0?findName34(z):choiceName34(z)),x+8,y+50,20,z.d>=0?co.mint:co.milk,'left',600,fontCN,0,572);
+  text('›',x+613,y+36,31,co.sand);line(x,y+74,x+641,y+74,co.line,1)
+ }
+ const more=panel.at+5<shown.length;
+ filmBtn32('older34',1078,592,143,48,'更早',()=>panel.at+=5,false,'',18,!more);
+ filmBtn32('newer34',587,592,143,48,'较新',()=>panel.at-=5,false,'',18,!panel.at);
+ text((1+panel.at/5)+' / '+Math.max(1,Math.ceil(shown.length/5)),906,616,18,co.faint);
+ smallCap32('失物归还日',57,623);
+ text('六章拾遗   '+n+'/6     ·     其中走出起点调查   '+Math.min(3,out)+'/3 章',57,667,18,co.mint,'left')
+}
+
+// A late, optional meeting of two completed threads. Only the things the
+// player actually found can occur in this double print.
+endings.push(
+ ['同一张底片','相纸上慢慢显出一间从没见过的教室。','我把两段记忆洗在一起。这一次，\n整张合照里没有一个人被折到背面。','完成两条探索支线，从第四章起去起点外翻找夹页，把两张照片合印。'],
+ ['一人一半','搬家那天，我在口袋里摸到半张相纸。','很多年后，一封没有地址的信寄来了另一半。\n两张纸拼好，背面是两个不同的好消息。','完成两条探索支线，从第四章起去起点外翻找夹页，和他各留一张。']
+);
+endActions32.push('冲印我们的合照','拆开迟到的信');
+endReasons32.push('把两段记忆印在一起','我们各自留了一张');
+const pairStories34={
+ '01':'灯丝闪了三下。磁带里那个孩子，在用灯光回答点名。',
+ '02':'那盏值日灯一直没熄。纸船靠了岸，才看清那是他的灯塔。',
+ '03':'灯下多了个圆圆的影子。铃铛一响，影子就跳上他的膝盖。',
+ '04':'钥匙开不了校门。对准灯光，木牌的影子却开了一扇小门。',
+ '05':'身高线往上长了一格。原来他每晚都在灯底下踮一次脚。',
+ '12':'纸船有了声音。把耳朵贴近折痕，听见他在另一头点名。',
+ '13':'录音里最后那声铃，原来是猫跳上了三十二号的桌子。',
+ '14':'钥匙每转半圈，磁带就倒回一天。我们停在刚认识的早晨。',
+ '15':'卷尺和磁带一样长。刻度到一米二时，他第一次叫我同桌。',
+ '23':'纸船靠岸的时候，铃铛响了。猫爪印一路印到三班后门。',
+ '24':'纸船运来一把旧钥匙。对岸那扇门后，是搬家前的客厅。',
+ '25':'卷尺量不出河的宽度。纸船倒是只漂了一节课就到他家了。',
+ '34':'校猫的项圈上拴着那把钥匙。后来它每天都来替我们开门。',
+ '35':'最底下那条身高线只到脚踝。旁边歪歪扭扭地印着猫爪。',
+ '45':'钥匙的红绳刚好够拴住卷尺。我们把零点钉在了新家的门框。'
+};
+function pairNow34(){
+ if(g.floor<3||g.room===0||g.story.traces.some(v=>v.pair&&v.pick>=0))return null;
+ const keys=g.story.traces.filter(u=>u.d>=0&&(u.a===2||u.d===2)).map(u=>u.k);
+ return keys.length>=2?keys.slice(-2):null
+}
+const pairText34=z=>pairStories34[z.pair.slice().sort().join('')];
+function pairPage34(z){
+ stationary32(2);
+ pencil32(z.pick===0?'合印一张':z.pick===1?'一人一张':'两张没领走的照片',77,83,28,oldInk32,-.015);
+ for(let [i,n] of z.pair.entries()){
+  ctx.save();ctx.translate(96+i*285,147+(1-i)*16);ctx.rotate(i?.065:-.082);
+  pinPrint34(n,274);
+  pencil32(tales34[n].name,123,202,19,graphite32,-.022,235,'center');
+  ctx.restore()
+ }
+ pencil32('第 32 号  ·  '+chapters32[z.f],647,433,22,oldInk32,-.048,377,'right')
+}
+function doPair34(d){
+ if(mode!=='find34'||panel.archive||![0,1].includes(d))return;
+ const z=g.story.traces[panel.idx];
+ if(!z?.pair||z.pick>=0||!pairNow34()||z.f!==g.floor||z.r!==g.room)return;
+ z.pick=d;
+ storyWrite('底片  ·  '+pairText34(z));
+ storyWrite(d?'我把照片分给他一张。':'我把两张照片叠在一起。');
+ checkpoint();backFind34();beep('take');
+ if(mode==='play')toast('钟楼多了一种告别','「'+endings[15+d][0]+'」已解锁。','star',mint)
+}
+function pinPrint34(n,width){
+ ctx.save();ctx.scale(width/274,width/274);
+ ctx.shadowColor='#160e0a99';ctx.shadowOffsetX=3;ctx.shadowOffsetY=7;ctx.shadowBlur=12;
+ rect(-10,-10,294,236,'#ede1ca');ctx.shadowColor='transparent';
+ tracePhoto34(n,0,0,274,182);
+ ctx.restore()
+}
+function drawPair34(z){
+ const x=859,co=stock32;
+ smallCap32('两段回忆相遇了',x,149);
+ serif32('底片上的秘密',x,209,39);
+ noteLines32(pairText34(z),x,277,363,23,co.milk);
+ if(!panel.archive&&z.pick<0&&pairNow34()){
+  noteLines32('只剩最后一张相纸。手边两张照片，你打算怎么留？',x,405,363,20,co.mint);
+  filmBtn32('pair0',x,517,363,59,'叠在一起冲印',()=>doPair34(0));
+  filmBtn32('pair1',x,591,363,59,'和他各留一张',()=>doPair34(1))
+ }else{
+  noteLines32(z.pick<0?'当时，我把它们放回了原处。':z.pick?'两个人，一人一张。':'我把两张照片叠在一起。',x,445,363,21,co.mint)
+ }
 }
 
 function newRun(hero=0,diff=1,seed=keyOf(),weapon=heroes[hero].weapon,cycle=Math.min(3,profile.stats.wins),daily=''){
@@ -3564,7 +4459,7 @@ function enter(id,from=-1,resume=false){
  intro:danger?(c.kind==='boss'?1.85:1):0,frozen:0,timeStop:0,pulses:0,seq:0,stat:{},drawn:0,roomTitle:1.9};
  bound(p,20,w.blocks);refreshBuild();mist=1;afterBell();terrainInit();
  if(!danger)c.clear=true;
- storyEnter(resume);
+ storyEnter(resume);placeFinds34();
  w.photoIntro=!resume&&!!c.scene&&c.kind==='start'&&c.visits===1;
  w.photoTime=0;
  screen('play');
@@ -3715,7 +4610,7 @@ function victory(){
  }w.shots=[];w.bad=[];w.zones=[];w.queue=[];w.turrets=[];w.orbs=[];w.foes=[];p.dash=0;
  let boss=c.kind==='boss',elite=['elite','mirror','trial'].includes(c.kind);
  let money=(boss?8:elite?7:3+Math.floor(pickR()*3))+(has('coin')?2:0);
- storyClear();earn(money);g.clears++;profile.stats.rooms++;if(g.charge>0)g.charge--;if(combo(41))g.cd=0;
+ c.perfect34=!w.damageTaken;storyClear();earn(money);g.clears++;profile.stats.rooms++;if(g.charge>0)g.charge--;if(combo(41))g.cd=0;
  if(w.damageTaken===0)profile.stats.perfect++;
  toast(w.missionSolved?'找回了线索':c.kind==='boss'?'梦主让开了门':'房间清空','月牙糖 +'+money+(w.damageTaken?'':'  ·  无伤'),'candy');beep(boss?'win':'clear');
  if(c.kind==='mirror')g.mirror=true;
@@ -3752,7 +4647,7 @@ function finishRun(won,sleep=false,selected=undefined){
  remember('ends',ending);
  if(!g.loop&&(!profile.stats.best||profile.stats.best>g.time))profile.stats.best=g.time;
  }
- lastReport={won,ending,postscript:won?storyPromise().reply:'',storyName:threadNames[g.story.thread],recollection:won?storyInsight():afterLoss32[g.floor],reply:storyReturn(),daily:g.daily,loop:g.loop,hero:g.hero,kills:g.kills,clears:g.clears,seed:g.seed,diff:g.diff,time:g.time,items:g.items.slice(),floor:g.floor,damage:g.damage,source:g.source,best:g.bestHit};
+ lastReport={won,ending,postscript:won?storyPromise().reply:'',storyName:threadNames[g.story.thread],recollection:won?(binding34(ending)||storyInsight()):afterLoss32[g.floor],reply:storyReturn(),daily:g.daily,loop:g.loop,hero:g.hero,kills:g.kills,clears:g.clears,seed:g.seed,diff:g.diff,time:g.time,items:g.items.slice(),floor:g.floor,damage:g.damage,source:g.source,best:g.bestHit};
  recordLedger(ledgerOf(profile).normal,lastReport);
  if(!g.loop)profile.history.unshift(lastReport);profile.history.length=Math.min(12,profile.history.length);
  saveProfile();hooks.music('title');screen(won?'ending':'report',lastReport);hooks.end(won)
@@ -5390,6 +6285,7 @@ function drawMap(inner=false,x=0,y=0){
  box(u.x-47,u.y-30,94,60,11,here?'#73536c':last?'#27223d':'#372955',here||hot?gold:col,here?3:1.6);
  icon(k,u.x,u.y-9,30,last?muted:col);
  text(here?'你在这里':label,u.x,u.y+15,15,here?gold:last?muted:cream,'center',600,fontCN,0,87);
+ if(r.visited&&remaining34(r))star(u.x-31,u.y-15,8,gold);
  if(r.pin32&&!r.visited)star(u.x+31,u.y-16,7,gold);
  if(r.clear&&!here)text('✓',u.x+33,u.y-16,15,mint)
  }
@@ -5397,7 +6293,7 @@ function drawMap(inner=false,x=0,y=0){
 }
 function mapScreen(){
  windowBox(117,51,1046,618);
- banner(floors[g.floor][0],novelGoal()+'    /    '+(w.attacking?'战斗结束后可以传送':'点选已清理的房间返回'));
+ banner(floors[g.floor][0],novelGoal()+'    /    '+(w.attacking?'战斗结束后可以传送':'金色微光表示旧物未查，点房间返回'));
  drawMap(false,X,368);
  let ruleTxt=g.rule>=0?'本层规则 · '+commonRules[g.rule][0]+'   '+commonRules[g.rule][1]:'本层尚未接受梦境规则';
  text(ruleTxt,X,566,18,lilac);
@@ -5452,7 +6348,7 @@ function hud(){
  if(first){
  box(X-298,509,596,71,16,'#19132fe0','#a488b6',1.2);
  text(useTouch()?'左侧滑动移动    ·    右侧滑动瞄准    ·    点击闪避':'WASD 移动    ·    鼠标左键瞄准    ·    空格闪避',X,531,18,cream);
- text((config.auto?'自动射击已开启':'手动射击')+'    ·    走向发光的门，或点门牌出发',X,559,17,gold)
+ text((useTouch()?'点微光查看旧物':'点微光或按 R 调查')+'    ·    点门牌出发    ·    '+(config.auto?'自动射击已开启':'手动射击'),X,559,17,gold)
  }
  }else if(!w.attacking&&config.guide&&g.floor===0&&g.clears<=1&&profile.stats.rooms<=1){
  box(X-252,584,504,39,12,'#18112edb');text(hasRegister()?'先点右边的点名册，或选择一扇门探索':'选择一扇门探索   ·   点击右上角地图查看路线',X,604,17,cream)
@@ -5467,7 +6363,7 @@ function hud(){
  icon(weapons[g.weapon].icon,44,672,53,cream);
  if(a){text(a.name,119,624,14,cream,'center',600,fontCN,3)}
  if(config.guide){
- text('空格 · 闪避     E · 道具     Tab · 地图     Esc · 暂停',1238,684,15,pale,'right',600,fontCN,4)
+ text(w.attacking?'空格 · 闪避     E · 道具     Tab · 地图     Esc · 暂停':'R · 查看微光     Tab · 地图     Esc · 暂停',1238,684,15,pale,'right',600,fontCN,4)
  }
  }else drawTouch();
  if(g.items.length){
@@ -5476,6 +6372,7 @@ function hud(){
  pool.forEach((id,i)=>icon(byId[id].icon,x+37*i,684,34,tierColor(byId[id].tier)));
  hit('bag',x-23,661,pool.length*37+9,48,pause,'查看道具',true)
  }
+ drawFinds34();
  if(w.intro>0&&boss){veil(.41);text('第 '+(g.floor+1)+' 梦    /    '+bossTitles[g.floor],X,277,19,gold);titleText(boss.name,X,351,67,cream);divider(X,415,330);text(novelMotive(),X,465,23,gold,'center',650,fontCN,4,900)}
  if(mode==='play'&&!useTouch()&&mouseDown&&my>T&&my<B){circle(mx,my,11,null,cream);star(mx,my,3,gold)}
 }
@@ -5538,7 +6435,7 @@ function cards(title,desc,choices,buyFn,leave,footer){
  for(let j of [-1,1])star(x+(ww-19)*j,y+20,4,col);
  if(v.disabled)ctx.globalAlpha=.54;
  let tag=v.tag||(v.tier?['','普通','稀有','珍藏'][v.tier]:'');
- if(tag)text(tag,x,y+34,16,col);
+ if(tag)text(tag,x,y+34,16,col,'center',600,fontCN,0,wide-53);
  light(x,y+98,83,col,.22);
  icon(v.icon,x,y+96+Math.sin(clock*2+i)*3,85,col);
  titleText(v.name,x,y+166,28,cream,'center',wide-25);
@@ -5556,7 +6453,10 @@ function cards(title,desc,choices,buyFn,leave,footer){
 }
 function drawLoot(){
  let a=panel;
- let opts=a.offers.map(relicPreview);
+ let opts=a.offers.map((id,i)=>{
+  const v=relicPreview(id,i),which=usefulFor34(id);
+  return which?{...v,tag:v.tag+'   /   可用在'+which}:v
+ });
  cards(a.reason,'选择一件带走  ·  已有 '+g.items.length+' 件  ·  '+g.combos.length+' 组共鸣',opts,v=>{
  if(v.id==='crown'){sub=panel;screen('crown')}else chooseRelic(v.id)
  },null,()=>{
@@ -5568,10 +6468,12 @@ function shopScreen(){
  windowBox(61,55,1158,611);banner('深夜小卖部','月牙糖  ×  '+g.sugar+'     ·     每层限选一件被动，牛奶和主动另售');
  c.shop.forEach((v,i)=>{
  let x=124+i*266,y=204,price=Math.max(1,v.price-(has('stamp')?2:0));
+ const lead=!v.sold&&byId[v.id]?usefulFor34(v.id):'';
  let it=v.id==='heal'?{name:'草莓牛奶',desc:'立刻回复一心',icon:'heart'}:v.id==='active'?actives[v.a]:byId[v.id];
  let sold=v.sold||has(v.id)||closedShelf(v),disabled=sold||g.sugar<price||v.id==='heal'&&p.hp>=p.max;
  box(x,y,234,301,15,shade,sold?'#594772':corner);
  icon(it.icon,x+117,y+68,74,sold?muted:gold);
+ if(lead&&!sold)text('线索 · '+lead,x+117,y+18,15,mint,'center',600,fontCN,0,214);
  titleText(it.name,x+117,y+128,24,sold?muted:cream);
  lines(it.desc,x+117,y+170,196,16,pale,22);
  btn('buy'+i,x+27,y+233,180,44,sold?(v.sold?'已购入':has(v.id)?'已拥有':'本层已选') :v.id==='heal'&&p.hp>=p.max?'生命已满':(v.id==='active'?'换主动 · ':'')+price+' 糖',()=>v.id==='crown'?screen('shelfCrown',{i}):buy(v),{disabled,main:!disabled,font:17})
@@ -5583,6 +6485,9 @@ function shopScreen(){
 function prompts(){
  switch(mode){
  case 'shelfCrown':two('买下薄纸王冠？','伤害变为 4 倍，生命上限永久锁定为一心。','确认购买',()=>{let item=c.shop[panel.i];openShop();buy(item)},'先不买',openShop);break;
+ case 'scene34':showScene34();break;
+ case 'find34':drawFind34();break;
+ case 'cabinet34':drawCabinet34();break;
  case 'story32':drawBook32();break;
  case 'anchor32':drawAnchorMenu();break;
  case 'rollCall32':drawRegister();break;
@@ -5748,7 +6653,7 @@ function drawUI(dt){
  else if(mode==='setup')drawSetup();
  else if(mode==='report')report();
  else{
- const board=['lightbox32','bag32','rollCall32','anchor32','chapter','ending','endChoice','story32','letter'].includes(mode)||mode==='detail'&&diaryDetail?.note32!=null;
+ const board=['scene34','find34','cabinet34','lightbox32','bag32','rollCall32','anchor32','chapter','ending','endChoice','story32','letter'].includes(mode)||mode==='detail'&&diaryDetail?.note32!=null;
  if(board)capture=true;
  else if(live){capture=mode==='play';drawArena();hud();capture=true;if(mode!=='play')veil(.71)}
  else if(mode!=='ending'){night();veil()}
@@ -5900,7 +6805,7 @@ function verified(source){
  source.dailyLog.some(d=>!d||typeof d.day!=='string'||!/^\d{8}$/.test(d.day)||!n(d.plays)||!n(d.wins)||!n(d.floor)||d.floor>6||!n(d.rooms)||!Number.isFinite(d.best)||d.best<0)))throw Error('daily');
  if(source.endlessBest!==undefined&&!n(source.endlessBest))throw Error('endless');
  for(let run of [source.last,source.dailyLast])if(run){
- if(run.story!=null&&!validStory32(run.story))throw Error('story');
+ if(!validFinds34(run)||run.story!=null&&!validStory32(run.story))throw Error('story');
  if(run.loop!==undefined&&!n(run.loop))throw Error('loop');
  if(run.daily?run!==source.dailyLast||typeof run.daily!=='string'||!/^\d{8}$/.test(run.daily)||run.seed!=='D'+run.daily||run.loop:run===source.dailyLast)throw Error('day');
  if(run.version!==1||!run.live||!n(run.floor)||run.floor>=6||!n(run.hero)||run.hero>=12||!n(run.weapon)||run.weapon>=25||![0,1,2].includes(run.diff)||!run.player||!Number.isFinite(run.player.hp)||run.player.hp<=0||run.player.hp>16)throw Error('run');
@@ -5997,6 +6902,7 @@ function back(){
  return
  }
  if(m==='shelfCrown'){openShop();return}
+ if(['scene34','find34','cabinet34'].includes(m)){backFind34();return}
  if(m==='lightbox32'){closeLens32();return}
  if(m==='bag32'){screen('play');return}
  if(m==='story32'){screen('pause');return}
@@ -6115,6 +7021,7 @@ function keyboard(code){
  if(code==='Space'||code==='ShiftLeft')input.dash=true;
  if(code==='KeyE')input.use=true;
  if(code==='KeyQ')toggleQuiet32();
+ if(code==='KeyR')findNext34();
  if(code==='KeyF')input.interact=true;
  if(code==='KeyP')pause();
  return
@@ -6126,7 +7033,7 @@ function keyboard(code){
  let a=targets.filter(t=>!t.game);focusId=a[(a.findIndex(t=>t.id===focusId)+1)%a.length]?.id;mx=my=-1;return
  }
  if(['Enter','Space'].includes(code)){
- let def={bag32:'back',lightbox32:'back',story32:'back',anchor32:'back',endChoice:'yes',shelfCrown:'no',rollCall32:'back',cloud:'back',cloudUp:'no',cloudDown:'no',daily:profile.dailyLast?'resumeDaily':'startDaily',dailyReplace:'no',title:profile.last?'continue':'start',setup:'sleep',pause:'resume',map:'back',shop:'leave',chapter:'next',letter:'read',report:'again',ending:'report',help:'ok',settings:'back',detail:'back',confirmBoss:'yes',loot:'choice0',keepsake:'choice0',active:'choice0',weapon:'choice0'};
+ let def={find34:'back',cabinet34:'back',scene34:'back',bag32:'back',lightbox32:'back',story32:'back',anchor32:'back',endChoice:'yes',shelfCrown:'no',rollCall32:'back',cloud:'back',cloudUp:'no',cloudDown:'no',daily:profile.dailyLast?'resumeDaily':'startDaily',dailyReplace:'no',title:profile.last?'continue':'start',setup:'sleep',pause:'resume',map:'back',shop:'leave',chapter:'next',letter:'read',report:'again',ending:'report',help:'ok',settings:'back',detail:'back',confirmBoss:'yes',loot:'choice0',keepsake:'choice0',active:'choice0',weapon:'choice0'};
  let t=targets.find(z=>z.id===(focusId||def[mode]));if(t)runTarget(t);else nav(0,1);return
  }
  if(['ArrowUp','KeyW'].includes(code))nav(0,-1);
@@ -6171,7 +7078,8 @@ function pollInput(){
  if(axis(0)||axis(1)){input.x=axis(0);input.y=axis(1)}
  if(axis(2)||axis(3)){input.a=Math.atan2(axis(3),axis(2));input.shoot=true;padInput=true}
  else if(padInput){input.a=null;input.shoot=false;padInput=null}
- if(pressed(0)&&hasAnchor32())input.interact=true;
+ if(pressed(4))findNext34();
+ else if(pressed(0)&&hasAnchor32())input.interact=true;
  else if(pressed(0)&&hasRegister()&&dist(p,{x:X+190,y:Y})<93)input.interact=true;
  else if(pressed(0)||pressed(5))input.dash=true;if(pressed(2))input.use=true;if(pressed(3))openMap()
  }else if(pressed(0))keyboard('Enter');
@@ -6185,7 +7093,7 @@ function pollInput(){
 let loading=true;
 const assetURL=name=>embedded?embedded[name]:'./assets/'+name+'?v='+VERSION;
 // Keep story images out of the critical loading path and out of saved game data.
-const filmKeys=['paper','reel','souvenir','clock','first'];
+const filmKeys=['paper','reel','souvenir','clock','first','traces','drawer'];
 const imageNames=['title','room1','room2','room3','room4','room5','room6',...filmKeys.map(k=>'film-'+k)];
 const filmFrames=new Map();
 function loadFilm(key){
@@ -6213,7 +7121,7 @@ function modeSwitch(next){
  if(next!=='play'&&w)w.photoIntro=false;
  if(next==='title'){g=null;c=null;w=null;p=null;mist=0;notifications=[]}
  if(next==='play'&&w&&w.attacking)w.moveLock=.18;
- canvas.setAttribute('aria-label','梦境失控 · '+({title:'标题画面',setup:'选择角色与武器',play:'游戏中，按 Esc 暂停',pause:'暂停菜单',anchor32:'查看本章物证',story32:'本局线索',bag32:'书包的纸条',lightbox32:'放大查看',chapter:'本章回忆',letter:'隐室的信',rollCall32:'点名册',endChoice:'选择告别方式',ending:'梦境结局',loot:'选择道具',diary:'梦境日记',report:'本局结算'}[next]||'菜单'))
+ canvas.setAttribute('aria-label','梦境失控 · '+({title:'标题画面',setup:'选择角色与武器',play:'游戏中，按 Esc 暂停',pause:'暂停菜单',anchor32:'查看本章物证',story32:'本局线索',find34:'调查线索',cabinet34:'探索手记',scene34:'查看现场',bag32:'书包的纸条',lightbox32:'放大查看',chapter:'本章回忆',letter:'隐室的信',rollCall32:'点名册',endChoice:'选择告别方式',ending:'梦境结局',loot:'选择道具',diary:'梦境日记',report:'本局结算'}[next]||'菜单'))
 }
 hooks={save:storeGame,sound:sfx,music:switchMusic,mode:modeSwitch,toast:announce,end:()=>{}};
 let prior=0,acc=0,stepSize=1/60,nextPaint=0,paintMode='';
