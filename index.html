@@ -9,15 +9,15 @@
 <link data-online rel="manifest" href="./dream.webmanifest">
 <link data-online rel="icon" href="./icon.png">
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{position:fixed;inset:0;margin:0;overflow:hidden;background:#0a0717;color:#ffe6bb;font:18px/1.5 "Microsoft YaHei",sans-serif;overscroll-behavior:none}#stage{width:100%;height:100%;display:grid;place-items:center;background:#0c0719;user-select:none;touch-action:none}canvas{outline:none;display:block;width:min(100vw,177.77777778vh);height:min(100vh,56.25vw);aspect-ratio:16/9}#status,#seedForm{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;padding:1em}#status{font-size:min(22px,4vw)}#seedForm{width:min(420px,93vw);background:#302143;border:2px solid #bd95be;box-shadow:0 0 0 110vmax #090623c9;border-radius:22px;padding:1.6em 1.1em;color:#fff7df}button,input{font:inherit;border-radius:10px;padding:.5em 1em;border:1px solid #957baf;color:#fff0cd;background:#382c5a}#seedForm input{display:block;width:95%;margin:16px auto;border:1px solid #ffdb96;background:#170e2a;text-align:center}button{cursor:pointer;margin:0 5px}button[type=submit]{background:#ffcf76;color:#372145}#stage{position:relative;height:100dvh;max-height:100%;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);overflow:hidden}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{position:fixed;inset:0;margin:0;overflow:hidden;background:#0a0717;color:#ffe6bb;font:18px/1.5 "Microsoft YaHei",sans-serif;overscroll-behavior:none}#stage{width:100%;height:100%;display:grid;place-items:center;background:#0c0719;user-select:none;touch-action:none}canvas{outline:none;display:block;width:min(100vw,177.77777778vh);height:min(100vh,56.25vw);aspect-ratio:16/9}#status,#seedForm{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;padding:1em}#status{font-size:clamp(16px,4vw,21px);z-index:12}#status:has(button){width:min(396px,91vw);padding:23px;background:#211e35;border:1px solid #b69787;border-radius:20px;box-shadow:0 0 0 110vmax #07061ad6}#status strong{font-size:1.32em}#status button{display:block;width:100%;margin:10px 0 0;min-height:48px}#status button:first-of-type{background:#ffcf88;color:#20162d}#seedForm{width:min(420px,93vw);background:#302143;border:2px solid #bd95be;box-shadow:0 0 0 110vmax #090623c9;border-radius:22px;padding:1.6em 1.1em;color:#fff7df}button,input{font:inherit;border-radius:10px;padding:.5em 1em;border:1px solid #957baf;color:#fff0cd;background:#382c5a}#seedForm input{display:block;width:95%;margin:16px auto;border:1px solid #ffdb96;background:#170e2a;text-align:center}button{cursor:pointer;margin:0 5px}button[type=submit]{background:#ffcf76;color:#372145}#stage{position:relative;height:100dvh;max-height:100%;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);overflow:hidden}
 #dream{position:absolute;transform-origin:center;touch-action:none;-webkit-touch-callout:none}
 #rotate{display:none;position:absolute;top:calc(3px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);padding:0 17px;height:38px;margin:0;background:#1f1732;border-color:#77628c;font-size:15px;color:#ffda98;white-space:nowrap;touch-action:manipulation}
 #stage[data-portrait] #rotate{display:block}
 #rotate:active{background:#45305e}
-@font-face{font-family:DreamGate;src:url("./assets/dream.woff2?v=1.9.1") format("woff2");font-display:swap}
+@font-face{font-family:DreamGate;src:url("./assets/dream.woff2?v=1.10.0") format("woff2");font-display:swap}
 body.wait #stage,body:not(.wait) #gate{display:none}
 #gate{position:fixed;inset:0;overflow:auto;overscroll-behavior:contain;background:#100826;color:#fff0dc;isolation:isolate;-webkit-overflow-scrolling:touch}
-#gate:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(90deg,#0f072bef 0%,#150a28a8 33%,transparent 63%),url("./assets/title.webp?v=1.9.1") center 47%/cover no-repeat}
+#gate:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(90deg,#0f072bef 0%,#150a28a8 33%,transparent 63%),url("./assets/title.webp?v=1.10.0") center 47%/cover no-repeat}
 #gate .entry{min-height:100%;width:50%;max-width:900px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px max(22px,env(safe-area-inset-left))}
 #gate h1{font:400 clamp(54px,6.6vw,102px)/1.24 DreamGate,"Microsoft YaHei",sans-serif;text-align:center;letter-spacing:.04em;margin:0;transform:rotate(-3deg);text-shadow:0 4px #92466d,0 8px 16px #170929;color:#fff0cd}
 #gate h1 span{color:#ffd476}
@@ -36,7 +36,7 @@ body.wait #stage,body:not(.wait) #gate{display:none}
 #gate .err{color:#ffacbb;font-size:15px}
 #gate .err:empty{display:none}
 @media(max-aspect-ratio: 1/1){
- #gate:before{background:linear-gradient(0deg,#110926 42%,transparent 75%),url("./assets/title.webp?v=1.9.1") 84% top/auto 62% no-repeat}
+ #gate:before{background:linear-gradient(0deg,#110926 42%,transparent 75%),url("./assets/title.webp?v=1.10.0") 84% top/auto 62% no-repeat}
  #gate .entry{width:100%;padding-top:max(168px,30svh);padding-bottom:max(24px,env(safe-area-inset-bottom));justify-content:flex-end}
  #gate h1{font-size:clamp(50px,14vw,76px)}
  #gate form{gap:12px}
@@ -54,7 +54,7 @@ body.wait #stage,body:not(.wait) #gate{display:none}
 #stage[data-upright] #rotate:active{background:#44385d}
 #stage[data-upright] #seedForm{max-height:90dvh;overflow:auto}
 @media(orientation:portrait){
- #gate:before{background:linear-gradient(0deg,#0d1020 43%,#0e112000 83%),url("./assets/title.webp?v=1.9.1") 82% top/auto 58% no-repeat}
+ #gate:before{background:linear-gradient(0deg,#0d1020 43%,#0e112000 83%),url("./assets/title.webp?v=1.10.0") 82% top/auto 58% no-repeat}
  #gate .entry{padding:clamp(84px,28svh,360px) max(24px,env(safe-area-inset-left)) max(env(safe-area-inset-bottom),4svh) max(24px,env(safe-area-inset-right));justify-content:flex-end}
  #gate h1{font-size:clamp(46px,14vw,78px);line-height:1.1}
  #gate input{background:#171930ef;border-color:#6c6488;padding:10px 14px}
@@ -90,7 +90,7 @@ body.wait #stage,body:not(.wait) #gate{display:none}
 <script>
 (()=>{
 "use strict";
-const VERSION="1.9.1";
+const VERSION="1.10.0";
 const embedded=null;
 'use strict';
 // Simulation runs on a fixed 60 Hz clock. Cosmetic randomness never touches a run.
@@ -492,7 +492,7 @@ const enemiesByFloor=[
 const elites='值日生 夜班经理 雷暴邮差 驯兽师 巡逻列车长 守钟人 敲钟兔 标签裁缝 北风信使 发条舞姬 铁轨卫兵 丢失的秒针 留级生 夜巡玩具 云海船长 幕后操偶师 车厢守夜人 造梦师 影子校长 最初的梦'.split(' ');
 const bossTitles=['期末考试','欢迎光临','风的尽头','最后一圈','无人下车','凌晨三点'];
 const stats0=()=>({wins:0,runs:0,kills:0,uses:0,secrets:0,bestFloor:0,bosses:0,rooms:0,dashes:0,reflections:0,perfect:0,coins:0,best:0});
-const profile0=()=>({version:1,items:[],active:[],weapons:[0,1,2],heroes:[],foes:[],bossIds:[],eliteIds:[],combo:[],badges:[],ends:[],notes:[],rules:[],history:[],stats:stats0(),last:null,settings:{music:.5,volume:.6,shake:1,flash:1,auto:true,numbers:true,touch:0,throw36:0,leftHand36:false,guide:true,contrast:false}});
+const profile0=()=>({version:1,items:[],active:[],weapons:[0,1,2],heroes:[],foes:[],bossIds:[],eliteIds:[],combo:[],badges:[],ends:[],notes:[],rules:[],history:[],stats:stats0(),last:null,settings:{music:.5,volume:.6,shake:1,flash:1,auto:true,numbers:true,touch:0,throw36:0,leftHand36:false,detail392:false,guide:true,contrast:false}});
 let profile=profile0(),config=profile.settings;
 function unlocked(id){
  const s=profile.stats;
@@ -589,7 +589,19 @@ function toast(title,desc='',icon='star',color=gold){hooks.toast({title,desc,ico
 function screen(next,data=null){const old=mode;mode=next;panel=data;hooks.mode(next,old)}
 function saveProfile(){hooks.save(profile)}
 function checkpoint(){if(g&&g.live){profile[g.daily?'dailyLast':'last']=clone(g);saveProfile()}}
-const keyOf=()=>Math.floor(Math.random()*36**6).toString(36).toUpperCase().padStart(6,'0');
+function keyOf(){
+ const previous=[profile.last,...profile.history].filter(r=>r?.seed&&!r.daily&&!r.loop).slice(0,3);
+ const objects=previous.map(r=>cast34(r)[0]);
+ const promise=seed=>Math.floor(rng('32/letter/'+seed)()*3);
+ const last=previous.length?promise(previous[0].seed):-1;
+ const roll=Math.floor(Math.random()*36**6);
+ let seed;
+ for(let n=0;n<64;n++){
+  seed=((roll+n*104729)%36**6).toString(36).toUpperCase().padStart(6,'0');
+  if(!objects.includes(cast34({seed})[0])&&promise(seed)!==last)break
+ }
+ return seed
+}
 const has=id=>g.items.includes(id),combo=i=>g.combos.includes(i),alive=()=>w.foes.filter(t=>t.hp>0);
 const pickR=()=>roll(g.loot),battleR=()=>roll(w.random);
 
@@ -1184,7 +1196,7 @@ const schoolPaint=(()=>{
   if(!im){
    dice=rng('school-tile/'+key.split(':').slice(0,4).join(':'));
    let before=ctx;im=document.createElement('canvas');im.width=640;im.height=360;
-   try{ctx=im.getContext('2d');floorArt();walls(room)}finally{ctx=before}
+   try{ctx=scratch392(im);floorArt();walls(room)}finally{ctx=before}
    if(tileCache.size>=3)tileCache.delete(tileCache.keys().next().value);tileCache.set(key,im)
   }
   ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(im,0,0,W,H);ctx.restore()
@@ -1291,7 +1303,7 @@ const schoolPaint=(()=>{
   let im=propCache.get(key);
   if(!im){
    let before=ctx;im=document.createElement('canvas');im.width=80;im.height=76;
-   try{ctx=im.getContext('2d');ctx.translate(40,54);dice=rng('school-prop/'+key);prop(who,a,k,odd)}finally{ctx=before}
+   try{ctx=scratch392(im);ctx.translate(40,54);dice=rng('school-prop/'+key);prop(who,a,k,odd)}finally{ctx=before}
    if(propCache.size>180)propCache.delete(propCache.keys().next().value);
    propCache.set(key,im)
   }
@@ -1335,7 +1347,7 @@ const dreamWorldPainter=(()=>{
    if(bulbs&&dx%10===5){tile(x+dx-1,yy+1,3,4,one(bulbs));tile(x+dx,yy+2,1,2,ivory)}}
  }
  function between(x,y,w,h,fn){pen.save();pen.beginPath();pen.rect(x,y,w,h);pen.clip();fn();pen.restore()}
- function makeArt(w,h){let cv=document.createElement('canvas');cv.width=w;cv.height=h;pen=cv.getContext('2d');pen.imageSmoothingEnabled=false;return cv}
+ function makeArt(w,h){let cv=document.createElement('canvas');cv.width=w;cv.height=h;pen=scratch392(cv);pen.imageSmoothingEnabled=false;return cv}
  function dial(x,y,r,h,m,face='#ead2a0',hand='#301e35'){
   orb(x,y+1,r+2,D);orb(x,y,r+1,'#9d5e44');orb(x,y,r,'#edd18c');orb(x,y,r-2,face);
   for(let i=0;i<12;i++){let u=tau*i/12;tile(x+(r-4)*si(u),y-(r-4)*co(u),1,2,hand)}
@@ -1790,6 +1802,7 @@ function dreamStep(){
  }
 }
 function dreamWhisper(){
+ if(quiet392()&&!w.echoAt&&c.kind!=='start')return;
  if(!w.echoText||notifications.length||w.attacking)return;
  let t=w.t-(w.echoAt||0);if(t<.9||t>6)return;
  ctx.save();ctx.globalAlpha=clamp(Math.min(t-.9,6-t)*1.6,0,1);
@@ -2665,6 +2678,77 @@ const beats32=['名册','小票','信纸','底片','车票','日历'];
 const anchors32=['书包','取件单','蓝信封','旧底片','空座','旧闹钟'];
 const quietProof32=['两行字迹在散页上重叠了。','找零单背面还有个小小的「等」。','退信地址在那年夏天。','底片里的手在指着车站。','窗玻璃上写着「快到了」。','日历背面贴着一张转学通知。'];
 const roomTitle32=()=>c.kind==='attic'?chamberName35(c):dreamLabels[c.scene]||roomData[c.kind][0];
+// Keep the whole seeded cast and immutable evidence indices for old saves.
+// A quiet run only spotlights one conversation at a time.
+const quiet392=()=>config.detail392!==true;
+const routes392=new WeakMap();
+function route392(){
+ let route=routes392.get(g.map);
+ if(route)return route;
+ const plan=plan38(g),boss=g.map.find(r=>r.kind==='boss')?.id||0;
+ const road=g.map.filter(r=>r.id>0&&r.id<boss&&r.kind==='fight'&&!plan[r.id]?.pre);
+ const pick=rng('interlude/'+g.seed+'/'+g.floor);
+ const id=!g.floor||!road.length?0:choose(road,pick).id;
+ // Never hide a fork that can replace combat. Leave space for a single
+ // optional encounter elsewhere; finished/in-progress puzzles stay intact.
+ const other=g.map.filter(r=>r.id!==id&&plan[r.id]&&!plan[r.id].pre);
+ const guests=other.filter(r=>plan[r.id].kind>=4);
+ route={id,extra:other.length?choose(guests.length?guests:other,pick).id:-1};
+ routes392.set(g.map,route);return route
+}
+const featured392=()=>route392().id;
+function visible392(room,i){
+ if(!room.finds34?.[i])return false;
+ if(!quiet392())return true;
+ const list=g.story.traces||[];
+ const past=list.find(v=>v.f===g.floor&&v.r===room.id&&v.i===i);
+ if(past)return waiting34(past,room.id);
+ if(room.kind==='boss'&&pairNow34(room.id))return i===room.finds34.findIndex((_,j)=>!list.some(v=>v.f===g.floor&&v.r===room.id&&v.i===j))&&!list.some(v=>v.f===g.floor&&v.pair);
+ if(room.id!==featured392()||list.some(v=>v.f===g.floor&&v.a>=0))return false;
+ return i===room.finds34.findIndex(v=>v.k>=0&&!closed34(heard34(v.k)))
+}
+const moments392=[
+ ['最后一排的绿台灯还亮着。灯下没有人，有个影子在写我的名字。','我关掉最后一盏灯。合照里的教室却亮了。'],
+ ['录音里，老师念到三十二号。耳机的两边都吸了一口气。','磁带早就停了。耳机里，有人用我的声音答了声「到」。'],
+ ['一只纸船漂到脚边。教室的地板是干的。','我折的纸船回来了。展开一角，里面多了一行同桌的字。'],
+ ['空椅子上响了一声铃。椅面慢慢陷下去一个小窝。','校猫的铃铛滚进教室。身后，一串粉笔印停在第三十二张桌子旁。'],
+ ['一把钥匙挂在黑板旁。木牌上刻的门，昨天还不存在。','墙里传来转动钥匙的声音。我攥紧了口袋里那把。'],
+ ['门框上有两条身高线。下面那条刚刚往上挪了一点。','卷尺自己缩回了课桌。桌沿刻着两个一模一样的名字。']
+];
+function opening392(){
+ const k=g.map[0].finds34?.[0]?.k;
+ return choose(moments392[k]||moments392[cast34()[0]],rng('opening/'+g.seed))
+}
+function log392(f){
+ const s=g.story;
+ if(!quiet392())return s.book[f];
+ const log=[],z=(s.traces||[]).filter(z=>z.f===f&&z.d>=0).at(-1),tm=record37(f);
+ if(!f&&s.sign!=='miss')log.push(storySignLine());
+ if(f&&s.pins[f]&&f!==4){
+  const label=anchorOptions32(f)[(s.pins[f]-1)*2];
+  if(label)log.push('去向 · '+label)
+ }
+ if(f===4&&s.seat)log.push(s.seat==='wait'?'列车上，我替他留了一个座位。':'这一次，我让他自己检票。');
+ if(z)log.push(tales34[z.k].obj+' · '+choiceName34(z));
+ if(tm)log.push(minuteTitles37[f]+' · '+promises37[f][tm.d]);
+ if(s.wins[f])log.push('梦主 · '+s.wins[f].line);
+ else if(f===g.floor&&!z){
+  const past=(s.traces||[]).filter(z=>z.d>=0).at(-1);
+  if(past&&!closed34(heard34(past.k)))log.push('上次 · '+choiceName34(past)+'，留意'+tales34[past.k].obj+'。')
+ }
+ if(!log.length)log.push(f?s.pages[f]||'这一页还没写完。':'放学了，最后一排的人替我答了「到」。');
+ return log.filter(Boolean).slice(-3)
+}
+function hint392(){
+ if(!quiet392())return storyHint();
+ if(g.story.wins[g.floor])return g.floor===5?'去钟楼，选一种告别。':'这一章已经结束。可以继续下潜。';
+ if(hasRegister())return '现在 · 翻开点名册，看看第 32 行。';
+ return '现在 · '+novelGoal()
+}
+function switch392(){
+ config.detail392=quiet392();saveProfile();openStory32(panel.f)
+}
+
 function storyEnsure(){
  if(g.story)return g.story;
  const root=g.floor===0?g.map[0]:null;
@@ -2762,7 +2846,10 @@ function storyClear(){
  if(c.usedEnv)storyWrite('我碰响了'+roomTitle32()+'里的绿星。');
  if(w.lastTool!=null)storyWrite(roomTitle32()+'  ·  用过'+actives[w.lastTool].name+'。');
  if(w.dashed&&c.kind==='boss')storyWrite('躲开梦主时，我闪避了 '+w.dashed+' 次。');
- if(c.answer){w.echoText=c.answer;w.echoAt=w.t}
+ if(c.answer){
+  w.echoText=c.answer;w.echoAt=w.t;
+  if(quiet392()&&!proof&&c.kind!=='gate'&&c.kind!=='mirror')w.echoText=''
+ }
 }
 // Each object is a one-time choice. It reveals a path but never opens a locked door.
 function storyRoute(kind){
@@ -2780,7 +2867,7 @@ function storyRoute(kind){
  return false
 }
 function hasAnchor32(){return !!(g.floor&&c.scene&&c.kind==='start'&&!g.story.pins[g.floor])}
-function anchorOptions32(){
+function anchorOptions32(f=g.floor){
  const s=g.story,here=s.sign==='here',erase=s.sign==='erase';
  return [null,
   [here?'核对两张小票':erase?'找回空白的存根':'认领无主的包裹',here?'heal':erase?'chest':'shop','把凭条交给店长','rule'],
@@ -2788,7 +2875,7 @@ function anchorOptions32(){
   ['追着倒影走',g.map.some(r=>r.kind==='mirror')?'mirror':'chest','去问售票员','shop'],
   ['给他留座','heal','让他自己检票','rule'],
   ['找修钟的工具','shop','照着旧钟上的刻痕走','rule']
- ][g.floor]
+ ][f]
 }
 function openAnchor32(){
  if(mode!=='play'||!hasAnchor32())return;
@@ -2902,7 +2989,7 @@ function storyHud(){
   storyStrip(novelGoal(),84,mint);
   if(hasAnchor32())drawAnchor32();
   if(f&&c.scene)stand37();
-  if(w.hush38&&t<4.5)storyStrip(w.hush38,205,mint,20);
+  if(!quiet392()&&w.hush38&&t<4.5)storyStrip(w.hush38,205,mint,20);
   return
  }
  let mission=missionPrompt(),task=mission||novelTask(c);
@@ -2913,13 +3000,14 @@ function storyHud(){
  const result=doorline35(w.echo35);
  if(w.echo35&&w.attacking&&!mission)task=foeHint35();
  storyStrip(result&&!w.attacking?result:task,83,result&&!w.attacking?gold:mission||hasRegister()?mint:cream);
- if(w.hush38&&t<4.5&&(!w.attacking||w.intro>0||!w.bad.length))storyStrip(w.hush38,canSee(c.doors[0])&&!w.attacking?202:135,mint,20);
+ if(!quiet392()&&w.hush38&&t<4.5&&(!w.attacking||w.intro>0||!w.bad.length))storyStrip(w.hush38,canSee(c.doors[0])&&!w.attacking?202:135,mint,20);
  else if(w.attacking&&result&&p.y>200&&w.t<5)storyStrip(result,127,gold,17);
  if(mission&&config.auto&&!upright39){
   let hot=hit('holdFire',914,52,105,49,toggleQuiet32,'切换本房自动射击',true);
   box(916,53,101,47,9,hot?'#574357':'#171427ed',w.holdFire?gold:corner,1.4);
   text((useTouch()?'':'Q  ')+(w.holdFire?'恢复射击':'停火'),966,78,useTouch()?19:16,w.holdFire?gold:pale,'center',600,fontCN,0,95)
  }
+ if(quiet392())return;
  if(!w.hush38&&!w.attacking&&!w.echoText&&!w.echo35&&t<6&&w.seenDetail&&!notifications.length&&p.y>282)storyStrip(w.seenDetail,canSee(c.doors[0])?215:147,gold,17);
  if(!w.hush38&&!w.echo35&&w.attacking&&w.wave===1&&w.seenDetail&&p.y>240&&w.t<(!f&&c.id===1?2.9:1)&&!w.bad.some(z=>z.y<180&&Math.abs(z.x-X)<260))
   storyStrip(!f&&c.id===1?'橡皮擦正在抹掉我们的名字。':w.seenDetail,144,gold,17)
@@ -2952,7 +3040,8 @@ function drawAnchor32(){
  text((useTouch()?'点按':gamepadLast?'A':'F')+' · '+anchors32[f],x,y+34,18,col)
 }
 function openStory32(f=g.floor,offset=-1){
- const page=g.story.book[f];if(!page||f>g.floor)return;
+ if(f<0||f>g.floor)return;
+ const page=log392(f);if(!page)return;
  screen('story32',{f,offset:offset<0?Math.max(0,Math.floor((page.length-1)/7)*7):offset})
 }
 const endActions32=['推门醒来','留下五分钟','读完最后一页','替他守夜','牵起倒影的手','把指针缝回去','回教室接他','等他自己开口'];
@@ -3427,7 +3516,7 @@ function projection32(){
  const f=g.floor,ss=g.story,co=stock32;
  const a=f===0?'第 32 号':floors[f][0];
  const shot=f===0?'放学后的教室':plateNames32[f];
- const phrase=f===0?'教室里只剩我。最后一排，却替我答了声「到」。':ss.pages[f];
+ const phrase=!f&&quiet392()?opening392():f===0?'教室里只剩我。最后一排，却替我答了声「到」。':ss.pages[f];
  const echo=!f&&ss.last>=0?'上一次的梦留下了'+traces32[ss.last]+'。':'';
  filmScene32(f,0,0,W,H);
  rect(0,0,W,H,filmFade32(0,0,0,H,[[0,'#100d1466'],[.18,'#0e0d1000'],[.42,'#0d121300'],[.76,'#080f16ce'],[1,'#060a10fa']]));
@@ -3437,9 +3526,9 @@ function projection32(){
  smallCap32(f?threadNames[ss.thread]:'放学以后     /     '+threadNames[ss.thread],61,396);
  serif32(a,56,465,f?51:68,co.milk,915);
  text(phrase,61,544,26,co.milk,'left',550,fontCN,0,855);
- text(f?novelGoal(f):whispers32[ss.thread],61,597,24,co.mint,'left',550,fontCN,0,845);
- if(!f)text(echo||'墙上的钟少了五分钟。书包里，多了五张不同地方的收据。',61,650,20,co.faint,'left');
- if(f&&weave35(g)){
+ text(f?novelGoal(f):quiet392()?'谁在替第 32 号答到？去第一考场找点名册。':whispers32[ss.thread],61,597,24,co.mint,'left',550,fontCN,0,845);
+ if(!quiet392()&&!f)text(echo||'墙上的钟少了五分钟。书包里，多了五张不同地方的收据。',61,650,20,co.faint,'left');
+ if(!quiet392()&&f&&weave35(g)){
   const z=ss.traces[lead35()];
   if(z)text('「'+choiceName34(z)+'」  ·  '+tales34[z.k].obj+'也跟来了。前面是'+dreamLabels[g.map[1].scene]+'。',61,650,19,co.sand,'left',500,fontCN,0,890)
  }
@@ -3467,7 +3556,7 @@ function drawChapter32(){
  serif32(bossNames[f][g.boss],x,197,38,co.milk,360);
  let y=265;
  y+=noteLines32(novelProof(),x,y,355,23,co.milk)+13;
- y+=noteLines32(novelBridge(),x,y,355,22,co.milk)+16;
+ if(!quiet392())y+=noteLines32(novelBridge(),x,y,355,22,co.milk)+16;
  const v=vow35();
  const found=record37(f);
  const reply=found?coda37[f][found.d]:chapterCoda36(v,win);
@@ -3489,7 +3578,7 @@ function archivePlates32(f){
  return a
 }
 function drawBook32(){
- const s=g.story,{f,offset}=panel,entries=s.book[f],co=stock32;
+ const s=g.story,{f,offset}=panel,entries=log392(f),co=stock32;
  darkroom32(f,.13);
  serif32('本局线索',57,61,38);text('第 32 号   /   '+threadNames[s.thread],274,65,20,co.sand,'left');
  const goal=storyPromise();
@@ -3498,7 +3587,7 @@ function drawBook32(){
  const plates=archivePlates32(f);
  smallCap32('留下的物件',59,214);
  filmBtn32('journal37',280,181,277,54,'五分钟手记   '+minutes37().length+' / 5',routeBook37,false,'',20);
- smallCap32('当时的记录',619,214);
+ filmBtn32('detail392',617,181,250,54,quiet392()?'剧情 · 精简   ⇄':'剧情 · 完整   ⇄',switch392,false,'',20);
  filmBtn32('notes38',886,181,327,54,'沿途异闻   '+history38().length,()=>screen('notes38',{prior:panel,f}),false,'',20);
  for(let j=0;j<plates.length;j++){
   const key=plates[j],x=59+j%2*264,y=246+190*Math.floor(j/2),sw=224;
@@ -3518,11 +3607,13 @@ function drawBook32(){
   text(String(a+i+1).padStart(2,'0'),623,y,15,'#b2ac96','left',500,'monospace');
   text(t,661,y,19,t.startsWith('梦主')?co.sand:co.milk,'left',500,fontCN,0,560)
  }
+ if(pages>1){
  filmBtn32('storyPrev',622,560,119,47,'上一页',()=>openStory32(f,offset-7),false,'',18,!offset);
  text((1+page)+' / '+pages,815,585,18,co.faint);
  filmBtn32('storyNext',892,560,119,47,'下一页',()=>openStory32(f,offset+7),false,'',18,offset+7>=entries.length);
+ }else if(quiet392())text('已自动记录',623,585,17,co.faint,'left');
  filmBtn32('back',1034,560,188,47,'收起线索',back,true,'',19);
- line(58,636,1221,636,co.line,1);text(storyHint(),60,673,18,co.mint,'left',550,fontCN,0,880);
+ line(58,636,1221,636,co.line,1);text(hint392(),60,673,18,co.mint,'left',550,fontCN,0,880);
  filmBtn32('cabinet34',963,648,258,53,'探索手记   ·   '+s.traces.length+' 件',openCabinet34,true,'',19)
 }
 function drawEnd32(){
@@ -4020,7 +4111,7 @@ function placeFinds34(){
   const order=cast.map((k,n)=>{
    const h=heard34(k),past=h.at(-1),done=closed34(h)||past?.f===f;
    let priority=0;
-   if(start)priority=h.length?100+(h.length*8)-n:(f&&tool34(k)?5:0)-n;
+   if(start||quiet392()&&g.room===featured392())priority=h.length?100+(h.length*8)-n:(f&&tool34(k)?5:0)-n;
    else priority=(tool34(k)?3:0)+(h.length?1:0)+(past?.d===1?1:0)+fwd()*3;
    return {k,priority,done}
   }).filter(q=>!q.done).sort((x,y)=>y.priority-x.priority);
@@ -4098,7 +4189,7 @@ function reply34(){
 }
 function openFind34(i){
  if(!['play','scene34'].includes(mode)||w.attacking||!c.clear||w.photoIntro||!w.spots34?.[i])return;
- const sp=w.spots34[i],s=g.story;
+ const sp=quiet392()&&c.kind==='boss'&&pairNow34()?{...w.spots34[i],k:-1}:w.spots34[i],s=g.story;
  let idx=recordAt34(i);
  if(idx<0){
   const h=heard34(sp.k),last=h.at(-1);
@@ -4254,6 +4345,7 @@ function drawFind34(){
  focusShot32(key,56,132,711);
  if(z.pair){
   drawPair34(z);
+  if(quiet392())return;
   text(name,59,654,19,co.sand,'left');
   noteLines32(story,220,654,530,18,co.faint)
  }else if(path){
@@ -4261,7 +4353,7 @@ function drawFind34(){
   const intro=prompt34(z);
   const earlier=z.a>0?heard34(z.k)[z.a-1]:null;
   if(earlier)text(chapters32[earlier.f]+'那次    /    '+choiceName34(earlier),996,53,18,co.mint,'right',500,fontCN,0,367);
-  else if(z.f>0&&z.echo)text(z.echo,996,53,17,co.faint,'right',500,fontCN,0,425);
+  else if(!quiet392()&&z.f>0&&z.echo)text(z.echo,996,53,17,co.faint,'right',500,fontCN,0,425);
   smallCap32((z.d>=0?'已回应':'第 0'+(z.a+1)+' 幕')+'    /    '+t.obj,x,150,tw);
   serif32(t.name,x,207,41,co.milk,tw);
   const y=275+noteLines32(intro[0],x,275,tw,23,co.milk);
@@ -4280,6 +4372,7 @@ function drawFind34(){
     noteLines32(solved?resolution34(z):heard34(z.k).some(u=>u.a===z.a+1)?'下一页记在「'+chapters32[heard34(z.k)[z.a+1].f]+'」。':z.echo,x,550,tw,20,co.faint)
    }else noteLines32(archive?'这一次，我把它放回了原处。':'这一章已经有了回答。',x,466,tw,21,co.mint)
   }
+  if(quiet392())return;
   text('夹页    /    '+name,60,649,18,co.sand,'left',650,fontCN,0,190);
   noteLines32(story,258,649,505,18,co.faint)
  }else{
@@ -4330,22 +4423,29 @@ function findSpot34(i){
 }
 function drawFinds34(){
  if(w.attacking||!c.clear||!['play','scene34'].includes(mode))return;
- w.spots34.forEach((_,i)=>findSpot34(i))
+ w.spots34.forEach((_,i)=>{if(visible392(c,i))findSpot34(i)})
 }
 function findNext34(i=0){
  if(isFrame32()||w.attacking||!w.spots34?.length)return;
+ if(quiet392()){
+  const j=w.spots34.findIndex((_,n)=>visible392(c,n));
+  if(j>=0)openFind34(j);
+  return
+ }
  if(!i)i=w.spots34.findIndex((_,j)=>recordAt34(j)<0);
  if(i<0)i=w.spots34.findIndex((_,j)=>waiting34(g.story.traces[recordAt34(j)]));
  openFind34(Math.max(0,i))
 }
 function remaining34(room){
  return room.finds34?.filter((_,i)=>{
+  if(!visible392(room,i))return false;
   const record=g.story.traces.find(z=>z.f===g.floor&&z.r===room.id&&z.i===i);
   return waiting34(record,room.id)
  }).length||0
 }
 function checkScene34(){
  let count=remaining34(c);
+ if(quiet392()&&!count)return;
  filmBtn32('search34',976,25,239,52,count?'查看现场   ·   '+count+' 处':'回看现场',()=>screen('scene34',{prior:{mode,panel}}),false,'',19)
 }
 function showScene34(){
@@ -8319,7 +8419,7 @@ function room38(resume){
   if(!z.done){w.wait38=true;w.release38=!!joy}
  }
  // Returning by map used to place the hero on the central shop or gift.
- if(!w.attacking&&!c.used&&z&&!z.done&&!g.pending&&dist(p,{x:X,y:Y})<58){
+ if(!w.attacking&&!c.used&&isOpen38(c)&&!g.pending&&dist(p,{x:X,y:Y})<58){
   p.y=Y+98;bound(p,20,w.blocks)
  }
  if(c.guard38&&w.attacking)p.shield++;
@@ -8353,7 +8453,7 @@ function stepWait38(input){
 }
 function open38(){
  const z=c?.spark38;
- if(mode!=='play'||!z||z.done||w.attacking&&!w.wait38||g.pending)return;
+ if(mode!=='play'||!isOpen38(c)||w.attacking&&!w.wait38||g.pending)return;
  w.mind38=w.miss38=false;screen('story38',z)
 }
 function exit38(){
@@ -8377,7 +8477,10 @@ function benefitApply38(i){
  else earn(2);
  return label
 }
-function isOpen38(r){return !!(r?.spark38&&!r.spark38.done)}
+function isOpen38(r){
+ const z=r?.spark38;
+ return !!(z&&!z.done&&(!quiet392()||z.pre||z.board.length||z.help||route392().extra===r.id))
+}
 function win38(z,way=2,token=''){
  if(mode!=='story38'||z!==c.spark38||z.done||!Number.isInteger(way)||way<0||way>4||way<2&&z.kind<4||way===2&&z.kind>=4)return;
  if(way===4&&(!token||token!==tool38(z)))return;
@@ -8424,7 +8527,7 @@ function waitPrompt38(){
  filmBtn32('open38',297,402,357,81,z.board.length?'继续调查':label,open38,true,'',24);
  filmBtn32('fight38',675,402,304,81,'直接战斗',startBattle38,false,'',24);
  text(w.release38?'松开摇杆后轻点选择':useTouch()?'在框外拖动摇杆也能开战，清场后仍可调查':gamepadLast?'按 A 调查，推摇杆开战，清场后仍可调查':'按回车调查，走位开战，清场后仍可调查',X,507,19,pale);
- if(w.hush38)storyStrip(w.hush38,174,mint)
+ if(!quiet392()&&w.hush38)storyStrip(w.hush38,174,mint)
 }
 // Prefer empty spots near a furnishing. Reserve existing touch targets and
 // possible alternate positions of the moving marker for hidden classrooms.
@@ -8477,13 +8580,13 @@ function drawRecall38(z,m){
  serif32('还记得「'+m.name+'」吗？',449,323,34,cream,724,'center');
  text('你那时做了什么？',450,373,24,mint);
  m.options.forEach((a,i)=>{
-  const x=83+i*246,hi=(z.help||w.miss38)&&a===m.answer;
+  const x=83+i*246,hi=(quiet392()||z.help||w.miss38)&&a===m.answer;
   filmBtn32('guess38_'+i,x,418,234,94,a,()=>{
    if(a===m.answer)win38(z,3,a);
    else{w.miss38=true;beep('page')}
   },hi,'',22)
  });
- text(w.miss38?'「你差点忘了。」他指了指发亮的那页。':'选对回忆，就能请他帮忙。',447,547,21,gold)
+ text(quiet392()?'手记替你记着。点亮起的那一项。':w.miss38?'「你差点忘了。」他指了指发亮的那页。':'选对回忆，就能请他帮忙。',447,547,21,gold)
 }
 function drawStory38(){
  const z=panel,co=color38(z),item=tool38(z),m=memory38(z);
@@ -9694,6 +9797,25 @@ function tick(dt,input){
 const canvas=document.querySelector('#dream'),root=document.querySelector('#stage');
 let ctx=canvas.getContext('2d',{alpha:false}),ratio=1,clock=0,mx=-1,my=-1,activeTouch=false;
 const art={},cache=new Map(),icons=new Map();
+// These are disposable effects and sprites. Release their backing stores
+// before retrying an offscreen allocation on memory-constrained phones.
+function trimSprites392(target){
+ for(const [key,img] of cache){
+  if(cache.size<=target)break;
+  cache.delete(key);img.width=img.height=1
+ }
+}
+function scratch392(surface,options){
+ if(cache.size>=640)trimSprites392(544);
+ let pen=surface.getContext('2d',options);
+ if(pen)return pen;
+ trimSprites392(0);
+ const {width,height}=surface;
+ surface.width=surface.height=1;
+ surface.width=width;surface.height=height;
+ return surface.getContext('2d',options)
+}
+let pixelEdges392=true;
 const fontCN='"Microsoft YaHei","PingFang SC","Noto Sans CJK SC","Heiti SC",sans-serif';
 const serif='Dream,'+fontCN;
 const rotateButton=document.getElementById('rotate');
@@ -9722,7 +9844,7 @@ function resize(){
   const scale=clamp(k*(window.devicePixelRatio||1),1,1.5);
   Object.assign(canvas.style,{width:720*k+'px',height:ph39*k+'px',left:cx+'px',top:cy+'px',transform:'none'});
   for(const [key,value] of Object.entries({X:cx+560*k,Y:cy+12*k,W:136*k,H:58*k}))root.style.setProperty('--rot'+key,value+'px');
-  if(!stage39){stage39=document.createElement('canvas');stage39.width=W;stage39.height=H;pad39=stage39.getContext('2d',{alpha:false})}
+  if(!stage39){stage39=document.createElement('canvas');stage39.width=W;stage39.height=H;pad39=scratch392(stage39,{alpha:false})}
   const pw=Math.round(720*scale),ph=Math.round(ph39*scale);
   if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph}
   ratio=1;ctx.setTransform(pw/720,0,0,ph/ph39,0,0);ctx.imageSmoothingEnabled=true;
@@ -9781,7 +9903,7 @@ function moon(x,y,r,col,edge,sw=1.5){
 function gradient(y,h,...colors){let f=ctx.createLinearGradient(0,y,0,y+h);colors.forEach((c,i)=>f.addColorStop(i/(colors.length-1),c));return f}
 function light(x,y,r,col,str=.55){
  let k='glow'+col;let g=cache.get(k);if(!g){
- g=document.createElement('canvas');g.width=g.height=128;let u=g.getContext('2d'),d=u.createRadialGradient(64,64,0,64,64,64);
+ g=document.createElement('canvas');g.width=g.height=128;let u=scratch392(g);if(!u)return;let d=u.createRadialGradient(64,64,0,64,64,64);
  d.addColorStop(0,col);d.addColorStop(1,'transparent');u.fillStyle=d;u.fillRect(0,0,128,128);cache.set(k,g)
  }
  let old=ctx.globalAlpha;ctx.globalAlpha*=str;ctx.drawImage(g,x-r,y-r,r*2,r*2);ctx.globalAlpha=old
@@ -9791,14 +9913,18 @@ function end(){ctx.restore()}
 function sprite(key,dim,f,alias=true){
  if(cache.has(key))return cache.get(key);
  const before=ctx,v=document.createElement('canvas');v.width=v.height=dim;
- ctx=v.getContext('2d',{willReadFrequently:alias});ctx.translate(dim/2,dim/2);ctx.lineJoin=ctx.lineCap='round';
- f();
- if(alias){
- let im=ctx.getImageData(0,0,dim,dim),a=im.data;
- for(let i=3;i<a.length;i+=4)a[i]=a[i]>113?255:0;
- ctx.putImageData(im,0,0)
- }
- ctx=before;cache.set(key,v);return v
+ try{
+  ctx=scratch392(v,{willReadFrequently:alias&&pixelEdges392});
+  ctx.translate(dim/2,dim/2);ctx.lineJoin=ctx.lineCap='round';
+  f();
+  // Pixel-edge sharpening is optional. A denied pixel read must not end a run.
+  if(alias&&pixelEdges392)try{
+   let im=ctx.getImageData(0,0,dim,dim),a=im.data;
+   for(let i=3;i<a.length;i+=4)a[i]=a[i]>113?255:0;
+   ctx.putImageData(im,0,0)
+  }catch{pixelEdges392=false}
+ }finally{ctx=before}
+ cache.set(key,v);return v
 }
 function blit(image,x,y,size,mirror=false){
  let prev=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;
@@ -10582,7 +10708,8 @@ function drawSettings(){
 function two(title,desc,yes,yesFn,no='取消',noFn=back){
  hand39={title,desc,yes,no};
  modal(title,desc,346,686);
- btn('no',398,438,218,51,no,noFn);btn('yes',664,438,218,51,yes,yesFn,{main:true})
+ const safe=['retry','replace','dailyReplace'].includes(mode);
+ btn('no',398,438,218,51,no,noFn,{main:safe});btn('yes',664,438,218,51,yes,yesFn,{main:!safe})
 }
 
 function drawMap(inner=false,x=0,y=0){
@@ -10707,7 +10834,7 @@ function hud(){
  }
  touchTrail35();drawFinds34();drawMarker38();
  if(w.intro>0&&boss){veil(.41);text('第 '+(g.floor+1)+' 梦    /    '+bossTitles[g.floor],X,277,19,gold);titleText(boss.name,X,351,67,cream);divider(X,415,330);text(novelMotive(),X,465,23,gold,'center',650,fontCN,4,900);
- if(w.hush38)storyStrip(w.hush38,201,mint,20);
+ if(!quiet392()&&w.hush38)storyStrip(w.hush38,201,mint,20);
  if(w.echo35){const e=w.echo35;
   storyStrip('「'+choiceName34(g.story.traces[c.actor35])+'」 · '+bossHint35(),523,mint);
   if(e.boon)storyStrip(e.boon===1?'他会为你挡下一击':'梦主剩六成生命时，他会按住时间',570,gold,17)
@@ -10884,7 +11011,7 @@ function prompts(){
  case 'endChoice':drawEnd32();break;
  case 'ending':endingShot32(panel);break;
  case 'replace':two('开启另一场梦？','上一次冒险的进度将被替换。\n已解锁的角色和图鉴会保留。','重新入梦',startChosen,'先不替换');break;
- case 'retry':two('重新挑战？',g.loop?'将退出无尽，回到第一轮，清空本次构筑。':g.daily&&g.daily!==dreamDay()?'今日挑战已更新，可在挑战页继续旧进度。':'从这一局的起点开始，保留图鉴与解锁。',g.loop?'返回第一轮':g.daily&&g.daily!==dreamDay()?'查看挑战':'同种子重来',repeatDream);break;
+ case 'retry':two('确定放弃这一局？',g.loop?'将退出无尽，回到第一轮，清空本次构筑。':g.daily&&g.daily!==dreamDay()?'今日挑战已更新，可在挑战页继续旧进度。':'重来会清除本局进度，保留图鉴与解锁。',g.loop?'返回第一轮':g.daily&&g.daily!==dreamDay()?'查看挑战':'同种子重来',repeatDream,'保留这一局');break;
  case 'importCheck':two('载入备份？','将替换本机的进度、图鉴和设置。\n备份中有 '+sub.stats.runs+' 场冒险。','确认载入',commitImport);break;
  }
 }
@@ -10892,7 +11019,7 @@ const causes={terrain:'场景',shot:'主弹',pet:'随从',echo:'影子',shock:'�
 function report(){
  let r=panel;
  night();veil(.82);windowBox(133,55,1014,614);
- banner(r.won?'梦见了 · '+endings[r.ending][0]:'从梦中惊醒',r.won?r.storyName+'   ·   '+heroes[r.hero].name+'的梦':'第 '+(r.floor+1)+' 梦  ·  '+(r.source||'梦境')+'  /  '+(r.recollection||''));
+ banner(r.won?'梦见了 · '+endings[r.ending][0]:'生命耗尽 · 从梦中惊醒',r.won?r.storyName+'   ·   '+heroes[r.hero].name+'的梦':'第 '+(r.floor+1)+' 梦  ·  '+(r.source||'梦境')+'  /  '+(r.recollection||''));
  blit(heroArt(r.hero,0,true),329,295,167);
  text(heroes[r.hero].name+'    ·    '+difficulty[r.diff][0],329,405,23,gold);
  text(dreamModeName(r)||'种子  '+r.seed,329,450,17,pale);
@@ -10998,7 +11125,7 @@ function notices(dt){
  if(upright39){memo39=z;return}
  let x=mode==='play'?X:mode==='shop'?1042:925,y=mode==='play'?105:mode==='shop'?100:110;
  if(mode==='play'&&g?.story){
-  if(w.hush38&&w.t<4)return;
+  if(!quiet392()&&w.hush38&&w.t<4)return;
   if(w.attacking){if(w.intro>0||w.t<2.6||c.kind==='boss'||useTouch()&&w.mission)return;y=30;x=897}
   else{y=canSee(c.doors[0])?216:150;if(p.y<284||c.kind==='start'&&!p.moving&&!c.found&&!c.answer&&w.t<7)return}
  }
@@ -11629,8 +11756,9 @@ function choice39(h){
  if(!isConfirm)out(take?'将交出   '+take:'生命   '+p.hp+' / '+p.max+(event?'      月牙糖   '+g.sugar:''),360,yy+height*.757,26,tint);
  const y=yy+height-127;
  if(isConfirm){
-  button('no',69,y,271,88,hand39.no);
-  button('yes',360,y,291,88,hand39.yes,true)
+  const safe=['retry','replace','dailyReplace'].includes(mode);
+  button('no',69,y,271,88,hand39.no,safe);
+  button('yes',360,y,291,88,hand39.yes,!safe)
  }else{
   button('leave',69,y,271,88,'稍后再来');
   button(heal?'heal':'buy',360,y,291,88,heal?p.hp===p.max?'生命已满':'回复两心':canEvent(kind)?events[kind][2]:'条件不足',true)
@@ -11640,7 +11768,7 @@ function choice39(h){
 function report39(h,u,head,panelBox,out,button){
  const r=panel;
  const info=r.won?r.storyName+'   ·   '+heroes[r.hero].name+'的梦':'第 '+(r.floor+1)+' 梦  ·  '+(r.source||'梦境')+'  /  '+(r.recollection||'');
- head(r.won?'梦见了 · '+endings[r.ending][0]:'从梦中惊醒',info,r.won?'crown':'moon');
+ head(r.won?'梦见了 · '+endings[r.ending][0]:'生命耗尽 · 从梦中惊醒',info,r.won?'crown':'moon');
  const y=219+u*116,dh=497+u*133;
  panelBox(34,y,652,dh);
  blit(heroArt(r.hero,0,!r.won),143,y+100,162);
@@ -11819,8 +11947,8 @@ function puzzles39(h){
    button('cancel38',482,y+15,194,75,'回到现场',false,'',24);
    serif32('还记得「'+m.name+'」吗？',360,y+138,37,cream,619,'center');
    center('你那时做了什么？',y+187,25,mint);
-   m.options.forEach((a,i)=>button('guess38_'+i,40+i*217,y+222,205,81,a,(z.help||w.miss38)&&a===m.answer,'',23));
-   center(w.miss38?'「你差点忘了。」他指了指发亮的那页。':'选对回忆，就能请他帮忙。',y+339,23,gold)
+   m.options.forEach((a,i)=>button('guess38_'+i,40+i*217,y+222,205,81,a,(quiet392()||z.help||w.miss38)&&a===m.answer,'',23));
+   center(quiet392()?'手记替你记着。点亮起的那一项。':w.miss38?'「你差点忘了。」他指了指发亮的那页。':'选对回忆，就能请他帮忙。',y+339,23,gold)
   }else if(z.kind<4) slice39(55,142,786,440,14,top,692);
   else{
    slice39(56,143,784,316,16,top,688,277,false);
@@ -12342,11 +12470,11 @@ function intro39(h){
  text(threadNames[ss.thread],40,ht+2,26,gold,'left');
  text('03:03',680,ht+2,27,gold,'right',600,'monospace');
  text(f?floors[f][0]:'第 32 号',36,ht+87,65,cream,'left',600,serif,0,640);
- let y=para39(f?ss.pages[f]:'教室里只剩我。最后一排，却替我答了声「到」。',41,ht+179,638,30,cream,44,2);
- y=para39(f?novelGoal(f):whispers32[ss.thread],41,y+21,638,26,mint,38,2);
+ let y=para39(f?ss.pages[f]:quiet392()?opening392():'教室里只剩我。最后一排，却替我答了声「到」。',41,ht+179,638,30,cream,44,2);
+ y=para39(f?novelGoal(f):quiet392()?'谁在替第 32 号答到？去第一考场找点名册。':whispers32[ss.thread],41,y+21,638,26,mint,38,2);
  const z=f&&weave35(g)&&ss.traces[lead35()];
  const echo=f?(z?'「'+choiceName34(z)+'」 · '+tales34[z.k].obj+'也跟来了。前面是'+dreamLabels[g.map[1].scene]+'。':''):ss.last>=0?'上一次的梦留下了'+traces32[ss.last]+'。':'墙上的钟少了五分钟。书包里，多了五张不同地方的收据。';
- if(echo)para39(echo,41,y+17,638,24,pale,35,2);
+ if(!quiet392()&&echo)para39(echo,41,y+17,638,24,pale,35,2);
  if(f){
   text('解开后，下一间不用战斗',360,h-265,24,mint);
   portBtn39('go37',36,h-230,648,86,'解谜  ·  '+minuteTitles37[f],true,'',28)
@@ -12374,7 +12502,7 @@ function paper39(h){
   if(z.a>0&&!pair){const old=heard34(z.k)[z.a-1];if(old)add(chapters32[old.f]+'那次  ·  '+choiceName34(old),gold)}
   right();
   if(!pair&&z.d>=0&&z.a>=0)blocks.splice(blocks.length-1,0,['当时的选择  ·  '+choiceName34(z),mint]);
-  if(pair||z.a>=0)add(name+'  /  '+story,pale)
+  if(!quiet392()&&(pair||z.a>=0))add(name+'  /  '+story,pale)
  }else if(mode==='attic35'){
   cap=chapters32[g.floor]+'  /  墙后的夹层';title=routeNames35[w.echo35.k];
   right();add('这次约定将带进梦主战',gold)
@@ -12453,9 +12581,9 @@ function finale39(h){
   let next=para39(novelProof(),34,ht+23,652,25,cream,34,2);
   next=para39('转学前的最后一天，我拨停了钟，想再晚五分钟放学。从那以后，每晚 03:03，教室里都会再点一次名。第 32 号，是留在那天的我。',34,next+9,652,23,pale,33,3);
   next=para39(storyReturn(),34,next+9,652,24,mint,33,2);
-  if(history38().length&&next+8<y-105)text(echoLine38(history38().at(-1)),34,next+4,22,pale,'left',500,fontCN,0,645);
+  if(!quiet392()&&history38().length&&next+8<y-105)text(echoLine38(history38().at(-1)),34,next+4,22,pale,'left',500,fontCN,0,645);
   text('这一次，要怎么告别？',35,y-60,28,gold,'left');
-  portBtn39('search34',415,y-101,271,76,filmActions39.find(a=>a.id==='search34').txt,false,'',24);
+  if(has39('search34'))portBtn39('search34',415,y-101,271,76,filmActions39.find(a=>a.id==='search34').txt,false,'',24);
   choices.forEach((id,i)=>{
    const x=31+(i%cols)*bw,top=y+Math.floor(i/cols)*step;
    const key=id===0?'yes':id===1?'no':'end'+id;
@@ -12545,7 +12673,7 @@ function other39(h){
   return true
  }
  if(mode==='story32'){
-  const {offset}=panel,goal=storyPromise(),entries=s.book[f],plates=archivePlates32(f);
+  const {offset}=panel,goal=storyPromise(),entries=log392(f),plates=archivePlates32(f);
   title('本局线索','第 32 号   /   '+threadNames[s.thread]);
   txt((goal.met?'已回应   ':'约定   ')+goal.goal,34,113+u*10,24,mint);
   const tab=146+u*24;
@@ -12561,9 +12689,9 @@ function other39(h){
   if(!count)mid('这一页还没有留下物件。',py+ph/2,24,fog);
   const pages=Math.max(1,Math.ceil(entries.length/7)),page=offset/7;
   const a=Math.floor(page*entries.length/pages),b=Math.floor((page+1)*entries.length/pages);
-  const y=py+ph+84+u*36,step=(h-316-u*85-y)/7;
-  txt('当时的记录',36,y,25,gold);
-  txt((page+1)+' / '+pages,684,y,23,fog,180,'right');
+  const y=py+ph+84+u*36,step=(h-316-u*85-y)/(quiet392()?4:7);
+  btn('detail392',32,y-35,325,65,quiet392()?'剧情 · 精简   ⇄':'剧情 · 完整   ⇄',false,25);
+  txt(quiet392()?'已自动记录':(page+1)+' / '+pages,684,y,23,fog,180,'right');
   for(let i=a;i<b;i++){
    const val=entries[i],yy=y+(i-a+1)*step;
    txt(String(i+1).padStart(2,'0'),37,yy,20,'#aaa78d',37);
@@ -12571,11 +12699,12 @@ function other39(h){
    line(35,yy+step*.51,685,yy+step*.51,'#303d59',1.3)
   }
   if(!entries.length)mid('旧日记里没有这一页。',y+step*2,24,fog);
-  mid(storyHint(),h-250-u*60,23,mint);
+  mid(hint392(),h-250-u*60,23,mint);
   const bottom=h-209-u*42,ht=80+u*11;
   btn('journal37',32,bottom,208,ht,'五分钟 '+minutes37().length+'/5',false,23);
   btn('notes38',256,bottom,208,ht,'沿途异闻 '+history38().length,false,23);
   btn('cabinet34',480,bottom,208,ht,'探索手记 '+s.traces.length,false,23);
+  if(pages===1){btn('back',32,h-111-u*19,656,ht,'收起线索',true);return true}
   btn('storyPrev',32,h-111-u*19,174,ht,'上一页');
   btn('storyNext',222,h-111-u*19,174,ht,'下一页');
   btn('back',412,h-111-u*19,276,ht,'收起线索',true);
@@ -12815,7 +12944,36 @@ function loginScreen(){
 }
 let storageOk=true,offlineBusy=false,persisted='',earned=0;
 let saveNotice381='',writeLock381=false;
-const saveHint381=()=>saveNotice381||(!storageOk?'无法写入本机，请在设置里导出存档':'');
+let pending392='',tabSaved392=false;
+const saveHint381=()=>saveNotice381||(tabSaved392?'进度暂存在本标签页，关闭前请导出存档':!storageOk?'无法写入本机，请在设置里导出存档':'');
+// Retry only a completed snapshot, never a partially updated combat frame.
+function backup392(data){
+ pending392=data;tabSaved392=false;
+ try{
+  sessionStorage.setItem(SLOT+'.pending392',JSON.stringify({base:persisted,data}));
+  tabSaved392=true
+ }catch{}
+}
+function flushSave392(){
+ if(writeLock381)return false;
+ if(pending392)try{writeSlot381(pending392)}catch{
+  storageOk=false;
+  if(!writeLock381&&!tabSaved392)backup392(pending392)
+ }
+ return !writeLock381&&(storageOk||tabSaved392)
+}
+function recoverTab392(readable){
+ if(writeLock381)return;
+ try{
+  const key=SLOT+'.pending392',memo=JSON.parse(sessionStorage.getItem(key));
+  if(!memo||typeof memo.base!=='string'||typeof memo.data!=='string')return;
+  // If a different tab has written since our failed save, keep its version.
+  if(readable&&memo.base!==persisted){sessionStorage.removeItem(key);return}
+  profile=verified(JSON.parse(memo.data));config=profile.settings;
+  persisted=memo.base;pending392=memo.data;storageOk=false;tabSaved392=true;
+  flushSave392()
+ }catch{}
+}
 function validRun381(r){
  const index=(x,len)=>Number.isInteger(x)&&x>=0&&x<len;
  const list=(a,len)=>Array.isArray(a)&&a.every(x=>index(x,len));
@@ -12870,6 +13028,7 @@ function verified(source){
  for(let k in fresh.stats)if(!Number.isFinite(source.stats[k])||source.stats[k]<0)throw Error('stats');
  if(![0,1,2].includes(source.settings.throw36))source.settings.throw36=0;
  source.settings.leftHand36=source.settings.leftHand36===true;
+ source.settings.detail392=source.settings.detail392===true;
  for(let k of ['music','volume'])if(!(source.settings[k]>=0&&source.settings[k]<=1))throw Error('sound');
  return source
 }
@@ -12899,8 +13058,10 @@ function recover381(raw){
 }
 function loadGame(){
  saveNotice381='';storageOk=true;writeLock381=false;
+ pending392=persisted='';tabSaved392=false;
+ let readable=false;
  try{
-  persisted=localStorage.getItem(SLOT)||'';
+  persisted=localStorage.getItem(SLOT)||'';readable=true;
   if(persisted){
    try{profile=recover381(persisted)}
    catch{writeLock381=true;storageOk=false;saveNotice381='本机日记无法读取，原档未改动。可在设置导入备份';return}
@@ -12908,6 +13069,7 @@ function loadGame(){
   config=profile.settings;
   localStorage.setItem(SLOT+'.test','1');localStorage.removeItem(SLOT+'.test')
  }catch{storageOk=false}
+ recoverTab392(readable)
 }
 // A second tab may have loaded an earlier copy. Do not overwrite a newer
 // checkpoint behind the player's back, even if the only change is a setting.
@@ -12920,7 +13082,11 @@ function writeSlot381(data,backup=''){
  }
  if(backup&&saved&&saved!==data)localStorage.setItem(SLOT+backup,saved);
  if(data!==saved)localStorage.setItem(SLOT,data);
- persisted=data;storageOk=true
+ persisted=data;storageOk=true;
+ if(pending392){
+  pending392='';tabSaved392=false;
+  try{sessionStorage.removeItem(SLOT+'.pending392')}catch{}
+ }
 }
 function storeGame(){
  let completed=records().filter(x=>x.test).map(x=>x.title);
@@ -12929,11 +13095,13 @@ function storeGame(){
  if(fresh.length)toast('成就 · '+fresh[0],fresh.length>1?'另有 '+(fresh.length-1)+' 项新成就':'已收入梦境日记','star',gold);
  if(writeLock381)return;
  const notify=storageOk;
+ let data;
  try{
-  const data=JSON.stringify(profile);
-  if(data!==persisted)writeSlot381(data)
+  data=JSON.stringify(profile);
+  if(data!==persisted||pending392)writeSlot381(data)
  }catch{
   storageOk=false;
+  if(data&&!writeLock381)backup392(data);
   if(notify)toast('自动保存暂停',saveHint381(),'save',coral)
  }
 }
@@ -13045,9 +13213,15 @@ function toggleFull(){
  try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else if(root.requestFullscreen)root.requestFullscreen().catch(()=>toast('请使用浏览器全屏功能'));else toast('请使用浏览器全屏功能')}catch{}
 }
 function runTarget(t){
- if(!t)return;
- if(!t.game)beep('page');t.fn();
- if(mode==='minute37')changed37();
+ if(!t||stopped392)return;
+ // Ignore a trailing dash tap as the battle ends or a double tap that
+ // would confirm replacing a live adventure on a small screen.
+ if(uiTime<.48&&(mode==='report'&&!panel?.won&&['again','same'].includes(t.id)||
+    ['retry','replace','dailyReplace'].includes(mode)&&t.id==='yes'))return;
+ try{
+  if(!t.game)beep('page');t.fn();
+  if(mode==='minute37')changed37()
+ }catch(error){failSafe(error)}
 }
 function atPoint(x,y){
  for(let i=targets.length-1;i>=0;i--){let z=targets[i];if(x>=z.x&&x<=z.x+z.width&&y>=z.y&&y<=z.y+z.height)return z}
@@ -13113,7 +13287,7 @@ function tapDash36(){
 }
 canvas.oncontextmenu=e=>e.preventDefault();
 canvas.addEventListener('pointerdown',e=>{
- if(!seedForm.hidden||loading)return;
+ if(stopped392||!seedForm.hidden||loading)return;
  e.preventDefault();canvas.focus({preventScroll:true});initSound();
  const q=posOf(e),id=e.pointerId;activeTouch=e.pointerType==='touch';mx=q.x;my=q.y;focusId='';
  try{canvas.setPointerCapture(id)}catch{}
@@ -13257,7 +13431,7 @@ function keyboard(code){
  let a=targets.filter(t=>!t.game);focusId=a[(a.findIndex(t=>t.id===focusId)+1)%a.length]?.id;mx=my=-1;return
  }
  if(['Enter','Space'].includes(code)){
- let def={story38:'hint38',receipt38:'back',notes38:'back',minute37:'hint37',answer37:'choice0',journal37:'back',vows35:'back',attic35:'back',find34:'back',cabinet34:'back',scene34:'back',bag32:'back',lightbox32:'back',story32:'back',anchor32:'back',endChoice:'yes',shelfCrown:'no',rollCall32:'back',cloud:'back',cloudUp:'no',cloudDown:'no',daily:profile.dailyLast?'resumeDaily':'startDaily',dailyReplace:'no',title:profile.last?'continue':'start',setup:'sleep',pause:'resume',map:'back',shop:'leave',chapter:'next',letter:'read',report:'again',ending:'report',help:'ok',settings:'back',detail:'back',confirmBoss:'yes',loot:'choice0',keepsake:'choice0',active:'choice0',weapon:'choice0'};
+ let def={story38:'hint38',receipt38:'back',notes38:'back',minute37:'hint37',answer37:'choice0',journal37:'back',vows35:'back',attic35:'back',find34:'back',cabinet34:'back',scene34:'back',bag32:'back',lightbox32:'back',story32:'back',anchor32:'back',endChoice:'yes',shelfCrown:'no',rollCall32:'back',cloud:'back',cloudUp:'no',cloudDown:'no',daily:profile.dailyLast?'resumeDaily':'startDaily',retry:'no',replace:'no',dailyReplace:'no',title:profile.last?'continue':'start',setup:'sleep',pause:'resume',map:'back',shop:'leave',chapter:'next',letter:'read',report:'again',ending:'report',help:'ok',settings:'back',detail:'back',confirmBoss:'yes',loot:'choice0',keepsake:'choice0',active:'choice0',weapon:'choice0'};
  let t=targets.find(z=>z.id===(focusId||def[mode]));if(t)runTarget(t);else nav(0,1);return
  }
  if(['ArrowUp','KeyW'].includes(code))nav(0,-1);
@@ -13266,13 +13440,14 @@ function keyboard(code){
  if(['ArrowRight','KeyD'].includes(code))nav(1,0)
 }
 window.addEventListener('keydown',e=>{
- if(loading||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(stopped392||loading||e.ctrlKey||e.metaKey||e.altKey)return;
  if(!seedForm.hidden){if(e.code==='Escape')seedForm.hidden=true;return}
  if(e.code.startsWith('F')&&e.code!=='F11')return;
- e.preventDefault();if(e.repeat)return;initSound();activeTouch=false;keys.add(e.code);keyboard(e.code)
+ e.preventDefault();if(e.repeat)return;initSound();activeTouch=false;keys.add(e.code);try{keyboard(e.code)}catch(error){failSafe(error)}
 });
 window.addEventListener('keyup',e=>keys.delete(e.code));
 function focusLost(){
+ flushSave392();
  fingers32.clear();
  prior=acc=nextPaint=0;mx=my=-1;
  clearInput();if(mode==='play')pause();
@@ -13280,6 +13455,7 @@ function focusLost(){
  for(let v of Object.values(tracks))v.pause()
 }
 function focusBack(){
+ flushSave392();
  if(!mutedAll&&audioCtx){if(audioCtx.state==='suspended'||audioCtx.state==='interrupted')audioCtx.resume().catch(()=>{});if(song)song.a.play().catch(()=>{})}
 }
 window.addEventListener('pagehide',focusLost);
@@ -13360,15 +13536,17 @@ function modeSwitch(next,old){
 hooks={save:storeGame,sound:sfx,music:switchMusic,mode:modeSwitch,toast:announce,end:()=>{}};
 let prior=0,acc=0,stepSize=1/60,nextPaint=0,paintMode='';
 function frame(now){
- if(document.hidden){prior=acc=nextPaint=0;requestAnimationFrame(frame);return}
+ queued392=false;if(stopped392)return;
+ if(document.hidden){prior=acc=nextPaint=0;queue392();return}
  if(paintMode!==mode){nextPaint=0;paintMode=mode}
- if(now+1<nextPaint){requestAnimationFrame(frame);return}
+ if(now+1<nextPaint){queue392();return}
  const cadence=1000/(mode==='play'?60:30);
  nextPaint=(!nextPaint||now-nextPaint>cadence?now:nextPaint)+cadence;
  let dt=prior?clamp((now-prior)/1000,0,.1):0;prior=now;clock+=dt;uiTime+=dt;
  try{
  if(upright39&&mode==='play'&&joy?.flick)hold391();
  if(!tray391)pollInput();
+ if(stopped392)return;
  mixer(dt);
  if(tray391){acc=0;w.moveLock=Math.max(0,w.moveLock-dt)}
  else if(mode==='play'){
@@ -13376,18 +13554,64 @@ function frame(now){
  }else acc=0;
  drawUI(dt)
  }catch(error){failSafe(error);return}
- requestAnimationFrame(frame)
+ queue392()
 }
-function failSafe(e){
- console.error(e);clearInput();
- statusEl.replaceChildren();statusEl.hidden=false;
- let t=document.createElement('p');t.textContent='梦境暂停了，重新打开可从上一次存档继续。';statusEl.append(t);
- let again=document.createElement('button');again.textContent='重新打开';again.onclick=()=>location.reload();statusEl.append(again)
+// A broken render must never save a half-applied room, launch a new run,
+// or restore an older adventure with the same seed from the other slot.
+let stopped392=false,lastFix392=-Infinity,queued392=false;
+function queue392(){
+ if(stopped392||queued392)return;
+ queued392=true;requestAnimationFrame(frame)
+}
+function restore392(slot){
+ clearInput();prior=acc=nextPaint=0;paintMode='';
+ targets=[];orig39=[];frame39=null;capture=true;mx=my=-1;notifications=[];
+ trimSprites392(0);
+ ctx=canvas.getContext('2d',{alpha:false});
+ canvas.width=canvas.width;
+ if(stage39){stage39.width=stage39.width;pad39=stage39.getContext('2d',{alpha:false})}
+ resize();
+ if(slot){
+  continueRun(slot==='dailyLast');
+  if(mode==='play'){
+   pause();toast('已恢复本局',w.attacking?'从这间房开战前继续':'从最近一次存档继续','moon',mint)
+  }
+ }else home();
+ statusEl.hidden=true;statusEl.replaceChildren();
+ stopped392=false;queue392()
+}
+function failSafe(error){
+ console.error(error);
+ if(stopped392)return;
+ stopped392=true;clearInput();targets=[];
+ const disk=flushSave392();
+ const slot=g?.daily?'dailyLast':'last',save=profile[slot];
+ const same=g?.live&&save?.live&&save.seed===g.seed&&save.runNumber===g.runNumber&&save.daily===g.daily;
+ const attempt=key=>{
+  lastFix392=performance.now();
+  try{restore392(key);return true}catch(e){console.error(e);return false}
+ };
+ // Try one automatic restore. A persistently failing room must not loop.
+ if(same&&!loading&&performance.now()-lastFix392>12000&&attempt(slot))return;
+ const show=message=>{
+  statusEl.replaceChildren();statusEl.hidden=false;
+  const title=document.createElement('strong');title.textContent='梦境暂时停住了';
+  const note=document.createElement('p');note.textContent=message;
+  statusEl.append(title,note);
+  const action=(label,fn)=>{
+   const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;statusEl.append(b)
+  };
+  if(same&&!loading)action('恢复这一局',()=>{if(!attempt(slot))note.textContent='本房暂时打不开，进度还在。请先回到标题。'});
+  if(!loading)action('返回标题',()=>{if(!attempt(null))note.textContent='暂时无法显示标题。'+(disk?'可以刷新本页再继续。':'请先导出进度。')});
+  if(!disk)action('导出本页进度',exportSave);
+  else if(!same||loading)action('刷新页面',()=>location.reload());
+ };
+ show((same?'第 '+(save.floor+1)+' 梦的存档还在。':'')+(disk?'可以从存档继续。':'进度尚未写入本机，先别关闭本页。'))
 }
 async function startup(){
  activeTouch=!!(navigator.maxTouchPoints&&window.matchMedia?.('(pointer: coarse)').matches);
- resize();loadGame();
  try{
+ loadGame();resize();
  const ready=[];
  if(window.FontFace&&document.fonts)try{
   const face=new FontFace('Dream','url("'+assetURL('dream.woff2')+'")');
@@ -13405,7 +13629,7 @@ async function startup(){
  if(profile.last&&profile.last.geometry!==2)loadLegacyBackdrop(profile.last.floor);
  await Promise.race([Promise.all(ready),new Promise(ok=>setTimeout(ok,1800))]);
  loading=false;statusEl.hidden=true;screen('title');resize();window.addEventListener('resize',resize);window.visualViewport?.addEventListener('resize',resize);
- requestAnimationFrame(frame);
+ queue392();
  
  }catch(e){failSafe(e)}
 }

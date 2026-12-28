@@ -71,7 +71,8 @@ function checkRooms() {
   assert(rawMaps.every(m=>m.size>100));
   assert.equal(preKinds.size,6);
   function fresh(n,daily=false) {
-    profile=profile0();config=profile.settings;
+    // Exercise all optional events in the full investigation mode.
+    profile=profile0();config=profile.settings;config.detail392=true;
     if(daily)beginDaily('20261228');
     else newRun(0,n%3,gameID(n));
     w.photoIntro=false;

@@ -28,7 +28,8 @@ function checks() {
   hooks={...hooks,sound(){},music(){}};
   const solver=[null,solverMarket37,solverPost37,solverMirror37,solverTrain37,solverClock37];
   const reset=(seed='BUGS381')=>{
-    profile=profile0();config=profile.settings;newRun(0,0,seed);leaveFrame32()
+    // Exercise all optional events in the full investigation mode.
+    profile=profile0();config=profile.settings;config.detail392=true;newRun(0,0,seed);leaveFrame32()
   };
   const renew=()=>{
     checkpoint();profile=verified(clone(profile));config=profile.settings;continueRun();leaveFrame32()

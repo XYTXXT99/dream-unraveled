@@ -18,6 +18,7 @@ from playwright.sync_api import sync_playwright
 PROBE = """
 window.roomQA38={
   init(n){
+    config.detail392=true; // Exercise the full event pool.
     newRun(0,0,'ROOM38'+n);leaveFrame32();
     storySigned(n===2?'erase':'here');checkpoint()
   },

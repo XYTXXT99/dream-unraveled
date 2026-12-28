@@ -22,6 +22,7 @@ from playwright.sync_api import sync_playwright
 
 HOOK = """
 window.exploreQA = {
+  full() {config.detail392=true}, // This route visits every investigation slot.
   ready(m, id) {
     return !loading && document.querySelector('#status').hidden && mode === m &&
       targets.length > 0 && (!id || targets.some(t => t.id === id));
@@ -170,6 +171,7 @@ class Route:
         guest = self.page.locator("#tryGame")
         guest.tap() if self.touch else guest.click()
         self.wait("title", "start")
+        self.page.evaluate("exploreQA.full()")
         self.click("start", "setup")
         self.click("diff0")
         self.click("seed")
@@ -371,6 +373,7 @@ class Route:
         assert state.get("saved") is None
         self.page.reload(wait_until="domcontentloaded")
         self.wait("title", "start")
+        self.page.evaluate("exploreQA.full()")
         state = self.state()
         assert state["history"] == ending and ending in state["ends"], state
         assert "continue" not in state["ids"]

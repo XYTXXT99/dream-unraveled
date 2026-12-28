@@ -17,6 +17,7 @@ phoneQA.state = () => ({...snapshot39(), h:ph39, upright:upright39,
     active:g?.active, floor:g?.floor, cleared:c?.clear, goal:w?.way37?walkGoal37(w.way37):null,
     controls:targets.map(t=>[t.id,t.x,t.y,t.width,t.height])});
 phoneQA.chapter=f=>{
+    config.detail392=true; // All rooms include inspection controls in this fixture.
     newRun(0,0,'QUIET'+f);leaveFrame32();
     for(let i=0;i<f;i++){descend();leaveFrame32()}
     g.active=2;mist=0
