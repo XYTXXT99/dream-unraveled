@@ -1,4 +1,4 @@
-const version='1.8.1',base='dream-unraveled-',cacheId=base+version;
+const version='1.9.0',base='dream-unraveled-',cacheId=base+version;
 const files=["boss.mp3","city.mp3","class.mp3","dream.woff2","OFL.txt","room1.webp","room2.webp","room3.webp","room4.webp","room5.webp","room6.webp","title.mp3","title.webp","film-paper.webp","film-reel.webp","film-souvenir.webp","film-clock.webp","film-first.webp","film-traces.webp","film-drawer.webp","film-evening.webp","film-morning.webp","film-minute.webp"].map(name=>'./assets/'+name+'?v='+version);
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  let c=await caches.open(cacheId);await c.addAll(['./','./index.html','./dream.webmanifest','./icon.png',...files].map(path=>new Request(path,{cache:'reload'})));await self.skipWaiting()
