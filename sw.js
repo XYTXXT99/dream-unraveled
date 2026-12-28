@@ -1,7 +1,7 @@
-const version='1.2.0',base='dream-unraveled-',cacheId=base+version;
-const files=["boss.mp3","city.mp3","class.mp3","dream.woff2","OFL.txt","room1.webp","room2.webp","room3.webp","room4.webp","room5.webp","room6.webp","title.mp3","title.webp"].map(name=>'./assets/'+name+'?v='+version);
+const version='1.3.0',base='dream-unraveled-',cacheId=base+version;
+const files=["boss.mp3","city.mp3","class.mp3","dream.woff2","OFL.txt","room1.webp","room2.webp","room3.webp","room4.webp","room5.webp","room6.webp","title.mp3","title.webp","film-paper.webp","film-reel.webp","film-souvenir.webp","film-clock.webp","film-first.webp"].map(name=>'./assets/'+name+'?v='+version);
 self.addEventListener('install',e=>e.waitUntil((async()=>{
- let c=await caches.open(cacheId);await c.addAll(['./','./index.html','./dream.webmanifest','./icon.png',...files]);await self.skipWaiting()
+ let c=await caches.open(cacheId);await c.addAll(['./','./index.html','./dream.webmanifest','./icon.png',...files].map(path=>new Request(path,{cache:'reload'})));await self.skipWaiting()
 })()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
  for(let k of await caches.keys())if(k.startsWith(base)&&k!==cacheId)await caches.delete(k);await self.clients.claim()
