@@ -10,10 +10,10 @@
 <link data-online rel="icon" href="./icon.png">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{position:fixed;inset:0;margin:0;overflow:hidden;background:#0a0717;color:#ffe6bb;font:18px/1.5 "Microsoft YaHei",sans-serif;overscroll-behavior:none}#stage{width:100%;height:100%;display:grid;place-items:center;background:#0c0719;user-select:none;touch-action:none}canvas{outline:none;display:block;width:min(100vw,177.77777778vh);height:min(100vh,56.25vw);aspect-ratio:16/9}#status,#seedForm{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;padding:1em}#status{font-size:min(22px,4vw)}#seedForm{width:min(420px,93vw);background:#302143;border:2px solid #bd95be;box-shadow:0 0 0 110vmax #090623c9;border-radius:22px;padding:1.6em 1.1em;color:#fff7df}button,input{font:inherit;border-radius:10px;padding:.5em 1em;border:1px solid #957baf;color:#fff0cd;background:#382c5a}#seedForm input{display:block;width:95%;margin:16px auto;border:1px solid #ffdb96;background:#170e2a;text-align:center}button{cursor:pointer;margin:0 5px}button[type=submit]{background:#ffcf76;color:#372145}#rotate{display:none}@media(orientation:portrait) and (max-width:1000px){#rotate{display:block;position:absolute;top:10%;width:100%;text-align:center;color:#faddb4;font-size:17px;pointer-events:none}}
-@font-face{font-family:DreamGate;src:url("./assets/dream.woff2?v=0.9.1") format("woff2");font-display:swap}
+@font-face{font-family:DreamGate;src:url("./assets/dream.woff2?v=0.9.2") format("woff2");font-display:swap}
 body.wait #stage,body:not(.wait) #gate{display:none}
 #gate{position:fixed;inset:0;overflow:auto;overscroll-behavior:contain;background:#100826;color:#fff0dc;isolation:isolate;-webkit-overflow-scrolling:touch}
-#gate:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(90deg,#0f072bef 0%,#150a28a8 33%,transparent 63%),url("./assets/title.webp?v=0.9.1") center 47%/cover no-repeat}
+#gate:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(90deg,#0f072bef 0%,#150a28a8 33%,transparent 63%),url("./assets/title.webp?v=0.9.2") center 47%/cover no-repeat}
 #gate .entry{min-height:100%;width:50%;max-width:900px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px max(22px,env(safe-area-inset-left))}
 #gate h1{font:400 clamp(54px,6.6vw,102px)/1.24 DreamGate,"Microsoft YaHei",sans-serif;text-align:center;letter-spacing:.04em;margin:0;transform:rotate(-3deg);text-shadow:0 4px #92466d,0 8px 16px #170929;color:#fff0cd}
 #gate h1 span{color:#ffd476}
@@ -32,7 +32,7 @@ body.wait #stage,body:not(.wait) #gate{display:none}
 #gate .err{color:#ffacbb;font-size:15px}
 #gate .err:empty{display:none}
 @media(max-aspect-ratio: 1/1){
- #gate:before{background:linear-gradient(0deg,#110926 42%,transparent 75%),url("./assets/title.webp?v=0.9.1") 84% top/auto 62% no-repeat}
+ #gate:before{background:linear-gradient(0deg,#110926 42%,transparent 75%),url("./assets/title.webp?v=0.9.2") 84% top/auto 62% no-repeat}
  #gate .entry{width:100%;padding-top:max(168px,30svh);padding-bottom:max(24px,env(safe-area-inset-bottom));justify-content:flex-end}
  #gate h1{font-size:clamp(50px,14vw,76px)}
  #gate form{gap:12px}
@@ -72,7 +72,7 @@ body.wait #stage,body:not(.wait) #gate{display:none}
 <script>
 (()=>{
 "use strict";
-const VERSION="0.9.1";
+const VERSION="0.9.2";
 const embedded=null;
 'use strict';
 // Simulation runs on a fixed 60 Hz clock. Cosmetic randomness never touches a run.
@@ -143,6 +143,7 @@ function roomBlocks(room,floor){
  return layouts[room.layout].map(([x,y],i)=>({x:x+X,y:y+Y,r:[33,34,32,35,34,34][floor],alt:(i+room.id)%2}));
 }
 function bound(p,r,blocks){
+ if(blocks.length&&blocks[0].hw!=null)return dreamBound(p,r,blocks);
  p.x=clamp(p.x,L+r,R-r);p.y=clamp(p.y,T+r,B-r);
  for(let b of blocks){let d=dist(p,b);if(d<b.r+r){let a=dir(b,p);p.x=b.x+Math.cos(a)*(b.r+r);p.y=b.y+Math.sin(a)*(b.r+r)}}
 }
@@ -565,9 +566,374 @@ function checkpoint(){if(g&&g.live){profile.last=clone(g);saveProfile()}}
 const keyOf=()=>Math.floor(Math.random()*36**6).toString(36).toUpperCase().padStart(6,'0');
 const has=id=>g.items.includes(id),combo=i=>g.combos.includes(i),alive=()=>w.foes.filter(t=>t.hp>0);
 const pickR=()=>roll(g.loot),battleR=()=>roll(w.random);
+
+// The world seed is split into topology, appearance, and furniture streams.
+// Dressing a room never rolls combat RNG or changes a different floor.
+const dreamScenes=[
+ 'classroom music art library computer gym infirmary corridor office stairs abandoned exam',
+ 'market toys film arcade fashion canteen parking',
+ 'post rooftop bus garden crossing terrace plaza',
+ 'circus ferris mirror bumper ticket horses target',
+ 'coach sleeper dining baggage station tunnel cabin',
+ 'dial gears hours archives repair past memory'
+].map(row=>row.split(' '));
+const dreamLabels=Object.fromEntries([
+ '放学后的教室 音乐教室 美术教室 图书馆 电脑教室 体育馆 医务室 旧走廊 教师办公室 楼梯间 废弃教室 第一考场',
+ '生鲜超市 玩偶橱窗 午夜影院 游戏厅 试衣间 美食广场 地下车库',
+ '云端邮局 居民楼顶 终点站 天台花园 天桥 晾衣场 钟声广场',
+ '无声马戏团 摩天轮 镜子迷宫 碰碰车 售票亭 旋转木马 射击摊',
+ '七号车厢 卧铺车 餐车 行李车 空站台 夜行隧道 乘务室',
+ '凝固的星盘 齿轮室 静止的时针 时间档案馆 维修间 昨天的房间 记忆重叠'
+].flatMap((row,f)=>row.split(' ').map((title,i)=>[dreamScenes[f][i],title])));
+
+// Build a bent spine, then a second route round the rule chamber. Keep
+// nursery, first wave and boss attached by just one mandatory entrance.
+function dreamGraph(seed,floor,depth){
+ const rand=rng(seed),rooms=[];
+ const add=(x,y,kind,from)=>{
+  let q={x,y,kind,id:rooms.length,doors:[-1,-1,-1,-1],seen:false,clear:false,used:false,wave:0};
+  rooms.push(q);if(from)link(from,q);return q
+ };
+ function link(q,t){
+  let j=DX.findIndex((dx,i)=>q.x+dx===t.x&&q.y+DY[i]===t.y);
+  q.doors[j]=t.id;t.doors[(j+2)%4]=q.id
+ }
+ function next(from,extra=[]){
+  let live=rooms.concat(extra),xs=live.map(v=>v.x),ys=live.map(v=>v.y);
+  let left=Math.max(...xs)-5,right=Math.min(...xs)+5,top=Math.max(...ys)-4,bottom=Math.min(...ys)+4;
+  let choices=[];
+  for(let j=0;j<4;j++){
+   let x=from.x+DX[j],y=from.y+DY[j];
+   if(x<left||x>right||y<top||y>bottom||live.some(q=>x===q.x&&y===q.y))continue;
+   choices.push({x,y})
+  }
+  return choices
+ }
+ let root=add(0,0,'start'),trail=['fight','chest','shop'];
+ // Redistribute the guaranteed reward rooms rather than stacking bonuses
+ // on long routes. Players can skip a rule without skipping the guardian.
+ let roles=shuffle(['fight','heal','shop'],rand).slice(0,depth-4);
+ if(roles.includes('shop'))trail[2]='fight';
+ roles.splice(Math.floor(rand()*(roles.length+1)),0,'rule');
+ for(let kind of ['fight',...roles,'gate','boss']){
+  let from=rooms.at(-1),spot=choose(next(from),rand);
+  if(!spot)return null;
+  add(spot.x,spot.y,kind,from)
+ }
+ const hinge=rooms.find(q=>q.kind==='rule'),a=rooms[hinge.id-1],b=rooms[hinge.id+1];
+ const detours=[];
+ function extend(q,more){
+  let d=Math.abs(q.x-b.x)+Math.abs(q.y-b.y);
+  if(more.length===3){if(d===1)detours.push(more);return}
+  if(d>4-more.length)return;
+  for(let n of next(q,more))extend(n,more.concat(n))
+ }
+ extend(a,[]);if(!detours.length)return null;
+ let detour=choose(detours,rand),prev=a;
+ trail=shuffle(trail,rand);
+ if(trail[0]==='shop')trail.reverse();
+ for(let i=0;i<3;i++){let pos=detour[i];prev=add(pos.x,pos.y,trail[i],prev)}
+ link(prev,b);
+ const canBranch=room=>room!==root&&room.id!==depth;
+ function attach(kind,only=canBranch){
+  let opts=[];
+  for(let room of rooms)if(only(room))for(let spot of next(room))opts.push([room,spot]);
+  if(!opts.length)return false;
+  let [from,pt]=choose(opts,rand);add(pt.x,pt.y,kind,from);return true
+ }
+ let [first,second]=shuffle(specials,rand);
+ const branches=[roles.includes('heal')?'fight':'heal','elite',first];
+ if(rand()<.68)branches.push(second);
+ if(depth<=5&&floor>0&&rand()<.65)branches.push('fight');
+ for(let role of shuffle(branches,rand))if(!attach(role))return null;
+ // A single optional extra connector between adjacent branch rooms keeps
+ // the shortest path intact, even when the spine folds back on itself.
+ function shortest(){
+  let dist=[0],queue=[0];
+  for(let id of queue)for(let n of rooms[id].doors)if(n>=0&&dist[n]===undefined){
+   dist[n]=dist[id]+1;queue.push(n)
+  }
+  return dist[depth]
+ }
+ if(rand()<.8){
+  let edges=[];
+  for(let u of rooms)for(let v of rooms)if(u.id<v.id&&canBranch(u)&&canBranch(v)&&v.id>depth&&
+    !u.doors.includes(v.id)&&Math.abs(u.x-v.x)+Math.abs(u.y-v.y)===1)edges.push([u,v]);
+  for(let [u,v] of shuffle(edges,rand)){
+   link(u,v);if(shortest()===depth)break;
+   u.doors[u.doors.indexOf(v.id)]=-1;v.doors[v.doors.indexOf(u.id)]=-1
+  }
+ }
+ if(!attach('secret',q=>canBranch(q)&&!['rule','mirror','trial'].includes(q.kind)))return null;
+ return rooms
+}
+function dreamFloor(seed,floor){
+ let token=seed+'~'+floor,look=rng(token+'|scene'),depth=choose([4,5,5,6,6,7],rng(token+'|path')),rooms;
+ for(let i=0;i<24&&!rooms;i++)rooms=dreamGraph(token+'|topo'+i,floor,depth);
+ if(!rooms)rooms=fallbackFloor(seed,floor);
+ let names=dreamScenes[floor],locked=floor===0?
+  {start:'classroom',secret:'abandoned',heal:'infirmary',boss:'gym',gate:'corridor',rule:'office',library:'library'}:
+  {start:names[0],boss:names[6]};
+ const reserved=rooms.map(c=>locked[c.kind]).filter(Boolean);
+ let cycle=shuffle(names.filter(v=>!reserved.includes(v)),look);
+ if(!floor){cycle=cycle.filter(v=>v!=='exam');cycle.push('exam')}
+ let patterns=shuffle(seq(12),look),quiet=shuffle(seq(12),look);
+ let weather=choose(['rain','dusk','night','fog'],look);
+ for(let r of rooms){
+  let deck=combatKinds.includes(r.kind)?patterns:quiet;
+  if(!deck.length)deck.push(...shuffle(seq(12),look));
+  r.layout=deck.pop();
+  if(!cycle.length)cycle=shuffle(names,look);
+  r.scene=locked[r.kind]||cycle.pop();
+  r.deco=seedOf(token+'|decor'+r.id);
+  r.weather=look()<.85?weather:choose(['rain','dusk','night','fog'],look)
+ }
+ return rooms
+}
+
+const dreamSizes={
+ desk:[34,24],duo:[65,24],chair:[16,14],lectern:[46,22],bookcase:[50,17],computer:[38,24],piano:[54,25],stand:[16,15],easel:[22,14],bust:[17,15],bed:[48,23],mat:[40,20],ball:[14,13],plant:[19,15],bin:[16,14],locker:[33,16],crate:[28,20],bag:[16,12],paper:[13,10],mop:[18,12],cart:[27,16],bench:[42,20],
+ shelf:[42,20],claw:[27,24],mannequin:[21,16],counter:[42,22],cone:[16,14],
+ planter:[33,22],mail:[20,18],vent:[27,24],parcel:[21,16],
+ ticket:[31,24],horse:[33,20],bumper:[38,20],drum:[24,20],mirror:[29,18],
+ seat:[41,20],trunk:[29,18],table:[42,22],
+ gear:[30,24],clock:[24,20],cabinet:[34,22]
+};
+const dreamPropRows={
+ classroom:'desk duo lectern chair',exam:'desk desk lectern chair',music:'piano stand bench',art:'easel bust desk',library:'bookcase bookcase bench',computer:'computer computer desk',gym:'mat bench ball',infirmary:'bed locker cart',corridor:'locker bench plant',office:'desk bookcase plant',stairs:'bench crate mop',abandoned:'duo chair crate',
+ market:'shelf cart counter',toys:'claw shelf cart',film:'bench counter cone',arcade:'claw claw counter',fashion:'mannequin counter shelf',canteen:'counter bench cart',parking:'cone cart cone',
+ post:'mail parcel bench',rooftop:'vent planter bench',bus:'bench mail parcel',garden:'planter bench planter',crossing:'bench planter vent',terrace:'planter vent parcel',plaza:'mail planter bench',
+ circus:'drum ticket horse',ferris:'ticket drum horse',mirror:'mirror mirror drum',bumper:'bumper drum bumper',ticket:'ticket drum ticket',horses:'horse drum horse',target:'drum mirror ticket',
+ coach:'seat seat trunk',sleeper:'seat seat bench',dining:'table bench trunk',baggage:'trunk parcel trunk',station:'bench parcel trunk',tunnel:'seat trunk parcel',cabin:'table trunk seat',
+ dial:'clock gear crate',gears:'gear gear cabinet',hours:'clock cabinet clock',archives:'cabinet cabinet crate',repair:'gear crate clock',past:'seat cabinet clock',memory:'seat clock gear'
+};
+const dreamSoft=new Set(['paper','mop','bag','ball']),dreamLow=new Set(['chair','bench','mat','cone','parcel','trunk','stand']);
+const dreamFragile=new Set(['desk','chair','bust','easel','crate','bin','stand','plant','cart','cone','parcel','mannequin','drum','mirror','trunk','vent']);
+function dreamBlocks(room,floor){
+ let rnd=rng(room.deco+'|furniture'),props=[],sc=room.scene;
+ let pool=(dreamPropRows[sc]||'crate').split(' '),fighting=combatKinds.includes(room.kind);
+ const jitter=n=>Math.round((rnd()*2-1)*n);
+ // A continuous cross of open floor connects all four entrances and the
+ // centre. Rows are offset only inside their allotted bay, never into it.
+ function put(kind,x,y){
+  const [hw,hh]=dreamSizes[kind],soft=dreamSoft.has(kind);
+  if(x-hw<L+12||x+hw>R-12||y-hh<T+10||y+hh>B-13)return false;
+  if(!soft&&(Math.abs(x-X)<hw+60||Math.abs(y-Y)<hh+54))return false;
+  for(let b of props){
+   let margin=b.soft||soft?7:53;
+   if(Math.abs(x-b.x)<hw+b.hw+margin&&Math.abs(y-b.y)<hh+b.hh+margin)return false
+  }
+  props.push({x,y,hw,hh,r:(hw+hh)/2,kind,alt:Math.floor(rnd()*2),key:props.length,soft,low:dreamLow.has(kind),breakable:dreamFragile.has(kind)});
+  return true
+ }
+ const pair=(kind,dx,dy)=>{put(kind,X-dx,Y+dy);put(kind,X+dx,Y+dy)};
+ const prop=()=>choose(pool,rnd);
+ const corners=(kind,r=431,h=181)=>{pair(kind,r,-h);pair(kind,r,h)};
+ const flank=(kind,side,dx)=>{for(let y of [-176,-83,83,176])put(kind,X+side*dx,Y+y)};
+ const style=room.layout,flip=rnd()<.5?1:-1;
+ if(room.kind==='boss'||room.kind==='mirror'){
+  corners(pool[0],425,174);
+ }else if(['classroom','exam','computer'].includes(sc)){
+  let exam=sc==='exam',lab=sc==='computer',variant=style%6;
+  let seats=lab?'computer':'desk',wide=!exam&&!lab&&(variant===1||variant===2);
+  let desks=wide?'duo':seats,cols=wide?[-346,-151,151,346]:[-375,-245,-114,114,245,375];
+  if(!exam&&!lab)put('lectern',X+flip*169,Y-205);
+  if(!exam)put('bin',X-flip*464,Y-201);
+  let rows=fighting?[-161,118]:[-90,93,201];
+  if(!lab&&!exam){
+   if(variant===2)rows=[-89,107];
+   if(variant===3){cols=[-430,-295,-151,151,295,430];rows=[-92,113]}
+   if(variant===4){cols=[-372,-227,-100,100,227,372];rows=[-87,147]}
+   if(variant===5){cols=[-298,-152,152,298];rows=[-91,89,197];pair('locker',452,168)}
+  }
+  if(exam&&variant===0)rows=[-195,-86,136];
+  if(lab)rows=[-175,-86,112];
+  if(exam&&variant===1)cols=[-345,-158,158,345];
+  if(exam&&variant===2)cols=[-390,-226,-99,99,226,390];
+  if(exam&&variant===3)rows=[-125,102,202];
+  if(exam&&variant===4){cols=[-402,-275,-111,111,275,402];rows=[-98,120]}
+  if(exam&&variant===5){cols=[-290,-146,146,290];rows=[-191,-84,133];pair('chair',445,112)}
+  const gap=choose(cols,rnd);
+  for(let dy of rows)for(let dx of cols){
+   if(fighting&&dx===gap&&dy>0)continue;
+   let miss=(!fighting?.09:rows.length>2?.32:.17);
+   if(rnd()<miss)continue;
+   let type=!lab&&rnd()<.10?'chair':desks;
+   put(type,X+dx+jitter(exam?2:6),Y+dy+jitter(exam?2:4))
+  }
+  if(!lab&&variant>=2)put('chair',X+flip*453,Y+83);
+ }else if(sc==='corridor'||sc==='stairs'){
+  let kind=sc==='corridor'?'locker':'bench';
+  for(let x of [-402,-263,-124,124,263,402]){
+   if(rnd()>.2)put(kind,X+x,Y-199);
+   if(rnd()>.44)put(prop(),X+x,Y+193)
+  }
+  put('crate',X+flip*270,Y+84);put('bench',X-flip*205,Y-82)
+ }else if(sc==='library'||sc==='office'||sc==='infirmary'||sc==='archives'||sc==='market'||sc==='fashion'){
+  const primary=pool[0],cols=[-388,-222,222,388];
+  let skip=choose(cols,rnd);
+  for(let dx of cols)for(let dy of [-161,125]){
+   if(dx===skip&&dy>0)continue;
+   put(dy>0&&rnd()<.26?prop():primary,X+dx+jitter(6),Y+dy+jitter(13))
+  }
+  if(!fighting)pair(pool.at(-1),174,207);
+ }else if(sc==='music'||sc==='art'){
+  put(sc==='music'?'piano':'lectern',X-flip*201,Y-174);
+  pair(pool[1],376,-92);pair(pool[0]==='piano'?'bench':'easel',365,131);
+  for(let x of [-210,135,265])put(prop(),X+flip*x,Y+190+jitter(10));
+ }else if(['coach','sleeper','dining','station','tunnel'].includes(sc)){
+  for(let x of [-409,-259,-111,111,259,409]){
+   let delta=jitter(20);
+   for(let s of [-1,1]){
+    if(rnd()<(fighting?.22:.08))continue;
+    put(rnd()<.76?pool[0]:prop(),X+x,Y+s*(133+delta))
+   }
+  }
+ }else{
+  // Different silhouettes: sparse X, opposing banks, broken aisle,
+  // checkerboard, perimeter, offset queue and clusters.
+  const spots=[
+   [[-384,-179],[394,-177],[-175,-91],[163,93],[-396,174],[376,177]],
+   [[-400,-180],[399,184],[-256,-94],[258,101],[-294,164],[288,-169],[121,-104]],
+   [[-419,183],[419,183],[-194,171],[194,171],[-179,-148],[252,-173]],
+   [[-408,-96],[408,101],[-247,96],[241,-101],[-153,-192],[153,192]],
+   [[-335,-195],[-147,-173],[166,-196],[362,-151],[-314,111],[312,109]],
+   [[-455,-137],[410,-137],[-313,174],[223,113],[-130,89],[115,-87]],
+   [[-170,143],[-353,-117],[243,-147],[430,162],[-435,181]],
+   [[-247,-91],[-247,-189],[368,106],[368,193],[143,-123],[-393,130]],
+   [[-365,-198],[385,-198],[-321,193],[399,193],[-116,106],[202,-95]],
+   [[-392,-180],[-218,-184],[-380,114],[196,99],[359,139],[369,-145]],
+   [[-158,-120],[157,-121],[-432,101],[444,103],[-264,190],[261,173]],
+   [[-212,-184],[-378,-113],[-294,170],[141,87],[367,-103],[300,183]]
+  ];
+  for(let [x,y] of spots[style%spots.length]){
+    put(props.length<2?pool[0]:prop(),X+flip*x+jitter(14),Y+y+jitter(10))
+  }
+  if(!fighting&&rnd()<.5)flank(pool[1],flip,433)
+ }
+ if(!floor){
+  // Small marks of occupation belong near walls and table legs. They
+  // remain walk-through, even in the least spacious classrooms.
+  const odds=sc==='gym'?['ball','ball','bag']:['paper','paper','paper','bag','mop'];
+  let count=room.kind==='boss'?4:7;
+  for(let i=0;i<count;i++)for(let n=0;n<6;n++){
+   let x=X+jitter(480),y=Y+jitter(211);
+   if(Math.abs(x-X)+Math.abs(y-Y)<126)continue;
+   if(put(choose(odds,rnd),x,y))break
+  }
+ }
+ return props
+}
+
+// Circle against an axis-aligned furniture footprint, including corner
+// normals. Existing circular blockers retain their original collision.
+function dreamHits(b,x,y,r=0){
+ if(b.soft)return false;
+ if(b.hw===undefined)return (x-b.x)**2+(y-b.y)**2<(r+b.r)**2;
+ let dx=Math.abs(x-b.x)-b.hw,dy=Math.abs(y-b.y)-b.hh;
+ if(dx>=r||dy>=r)return false;
+ return dx<=0||dy<=0||dx*dx+dy*dy<r*r
+}
+function dreamPush(o,r,b){
+ let dx=o.x-b.x,dy=o.y-b.y;
+ if(b.hw===undefined){
+  let a=Math.atan2(dy,dx);o.x=b.x+(r+b.r)*Math.cos(a);o.y=b.y+(r+b.r)*Math.sin(a);return a
+ }
+ let x=clamp(dx,-b.hw,b.hw),y=clamp(dy,-b.hh,b.hh),vx=dx-x,vy=dy-y;
+ if(!vx&&!vy){
+  if(b.hw-Math.abs(dx)<b.hh-Math.abs(dy)){vx=dx<0?-1:1;x=vx*b.hw}
+  else{vy=dy<0?-1:1;y=vy*b.hh}
+ }
+ let d=Math.hypot(vx,vy);
+ o.x=b.x+x+vx/d*(r+.015);o.y=b.y+y+vy/d*(r+.015);
+ return Math.atan2(vy,vx)
+}
+function dreamBound(o,r,blocks){
+ for(let pass=0;pass<3;pass++){
+  let moved=false;o.x=clamp(o.x,L+r,R-r);o.y=clamp(o.y,T+r,B-r);
+  for(let b of blocks)if(dreamHits(b,o.x,o.y,r)){dreamPush(o,r,b);moved=true}
+  if(!moved)return
+ }
+ o.x=clamp(o.x,L+r,R-r);o.y=clamp(o.y,T+r,B-r);
+ // A large enemy can occasionally be teleported into a too-narrow gap.
+ // Resolve it toward clear floor instead of oscillating between colliders.
+ if(blocks.some(b=>dreamHits(b,o.x,o.y,r))){
+  for(let d=8;d<=184;d+=8)for(let n=0;n<16;n++){
+   let x=o.x+Math.cos(n*PI/8)*d,y=o.y+Math.sin(n*PI/8)*d;
+   if(x<L+r||x>R-r||y<T+r||y>B-r||blocks.some(b=>dreamHits(b,x,y,r)))continue;
+   o.x=x;o.y=y;return
+  }
+ }
+}
+function dreamBounce(shot,b){
+ let a=dreamPush(shot,shot.r,b);
+ shot.angle=2*a+PI-shot.angle
+}
+// Segment/slab test against inflated furniture. Low seats are cover for
+// movement only. Minimise allocations in the targeting and steering loops.
+function dreamVisible(a,z,blocks,r=3,ground=false){
+ let dx=z.x-a.x,dy=z.y-a.y;
+ for(let b of blocks){
+  if(b.soft||b.low&&!ground)continue;
+  let x=b.x-a.x,y=b.y-a.y,h=(b.hw??b.r)+r,k=(b.hh??b.r)+r;
+  if((x>h&&x-dx>h)||(x< -h&&x-dx< -h)||(y>k&&y-dy>k)||(y< -k&&y-dy< -k))continue;
+  if(!dx||!dy)return false;
+  let x1=(x-h)/dx,x2=(x+h)/dx,y1=(y-k)/dy,y2=(y+k)/dy;
+  if(Math.max(Math.min(x1,x2),Math.min(y1,y2),0)<=Math.min(Math.max(x1,x2),Math.max(y1,y2),1))return false
+ }
+ return true
+}
+const dreamNavigation=new WeakMap();
+function dreamNet(blocks,r){
+ let cache=dreamNavigation.get(blocks);
+ if(!cache||cache.size!==blocks.length){
+  cache={size:blocks.length};dreamNavigation.set(blocks,cache)
+ }
+ if(cache[r])return cache[r];
+ const nodes=[{x:X,y:Y}];
+ for(let b of blocks)if(!b.soft)for(let i of [-1,1])for(let j of [-1,1]){
+  let x=b.x+i*((b.hw??b.r)+r+2),y=b.y+j*((b.hh??b.r)+r+2);
+  if(x<L+r||x>R-r||y<T+r||y>B-r||blocks.some(t=>dreamHits(t,x,y,r+1)))continue;
+  nodes.push({x,y})
+ }
+ for(let node of nodes)node.edges=[];
+ for(let i=0;i<nodes.length;i++)for(let j=0;j<i;j++){
+  let a=nodes[i],b=nodes[j];if(!dreamVisible(a,b,blocks,r,true))continue;
+  let d=dist(a,b);a.edges.push([b,d]);b.edges.push([a,d])
+ }
+ return cache[r]={nodes,x:-1e4,y:0}
+}
+function dreamSteer(enemy,player,blocks){
+ if(!blocks.length||enemy.warn>0||enemy.tired>0||enemy.charge>0)return null;
+ let r=enemy.r;
+ if(dreamVisible(enemy,player,blocks,r-.2,true))return null;
+ let net=dreamNet(blocks,r),nodes=net.nodes;
+ if((net.x-player.x)**2+(net.y-player.y)**2>14*14){
+  net.x=player.x;net.y=player.y;let nearest=null;
+  for(let q of nodes){
+   q.done=false;q.d=dreamVisible(q,player,blocks,1,true)?dist(q,player):Infinity;
+   if(!nearest||dist(q,player)<dist(nearest,player))nearest=q
+  }
+  if(nodes.every(q=>!Number.isFinite(q.d)))nearest.d=dist(nearest,player);
+  for(let step=0;step<nodes.length;step++){
+   let u=null;
+   for(let node of nodes)if(!node.done&&node.d<(u?u.d:Infinity))u=node;
+   if(!u)break;u.done=true;
+   for(let [v,d] of u.edges)if(v.d>u.d+d)v.d=u.d+d
+  }
+ }
+ let to=null,score=Infinity;
+ for(let k=0;k<2&&!to;k++)for(let q of nodes){
+  let d=dist(enemy,q),cost=d+q.d;
+  if(d<2||cost>=score||!dreamVisible(enemy,q,blocks,k?1:r-.4,true))continue;
+  to=q;score=cost
+ }
+ return to?dir(enemy,to):null
+}
+
 function newRun(hero=0,diff=1,seed=keyOf(),weapon=heroes[hero].weapon,cycle=Math.min(3,profile.stats.wins)){
  let h=heroes[hero],hp=h.hp+[2,0,-1][diff];profile.stats.runs++;
- g={version:1,live:true,hero,diff,seed,startGun:weapon,weapon,floor:-1,room:0,map:[],items:[],combos:[],rule:-1,rules:[],notes:[],mirror:false,
+ g={version:1,geometry:2,live:true,hero,diff,seed,startGun:weapon,weapon,floor:-1,room:0,map:[],items:[],combos:[],rule:-1,rules:[],notes:[],mirror:false,
  player:{hp,max:hp,x:X,y:Y,aim:0},active:-1,charge:0,cd:0,sugar:hero===3?6:0,up:0,shots:0,hit:0,time:0,kills:0,
  revives:0,defeated:[],clears:0,coins:0,uses:0,bloom:0,rerolls:1,rerollBonus:false,loot:{n:seedOf(seed+'drops')},source:'',bestHit:0,damage:{},
  cycle,path:[],bonus:0,petBoost:0};
@@ -587,7 +953,7 @@ function continueRun(){
  if(g.pending)restorePending();
 }
 function descend(){
- g.floor++;g.map=makeFloor(g.seed,g.floor);g.rule=-1;g.rerolls=1;g.shell=g.hero===0;
+ g.floor++;g.map=(g.geometry===2?dreamFloor:makeFloor)(g.seed,g.floor);g.rule=-1;g.rerolls=1;g.shell=g.hero===0;
  let variant=g.cycle===0?0:1+seedOf(g.seed+g.floor+'boss')%Math.min(3,g.cycle);
  if(g.diff===2)variant=seedOf('dark'+g.seed+g.floor)%4;
  g.boss=variant;
@@ -630,7 +996,7 @@ function addPet(kind,life=1e5){
 }
 function enter(id,from=-1,resume=false){
  let old=c;
- g.room=id;c=g.map[id];
+ g.room=id;c=g.map[id];if(!resume)c.visits=(c.visits||0)+1;
  if(!resume){g.path.push(id);if(g.path.length>180)g.path.shift();g.pending=null}
  c.seen=c.visited=true;
  for(let x of c.doors)if(x>=0&&g.map[x].kind!=='secret')g.map[x].seen=true;
@@ -640,7 +1006,7 @@ function enter(id,from=-1,resume=false){
  Object.assign(p,{r:13,walk:0,moving:false,move:p.aim,inv:danger?1.28:.65,fire:0,shield:(has('shield')?1:0)+(combo(47)?1:0),hurt:0,recoil:0,dash:0,dashCD:0,still:0,boost:0,
  slomo:0,haste:0,fury:0,trip:0,crit:0,umbrella:0,bubble:0,ghost:0,petBuff:0,mirror:0,note:0,rush:0,slow:0,echo:0});
  w={t:0,step:0,random:{n:seedOf(g.seed+'/'+g.floor+'/'+id)},foes:[],shots:[],bad:[],zones:[],fx:[],pets:[],queue:[],history:[],turrets:[],beams:[],text:[],orbs:[],
- cool:{},blocks:roomBlocks(c,g.floor),uid:0,damageTaken:0,shotCount:0,moveLock:.25,doorTime:0,thorns:0,shake:0,flash:0,nextSpawn:0,attacking:danger,winDelay:-1,wave:0,secretHits:0,scored:false,
+ cool:{},blocks:c.scene?dreamBlocks(c,g.floor).filter(b=>!c.removed?.includes(b.key)):roomBlocks(c,g.floor),uid:0,damageTaken:0,shotCount:0,moveLock:.25,doorTime:0,thorns:0,shake:0,flash:0,nextSpawn:0,attacking:danger,winDelay:-1,wave:0,secretHits:0,scored:false,
  intro:danger?(c.kind==='boss'?1.85:1):0,frozen:0,timeStop:0,pulses:0,seq:0,stat:{},drawn:0,roomTitle:1.9};
  bound(p,20,w.blocks);refreshBuild();mist=1;
  if(!danger)c.clear=true;
@@ -1019,7 +1385,7 @@ function shotStep(dt,hold){
  let a=s.angle+(s.wave?Math.sin(s.age*16)*.55*s.wave:0);
  s.x+=(Math.cos(a)*s.speed+wind())*dt;s.y+=Math.sin(a)*s.speed*dt;
  let outside=s.x<L||s.x>R||s.y<T||s.y>B;
- let obstacle=w.blocks.find(b=>dist(b,s)<b.r+s.r*.46);
+ let obstacle=w.blocks.find(b=>b.hw!=null?!b.low&&dreamHits(b,s.x,s.y,s.r*.46):dist(b,s)<b.r+s.r*.46);
  if(outside||obstacle){
  if(outside&&secretShot(s)){s.life=0;continue}
  if(has('prism')&&!s.prism&&(s.seek||s.src==='split')){
@@ -1029,7 +1395,7 @@ function shotStep(dt,hold){
  if(s.bounce--<=0){s.life=0;spark(s,lilac,2);continue}
  s.bounced=true;s.hit=[];
  if(combo(43))s.dam*=1.31;
- if(obstacle){let z=dir(obstacle,s);s.angle=2*z+PI-s.angle;let q=polar(obstacle,z,obstacle.r+s.r);s.x=q.x;s.y=q.y}
+ if(obstacle?.hw!=null)dreamBounce(s,obstacle);else if(obstacle){let z=dir(obstacle,s);s.angle=2*z+PI-s.angle;let q=polar(obstacle,z,obstacle.r+s.r);s.x=q.x;s.y=q.y}
  else{if(s.x<L||s.x>R)s.angle=PI-s.angle;if(s.y<T||s.y>B)s.angle=-s.angle;
  s.x=clamp(s.x,L,R);s.y=clamp(s.y,T,B)}
  spark(s,sky,4)
@@ -1248,7 +1614,7 @@ function spawnWave(){
  let point,score=-1;
  for(let k=0;k<65;k++){
  let q={x:L+70+battleR()*(R-L-140),y:T+50+battleR()*(B-T-100)};
- let s=Math.min(dist(q,p)*.46,...w.foes.map(t=>dist(t,q)),...w.blocks.map(b=>dist(b,q)*1.12));
+ let s=Math.min(dist(q,p)*.46,...w.foes.map(t=>dist(t,q)),...w.blocks.map(b=>b.soft?Infinity:b.hw!=null&&dreamHits(b,q.x,q.y,36)?0:dist(b,q)*1.12));
  if(s>score){point=q;score=s}if(score>113)break
  }
  if(elite&&j===0){
@@ -1397,12 +1763,14 @@ function moveEnemy(t,dt){
  let v=t.tired>0||t.warn>0?0:t.side*(melee?.22:.63);
  if(t.charge>0){
  t.x+=t.vx*dt;t.y+=t.vy*dt;t.charge-=dt;
- if(t.x<L+t.r||t.x>R-t.r||t.y<T+t.r||t.y>B-t.r||w.blocks.some(b=>dist(t,b)<t.r+b.r)){
+ if(t.x<L+t.r||t.x>R-t.r||t.y<T+t.r||t.y>B-t.r||w.blocks.some(b=>b.hw!=null?dreamHits(b,t.x,t.y,t.r):dist(t,b)<t.r+b.r)){
  t.charge=0;t.tired=1.1;shake(3);ring(t,65,gold)
  }
  }else{
  let vx=Math.cos(a)*u-Math.sin(a)*v,vy=Math.sin(a)*u+Math.cos(a)*v;
- for(let b of w.blocks){
+ let turn=c.scene&&t.warn<=0&&!(t.tired>0)?dreamSteer(t,p,w.blocks):null;
+ if(turn!=null){vx=Math.cos(turn);vy=Math.sin(turn)}
+ else if(!c.scene)for(let b of w.blocks){
  let d=dist(t,b);
  if(d<b.r+t.r+30&&Math.cos(dir(t,b)-a)>.55){vx+=Math.sin(dir(t,b))*t.side*1.25;vy-=Math.cos(dir(t,b))*t.side*1.25}
  }
@@ -1445,7 +1813,7 @@ function badStep(dt,hold){
  if(b.bounce--<=0){b.dead=true;continue}
  if(b.x<L||b.x>R)b.a=PI-b.a;if(b.y<T||b.y>B)b.a=-b.a;b.x=clamp(b.x,L,R);b.y=clamp(b.y,T,B)
  }
- if(w.blocks.some(x=>dist(x,b)<x.r)){b.dead=true;continue}
+ if(w.blocks.some(x=>x.hw!=null?!x.low&&dreamHits(x,b.x,b.y,b.r*.4):dist(x,b)<x.r)){b.dead=true;continue}
  if(d<92&&(p.bubble>0||p.umbrella>0&&Math.abs(wrap(dir(p,b)-p.aim))<1.46)){removeBullet(b,true);continue}
  if(d<p.r+b.r-3&&p.inv<=0&&p.dash<=0){injured(b.source);b.dead=true}
  }
@@ -1476,7 +1844,12 @@ function tick(dt,input){
  let move=Math.hypot(input.x,input.y);
  p.moving=move>.1;
  if(p.moving){p.move=Math.atan2(input.y,input.x);p.still=0}else p.still+=dt;
- let target=nearest(p),hidden=c.doors.findIndex(id=>id>=0&&g.map[id].kind==='secret'&&!g.map[id].seen);
+ let target=nearest(p);
+ if(c.scene&&target&&input.a==null&&!dreamVisible(p,target,w.blocks)){
+ let best=Infinity;
+ for(let m of w.foes)if(m.hp>0&&dist(m,p)<best&&dreamVisible(p,m,w.blocks)){best=dist(m,p);target=m}
+ }
+ let hidden=c.doors.findIndex(id=>id>=0&&g.map[id].kind==='secret'&&!g.map[id].seen);
  if(!target&&hidden>=0&&dist(p,doorPos(hidden))<178)target=doorPos(hidden);
  if(input.a!=null)p.aim=input.a;else if(target)p.aim=dir(p,target);else if(p.moving)p.aim=p.move;
  if(input.dash){dash();input.dash=false}if(input.use){useActive();input.use=false}
@@ -1952,6 +2325,7 @@ function drawDoors(){
  let labelX=pos.x-DX[i]*38,labelY=pos.y-DY[i]*(i===0?20:i===2?23:0);
  if(locked){icon('lock',x,y,34,'#bb8195');continue}
  if(!front||close){
+ if(!front&&room.scene&&room.kind==='fight')name=dreamLabels[room.scene];
  let len=name.length*17+44;
  if(!front&&room.kind==='boss')name='梦主';
  box(labelX-len/2,labelY-16,len,32,9,'#211635f5',col,1.5);
@@ -2092,12 +2466,13 @@ function drawHostile(){
 function drawArena(){
  ctx.save();let j=config.shake*w.shake;if(j)ctx.translate((Math.random()-.5)*j,(Math.random()-.5)*j);
  drawRoomBase();
+ for(let b of w.blocks)if(b.soft)obstacle(b);
  ctx.save();ctx.beginPath();ctx.rect(L-10,T-12,R-L+20,B-T+20);ctx.clip();
  drawTelegraphs();
  for(let s of w.shots)drawBullet(s);ctx.restore();
  if(has('echo')||p.mirror>0)drawHero({...p,x:p.x+(p.x>X?-45:45),y:p.y-27},g.hero,62,true);
  for(let b of w.turrets)drawHero({...p,x:b.x,y:b.y},g.hero,53,true);
- let queue=[...w.foes,...w.blocks,p].sort((u,v)=>u.y-v.y);
+ let queue=[...w.foes,...w.blocks.filter(b=>!b.soft),p].sort((u,v)=>u.y-v.y);
  for(let z of queue){if(z===p)drawHero(p,g.hero,79);else if(z.hp!==undefined)drawFoe(z);else obstacle(z)}
  for(let [i,b] of w.pets.entries()){
  ellipse(b.x,b.y+10,12,4,'#1c103966');icon(({chick:'chick',drone:'plane',ghost:'ghost',wolf:'devil',dragon:'flame'})[b.kind],b.x,b.y-4+Math.sin(w.t*8+i)*3,41,mint,Math.cos(w.t*5+i)*.13)
@@ -2314,7 +2689,7 @@ function drawMap(inner=false,x=0,y=0){
  let a=g.map.filter(r=>r.seen);
  if(!a.length)return;
  let xs=a.map(r=>r.x),ys=a.map(r=>r.y),minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
- let sx=inner?24:118,sy=inner?13:Math.min(78,320/Math.max(maxY-minY,1));
+ let sx=Math.min(inner?23:118,(inner?130:895)/Math.max(maxX-minX,1)),sy=Math.min(inner?13:78,(inner?66:315)/Math.max(maxY-minY,1));
  let xy=r=>({x:x+(r.x-(maxX+minX)/2)*sx,y:y+(r.y-(maxY+minY)/2)*sy});
  for(let r of a)for(let n of r.doors)if(n>r.id&&g.map[n].seen){
  let u=xy(r),v=xy(g.map[n]);line(u.x,u.y,v.x,v.y,inner?'#cdc4e6':'#806490',inner?3:7)
@@ -2325,10 +2700,10 @@ function drawMap(inner=false,x=0,y=0){
  box(u.x-9,u.y-5,18,10,2,here?gold:last?'#645d87':r.visited?'#c5bddb':col,here?cream:ink,here?1.6:1);
  if(here)circle(u.x,u.y,2.3,ink)
  }else{
- let hot=!w.attacking&&r.clear&&!here&&hit('warp'+r.id,u.x-48,u.y-31,96,62,()=>warp(r.id),'前往'+label);
+ if(r.kind==='fight'&&r.scene)label=dreamLabels[r.scene]; let hot=!w.attacking&&r.clear&&!here&&hit('warp'+r.id,u.x-48,u.y-31,96,62,()=>warp(r.id),'前往'+label);
  box(u.x-47,u.y-30,94,60,11,here?'#73536c':last?'#27223d':'#372955',here||hot?gold:col,here?3:1.6);
  icon(k,u.x,u.y-9,30,last?muted:col);
- text(here?'你在这里':label,u.x,u.y+15,15,here?gold:last?muted:cream);
+ text(here?'你在这里':label,u.x,u.y+15,15,here?gold:last?muted:cream,'center',600,fontCN,0,87);
  if(r.clear&&!here)text('✓',u.x+33,u.y-16,15,mint)
  }
  }
@@ -2360,8 +2735,8 @@ function hud(){
  }else{box(23,88,85,30,7,ink);icon('candy',42,103,22,gold);text(g.sugar,65,103,16,gold,'left')}
  if(!boss){
  let name=roomData[c.kind][0];
- let rname=c.kind==='start'?floors[g.floor][1]:c.kind==='secret'?floors[g.floor][6]:name;
- let label='第 '+(g.floor+1)+' 梦    ·    '+rname;
+ let rname=c.scene&&['fight','start','gate','elite','trial','boss'].includes(c.kind)?dreamLabels[c.scene]:c.kind==='start'?floors[g.floor][1]:c.kind==='secret'?floors[g.floor][6]:name;
+ let label='第 '+(g.floor+1)+' 梦  ·  '+rname;
  box(X-120,15,240,41,13,'#19102edd','#c4a2bf',1.4);
  text(label,X,36,18,cream);
  if(w.attacking&&w.waves>1)text('第 '+w.wave+' / '+w.waves+' 波',X,76,16,cream,'center',650,fontCN,4);
@@ -2796,7 +3171,7 @@ function verified(source){
  if(run){
  if(run.version!==1||!run.live||!n(run.floor)||run.floor>=6||!n(run.hero)||run.hero>=12||!n(run.weapon)||run.weapon>=25||![0,1,2].includes(run.diff)||!run.player||!Number.isFinite(run.player.hp)||run.player.hp<=0||run.player.hp>16)throw Error('run');
  if(!/^[A-Z0-9_-]{1,12}$/.test(run.seed)||!run.loot||!Array.isArray(run.items)||run.items.length>200||run.items.some(x=>!Object.hasOwn(byId,x))||!Array.isArray(run.combos)||run.combos.some(i=>!n(i)||!combos[i]))throw Error('items');
- let base=makeFloor(run.seed,run.floor);if(!Array.isArray(run.map)||run.map.length!==base.length||!n(run.room)||!base[run.room]||!base.every((cell,i)=>cell.kind===run.map[i].kind&&cell.id===run.map[i].id&&cell.doors.join()===run.map[i].doors.join()&&cell.x===run.map[i].x&&cell.y===run.map[i].y))throw Error('map');
+ let base=(run.geometry===2?dreamFloor:makeFloor)(run.seed,run.floor);if(!Array.isArray(run.map)||run.map.length!==base.length||!n(run.room)||!base[run.room]||!base.every((cell,i)=>cell.kind===run.map[i].kind&&cell.id===run.map[i].id&&cell.doors.join()===run.map[i].doors.join()&&cell.x===run.map[i].x&&cell.y===run.map[i].y))throw Error('map');
  if(run.pending){
  let {kind,data}=run.pending;
  if(!['letter','loot','active','weapon','chapter','endChoice','keepsake'].includes(kind))throw Error('pending');
