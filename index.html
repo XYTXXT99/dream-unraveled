@@ -14,10 +14,10 @@
 #rotate{display:none;position:absolute;top:calc(3px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);padding:0 17px;height:38px;margin:0;background:#1f1732;border-color:#77628c;font-size:15px;color:#ffda98;white-space:nowrap;touch-action:manipulation}
 #stage[data-portrait] #rotate{display:block}
 #rotate:active{background:#45305e}
-@font-face{font-family:DreamGate;src:url("./assets/dream.woff2?v=1.0.0") format("woff2");font-display:swap}
+@font-face{font-family:DreamGate;src:url("./assets/dream.woff2?v=1.1.0") format("woff2");font-display:swap}
 body.wait #stage,body:not(.wait) #gate{display:none}
 #gate{position:fixed;inset:0;overflow:auto;overscroll-behavior:contain;background:#100826;color:#fff0dc;isolation:isolate;-webkit-overflow-scrolling:touch}
-#gate:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(90deg,#0f072bef 0%,#150a28a8 33%,transparent 63%),url("./assets/title.webp?v=1.0.0") center 47%/cover no-repeat}
+#gate:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(90deg,#0f072bef 0%,#150a28a8 33%,transparent 63%),url("./assets/title.webp?v=1.1.0") center 47%/cover no-repeat}
 #gate .entry{min-height:100%;width:50%;max-width:900px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px max(22px,env(safe-area-inset-left))}
 #gate h1{font:400 clamp(54px,6.6vw,102px)/1.24 DreamGate,"Microsoft YaHei",sans-serif;text-align:center;letter-spacing:.04em;margin:0;transform:rotate(-3deg);text-shadow:0 4px #92466d,0 8px 16px #170929;color:#fff0cd}
 #gate h1 span{color:#ffd476}
@@ -36,7 +36,7 @@ body.wait #stage,body:not(.wait) #gate{display:none}
 #gate .err{color:#ffacbb;font-size:15px}
 #gate .err:empty{display:none}
 @media(max-aspect-ratio: 1/1){
- #gate:before{background:linear-gradient(0deg,#110926 42%,transparent 75%),url("./assets/title.webp?v=1.0.0") 84% top/auto 62% no-repeat}
+ #gate:before{background:linear-gradient(0deg,#110926 42%,transparent 75%),url("./assets/title.webp?v=1.1.0") 84% top/auto 62% no-repeat}
  #gate .entry{width:100%;padding-top:max(168px,30svh);padding-bottom:max(24px,env(safe-area-inset-bottom));justify-content:flex-end}
  #gate h1{font-size:clamp(50px,14vw,76px)}
  #gate form{gap:12px}
@@ -76,7 +76,7 @@ body.wait #stage,body:not(.wait) #gate{display:none}
 <script>
 (()=>{
 "use strict";
-const VERSION="1.0.0";
+const VERSION="1.1.0";
 const embedded=null;
 'use strict';
 // Simulation runs on a fixed 60 Hz clock. Cosmetic randomness never touches a run.
@@ -279,7 +279,9 @@ const heroes=textList(`
 无名|幽灵|3|245|11|9|#b0f0ff|借来的梦|自带双子发卡和安全剪刀
 `).map(([name,animal,hp,speed,weapon,lock,color,talent,desc])=>({name,animal,hp:+hp,speed:+speed,weapon:+weapon,lock:+lock,color,talent,desc}));
 const heroLocks=['可出发','击败第一位梦主','找到 1 间隐室','收集 12 种被动','累计击败 150 个敌人','抵达游乐园','累计使用 30 次主动道具','完成 5 种共鸣','抵达钟楼','通关任意结局'];
-const difficulty=[['好梦','额外两心，敌人较慢，每层多回复一心',1.12,.73,.82],['奇梦','标准难度，珍惜每一颗心',1,1,1],['噩梦','少一心，敌人更强，弹幕更快',.96,1.28,1.18]];
+// Health, cadence and resources are fixed by chapter and difficulty. No win/loss history.
+const difficulty=[['好梦','开局多一心，每章回复两心',1.02,1.17,1.08],['奇梦','每章回复一心，留意回声弹道',1,1.275,1.16],['噩梦','开局少一心，换章不自动回复',0.98,1.31,1.18]];
+const restHearts=[2,1,0],hitProtection=[1.23,1.11,1.04],castPace=[1,0.93,0.89],echoGap=[5.1,4.5,4.1];
 // Hand-tuned relics. IDs are stable across saves. The fourth field controls rarity.
 const relics=textList(`
 twins|双子发卡|bow|2|同时发射双倍主弹，每发伤害为 72%
@@ -1124,7 +1126,7 @@ const schoolPaint=(()=>{
   for(let i=0;i<90;i++)R(380+ir(100),9+ir(38),ir(9),1,'#ebecd70c');
   if(['classroom','exam','abandoned'].includes(scene)){
    for(let i=0;i<9;i++)R(383+ir(73),32+ir(12),ir(12)+5,1,'#ccdbb838');
-   text((room.visits||1)>1?'应到 32   实到 32':'应到 32   实到 31',436,23,11,'#d6d7bc','center',600,fontCN);
+   text(room.roll32==='here'?'应到 32   实到 33':room.roll32==='erase'?'应到 31   实到 31':(room.visits||1)>1?'应到 32   实到 32':'应到 32   实到 31',436,23,11,'#d6d7bc','center',600,fontCN);
    L(383,31,489,31,'#acd2be8a',.8);R(472,40,13,6,'#ac8475');R(472,42,13,3,'#594a47')
   }else if(music){
    for(let i=0;i<5;i++)R(383,18+i*4,106,1,'#c6ccb69d');
@@ -1157,7 +1159,7 @@ const schoolPaint=(()=>{
  }
  function base(room){
   scene=room.scene||'classroom';grade=room.weather==='night'?2:['rain','fog'].includes(room.weather)?1:0;wet=room.weather==='rain';
-  let key=[room.deco,room.id,scene,room.weather,+((room.visits||1)>1)].join(':');
+  let key=[room.deco,room.id,scene,room.weather,+((room.visits||1)>1),room.roll32||''].join(':');
   let im=tileCache.get(key);
   if(!im){
    dice=rng('school-tile/'+key.split(':').slice(0,4).join(':'));
@@ -1726,7 +1728,7 @@ function afterBell(){
  if(!w.attacking&&c.kind==='secret')w.echoText=h[3];
  if(w.eerie&&!w.attacking)w.toneDue=1.3;
  if(c.kind==='start'&&!f&&c.visits===1)w.toneDue=3.6;
- if(!c.clear||c.kind==='start')return;
+ registerEcho();
 }
 function fadeDust(){
  if(!c.scene)return;
@@ -1786,10 +1788,7 @@ function terrainInit(){
  }
  w.pool=(c.weather==='rain'||['art','canteen','infirmary','garden'].includes(c.scene))&&w.attacking?
  {x:X+(c.deco%2?1:-1)*175,y:Y,r:76,freeze:0,zap:0}:null;
- if(!g.floor&&c.kind==='start'&&!c.found){
-  const bag=w.blocks.find(b=>b.kind==='bag')||w.blocks.find(b=>b.kind==='paper');
-  if(bag)bag.lost=true
- }
+ schoolBag()
 }
 function roomPulse(b){
  if(c.usedEnv)return;
@@ -1836,7 +1835,7 @@ function terrainTick(dt){
  if(!c.scene)return;
  if(w.pool){w.pool.freeze-=dt;w.pool.zap-=dt;if(w.pool.freeze>0)for(let t of w.foes)if(dist(w.pool,t)<w.pool.r)t.slow=1.1}
  for(let b of w.blocks){
-  if(b.lost&&dist(b,p)<51){c.found=true;b.lost=false;earn(1);beep('take');toast('第 32 号座位','书包里有一颗糖。姓名栏写着「'+heroes[g.hero].name+'」。','scroll');checkpoint()}
+  if(b.lost&&dist(b,p)<51)takeSchoolBag();
   if(p.dash>0&&dist(b,p)<b.r+32){
    if(b.resonant)roomPulse(b);
    if(b.kind==='ball'&&!b.kicked){b.kicked=true;b.broken=true;(c.removed??=[]).push(b.key);w.blocks=w.blocks.filter(t=>t!==b);fire(b,p.dashDir,485,basePower()*3.3,{style:'candy',r:14,bounce:3,src:'terrain'});spark(b,cream)}
@@ -2077,8 +2076,246 @@ function renderCloud(){
  btn('restore',748,489,237,55,'载入云端进度',()=>screen('cloudDown',panel),{disabled:!file||busy||!storageOk,main:!!file})
 }
 
+// Echoes replay a fixed bearing. Their schedule, origin and pattern never consume loot RNG.
+function roomEcho(dt){
+ if(!c.scene||w.nextSpawn||!w.foes.some(t=>t.hp>0)||stopTime()||holdTime())return;
+ const boss=c.kind==='boss',f=g.floor;
+ if(f<2&&!boss&&!['gate','elite','trial','mirror'].includes(c.kind))return;
+ w.echoWait??=boss?1.68:f<2?1.38:.72;
+ if(p.slomo>0)dt*=.4;
+ if(w.echoMark){
+  const e=w.echoMark;
+  e.wait-=dt;if(e.wait>0)return;
+  const n=e.n,gap=e.gap;
+  fan(e,e.a,n,e.speed,gap,e.type,8);
+  ring(e,49,coral);
+  if(e.pair){
+   e.pair=false;e.duration=e.wait=.54;e.speed*=.88;e.type='dot';return
+  }
+  w.echoMark=null;
+  w.echoWait=echoGap[g.diff]-.31*f+(boss?0:.62);return
+ }
+ w.echoWait-=dt;if(w.echoWait>0)return;
+ const j=w.echoIndex||0;
+ w.echoIndex=j+1;
+ const t=w.foes.find(z=>z.hp>0&&z.big)||nearest(p);
+ let a=dir({x:X,y:Y},p)+(j%2?1:-1)*1.28;
+ let point=polar({x:X,y:Y},a,305);
+ point.x=clamp(point.x,L+32,R-32);point.y=clamp(point.y,T+32,B-32);
+ if(dist(point,p)<208||w.blocks.some(b=>!b.low&&dreamHits(b,point.x,point.y,22)))point={x:t.x,y:t.y};
+ if(dist(point,p)<150)point={x:p.x<X?R-64:L+64,y:Y};
+ const wait=[1.16,1.02,.91][g.diff];
+ w.echoMark={...point,wait,pair:f>=3&&(boss||c.kind==='gate'),duration:wait,a:dir(point,p),gap:.225,n:(f>=4?9:f>=2?7:5),speed:194+f*14,type:['leaf','ricochet','curve','dot','leaf','tick'][f],name:'梦境回声'}
+}
+function showRoomEcho(){
+ const e=w.echoMark;if(!e||!w.attacking)return;
+ if(e.pair)circle(e.x,e.y,28,null,gold,2);
+ ctx.save();if(dist(p,e)<62)ctx.globalAlpha=.46;
+ circle(e.x,e.y,24,'#24132cef',coral,2);
+ arcLine(e.x,e.y,21,-PI/2,-PI/2+TAU*clamp(1-e.wait/e.duration,0,1),gold,3);
+ icon(['pen','bag','plane','star','next','clock'][g.floor],e.x,e.y,27,cream);
+ for(let i=0;i<e.n;i++){
+  let a=e.a+e.gap*(i-(e.n-1)/2),pt=polar(e,a,29),q=polar(e,a,79);
+  line(pt.x,pt.y,q.x,q.y,'#ff9399bb',2)
+ }
+ ctx.restore()
+}
+
+// A school memory lives on the first room of this floor. It is reset by a
+// fresh map, including on the next endless loop. Never consume a loot roll.
+function schoolBag(){
+ if(g.floor||c.kind!=='start'||c.scene!=='classroom')return;
+ // Keep the lost bag in the aisle, away from doors and the touch controls.
+ let b=w.blocks.find(v=>v.kind==='bag')||w.blocks.find(v=>v.kind==='paper');
+ if(!b){b={key:w.blocks.length,alt:0,soft:true};w.blocks.push(b)}
+ Object.assign(b,{kind:'bag',hw:16,hh:12,x:X-190,y:Y,r:14,lost:!c.found})
+}
+function takeSchoolBag(){
+ if(mode!=='play'||!g.live||g.floor||!c.scene||c.kind!=='start'||c.found)return;
+ let b=w.blocks.find(v=>v.lost);if(!b)return;
+ b.lost=false;c.found=true;earn(1);beep('take');
+ toast('第 32 号 · 月牙糖 +1','书包上写着「'+heroes[g.hero].name+'」。夹层里有张纸条。','bag');
+ toast('纸条背面','第一考场清空后，替我在点名册上做个记号。','scroll',mint);
+ checkpoint()
+}
+function hasRegister(){
+ return !g.floor&&c.id===1&&c.scene==='exam'&&c.clear&&c.used&&!w.attacking&&
+  !g.pending&&g.map[0].found&&!g.map[0].roll32
+}
+function openRegister(){
+ if(mode!=='play'||!hasRegister())return;
+ beep('page');screen('rollCall32')
+}
+function markRegister(action){
+ if(mode!=='rollCall32'||!hasRegister()||!['here','erase'].includes(action))return;
+ let root=g.map[0],sign=action==='here';
+ root.roll32=action;
+ // Show only one reachable route, without unlocking doors or enabling warps.
+ const goal=sign?'heal':'chest',prev=new Map([[c.id,-1]]),queue=[c.id];
+ for(let id of queue){
+  let r=g.map[id];
+  if(r.kind===goal){
+   r.pin32=true;
+   for(let at=id;at!==-1;at=prev.get(at))g.map[at].seen=true;
+   break
+  }
+  for(let n of r.doors)if(n>=0&&!prev.has(n)&&!['boss','secret'].includes(g.map[n].kind)){
+   prev.set(n,id);queue.push(n)
+  }
+ }
+ beep('schoolBell');w.eerie=sign;
+ toast(sign?'你答了一声「到」。':'你擦掉了第 32 行。','地图上出现了通往'+(sign?'医务室':'宝箱')+'的路线。','scroll',mint);
+ toast('一行新字','回到最初的教室，看看黑板上的人数。','pen');
+ releasePanel()
+}
+function registerEcho(){
+ if(g.floor||!c.scene)return;
+ if(c.kind==='start'&&c.roll32){
+  let sign=c.roll32==='here';w.eerie=sign;
+  w.echoText=sign?'你还没开口，最后一排先替你答了一声「到」。':'黑板上少了一个人。书包的姓名栏也空了。';
+  w.toneDue=1.6
+ }else if(c.pin32&&!w.attacking){
+  w.echoText=c.kind==='heal'?'床头的病历写着，明天的你已经出院了。':'箱盖上贴着你刚擦掉的名字。'
+ }
+}
+function drawSchoolNote(){
+ if(g.floor||!c.scene||w.attacking||mode!=='play')return;
+ const book=hasRegister();
+ if(!book&&(c.kind!=='start'||c.found))return;
+ const x=book?X+190:X-190,y=Y;
+ if(book){
+  ellipse(x,y+6,31,12,'#17112b75');
+  local(x,y-17+2*Math.sin(w.t*3),-.08);
+  box(-25,-26,50,55,3,'#304f4a',ink,3);
+  rect(-21,-25,4,52,'#77978a');rect(-12,-18,30,31,'#e6dcaf');
+  text('32',3,-2,20,'#733b33');rect(9,19,5,16,'#d27c58');end()
+ }
+ let label=book?'点名册':'书包',col=book?mint:gold;
+ let hot=hit(book?'seatSheet':'seatBag',x-68,y-66,136,122,book?openRegister:takeSchoolBag,label,true);
+ let hint=useTouch()?'点按':gamepadLast?(book?'靠近按 A':'靠近'):'F';
+ box(x-64,y+11,128,34,8,hot?'#453446':'#17152be8',col,1.4);
+ text(hint+' · '+label,x,y+28,18,col,'center',600,fontCN,0,116)
+}
+function drawRegister(){
+ modal('第一考场 · 点名册','',524,804);
+ box(337,222,606,124,6,'#e4d6b6','#6b493e',2);
+ for(let i=0;i<3;i++)line(355,255+36*i,925,255+36*i,'#baa986',1);
+ text('31     '+heroes[g.hero].name,382,241,18,'#413a37','left');text('已到',850,241,18,'#426655');
+ text('32     '+heroes[g.hero].name,382,277,18,'#413a37','left');text('缺席',850,277,18,'#92443c');
+ text('两行签名一模一样，连涂错的那一笔也是。',X,312,18,'#67574b');
+ text('门外的老师又念了一遍你的名字。',X,384,21,cream);
+ btn('choice0',359,422,265,57,'替他答到',()=>markRegister('here'));
+ btn('choice1',656,422,265,57,'擦掉第 32 行',()=>markRegister('erase'));
+ text('标记医务室路线',491,509,17,mint);text('标记宝箱路线',789,509,17,gold);
+ btn('back',530,544,220,47,'先合上',back,{font:18})
+}
+
+// Track only finished normal runs. Keep the pre-update sample separate from the new balance.
+function freshLedgerRows(){
+ return seq(3).map(()=>({played:0,wins:0,loss:-1,recent:''}))
+}
+function recordLedger(rows,result){
+ if(!result||result.daily||result.loop||![0,1,2].includes(result.diff)||typeof result.won!=='boolean'||!Number.isInteger(result.floor)||result.floor<0||result.floor>5)return;
+ let row=rows[result.diff];
+ row.played++;if(result.won)row.wins++;else row.loss=result.floor;
+ row.recent=(row.recent+(result.won?'W':'L')).slice(-10)
+}
+function ledgerOf(owner){
+ if(!owner.ledger){
+  let legacy=freshLedgerRows();
+  for(let r of owner.history.slice().reverse())recordLedger(legacy,r);
+  owner.ledger={normal:freshLedgerRows(),legacy}
+ }
+ return owner.ledger
+}
+function validLedger(book){
+ return !!book&&[book.normal,book.legacy].every(rows=>Array.isArray(rows)&&rows.length===3&&rows.every(r=>
+  r&&Number.isSafeInteger(r.played)&&r.played>=0&&Number.isSafeInteger(r.wins)&&r.wins>=0&&r.wins<=r.played&&
+  Number.isInteger(r.loss)&&r.loss>=-1&&r.loss<=5&&typeof r.recent==='string'&&/^[WL]{0,10}$/.test(r.recent)&&r.recent.length===Math.min(10,r.played)))
+}
+function ledgerRate(r){return r.played?Number((r.wins*100/r.played).toFixed(1))+'%':'—'}
+function showLedger(){
+ const ledger=ledgerOf(profile),hasPast=ledger.legacy.some(r=>r.played);
+ text('普通冒险    ·    从本次更新起累计，只统计已结算的对局',X,210,18,pale);
+ for(let [x,label] of [[195,'难度'],[369,'通关 / 完赛'],[548,'通关率'],[759,'最近十局'],[1027,'上次失利']])text(label,x,256,17,muted);
+ ledger.normal.forEach((r,i)=>{
+  const y=316+i*94,color=[mint,gold,coral][i];
+  box(116,y-39,1048,78,13,'#201931','#655181',1.4);
+  box(133,y-17,5,34,2,color);
+  titleText(difficulty[i][0],195,y,26,color);
+  text(r.wins+' / '+r.played,369,y,21,cream,'center',600,fontCN,0,165);
+  text(ledgerRate(r),548,y,22,r.played?color:muted);
+  for(let j=0;j<10;j++){
+   const result=r.recent.padStart(10)[j],x=660+j*22;
+   if(result==='W')star(x,y,8.8,gold);
+   else if(result==='L')circle(x,y,5.5,coral);
+   else circle(x,y,3.5,'#554864')
+  }
+  text(r.loss>=0?'第 '+(r.loss+1)+' 梦 · '+floors[r.loss][0]:'—',1027,y,17,r.loss>=0?pale:muted,'center',550,fontCN,0,247)
+ });
+ star(400,575,8,gold);text('通关',442,575,17,cream);
+ circle(511,575,5,coral);text('失利',548,575,17,cream);text('越靠右越新    ·    不计每日挑战与无尽',747,575,16,muted);
+ const old=ledger.legacy.map((r,i)=>difficulty[i][0]+' '+r.wins+'/'+r.played).join('    ');
+ text(hasPast?'旧版留存足迹    '+old+'    ·    未计入上表':'通关或失利后，战绩会随存档保留。',X,624,16,pale)
+}
+const traitGroups=[
+ ['弹幕','twins cut bounce home echo lucky pierce ribbon orbit return beads swing prism'],
+ ['随从','chick glove wolf drone ghost dragon'],
+ ['元素','chain burn frost crayon lime rain'],
+ ['爆发','pop delay stars laser vortex torch glass'],
+ ['闪避','boots dash needle spring guard'],
+ ['防护','halo shield clock magnet shell rose thorn'],
+ ['续航','heart blanket bento angel bloom'],
+ ['冒险','blood crown hammer'],
+ ['射击','rapid force coffee lily down tear'],
+ ['探索','key stamp coin sugar'],
+ ['主动','hat battery']
+].map(([label,ids])=>[label,ids.split(' ')]);
+const pageTraits=['追踪','冰霜','落雷','随从','防护','灼烧','弹幕','射速','清弹','残影','爆炸','中毒','斩击','减速','牵引','弹幕','增伤'];
+function relicPreview(id,index){
+ const it=byId[id],event=it.when!=null;
+ const group=event?pageTraits[it.spell]:traitGroups.find(v=>v[1].includes(id))?.[0]||'增益';
+ const tag=(index+1)+'   ·   '+['','普通','稀有','珍藏'][it.tier]+'   ·   '+group;
+ const match=combos.filter(z=>z.needs.includes(id));
+ const active=match.filter(z=>z.needs.every(key=>key===id||has(key)));
+ const next=match.find(z=>z.needs.filter(key=>key!==id&&!has(key)).length===1);
+ let bottom='',hint='',color=null;
+ if(active.length){
+  bottom='立即共鸣 · '+active.map(z=>z.name).join(' / ');
+  hint=active.length===1?active[0].desc:'同时触发 '+active.length+' 组共鸣';color=mint
+ }else if(next){
+  let key=next.needs.find(key=>key!==id&&!has(key));
+  bottom='再拿「'+byId[key].name+'」可共鸣';
+  hint=next.name+' · '+next.desc
+ }else if(event){
+  const other=g.items.map(k=>byId[k]).filter(t=>t.when===it.when);
+  if(other.length)bottom='与「'+other[0].name+'」触发时机相同';
+  else if(it.when===2&&has('spring'))bottom='弹簧让闪避更频繁';
+  else if(it.when===6&&has('glass'))bottom='放大镜提高暴击率';
+  else if(it.when===0&&has('rapid'))bottom='小风扇加快触发';
+  else if(it.when===4&&g.active<0)bottom='获得主动道具后生效'
+ }
+ if(id==='crown'&&!active.length){bottom='生命上限永久降至一心';hint='佩戴前需再次确认';color=coral}
+ if(['heart','blanket','bento'].includes(id)&&has('crown')){bottom='王冠已锁定生命上限';hint=active.length?'仍可触发共鸣':'无法增加生命上限';color=coral}
+ return {...it,tag,bottom,hint,color}
+}
+
+function canRestock(){
+ return mode==='shop'&&!c.changed&&g.sugar>=4&&c.shop.filter(b=>byId[b.id]&&!b.sold).length===2
+}
+function restock(){
+ if(!canRestock())return;
+ const pieces=c.shop.filter(b=>byId[b.id]),rngState=g.loot.n;
+ g.loot.n=seedOf(g.seed+'/'+g.floor+'/shelf/'+c.id);
+ let ids;
+ try{ids=randomRelics(2,false,null,pieces.map(v=>v.id))}finally{g.loot.n=rngState}
+ if(ids.length<2){toast('货架空了','月牙糖已保留','bag');return}
+ g.sugar-=4;c.changed=true;
+ pieces.forEach((v,i)=>v.id=ids[i]);beep('page');openShop();checkpoint()
+}
+
 function newRun(hero=0,diff=1,seed=keyOf(),weapon=heroes[hero].weapon,cycle=Math.min(3,profile.stats.wins),daily=''){
- let h=heroes[hero],hp=h.hp+[2,0,-1][diff];profile.stats.runs++;
+ let h=heroes[hero],hp=h.hp+[1,0,-1][diff];profile.stats.runs++;
  g={version:1,geometry:2,live:true,hero,diff,seed,daily,loop:0,startGun:weapon,weapon,floor:-1,room:0,map:[],items:[],combos:[],rule:-1,rules:[],notes:[],mirror:false,
  player:{hp,max:hp,x:X,y:Y,aim:0},active:-1,charge:0,cd:0,sugar:hero===3?6:0,up:0,shots:0,hit:0,time:0,kills:0,
  revives:0,defeated:[],clears:0,coins:0,uses:0,bloom:0,rerolls:1,rerollBonus:false,loot:{n:seedOf(seed+'drops')},source:'',bestHit:0,damage:{},
@@ -2105,13 +2342,13 @@ function descend(){
  if(g.diff===2)variant=seedOf('dark'+g.seed+g.floor)%4;
  g.boss=variant;
  if(g.floor){
- grantHeal(combo(37)?p.max:(g.diff===0?3:2));if(combo(32))earn(6);
+ grantHeal(combo(37)?p.max:restHearts[g.diff]);if(combo(32))earn(6);
  g.cd=0;g.charge=0;
  }
  profile.stats.bestFloor=Math.max(profile.stats.bestFloor,g.floor+1);
  enter(0)
 }
-function grantHeal(n){if(p.hp<p.max){p.hp=Math.min(p.max,p.hp+n);beep('heal');return true}return false}
+function grantHeal(n){if(n>0&&p.hp<p.max){p.hp=Math.min(p.max,p.hp+n);beep('heal');return true}return false}
 function extendLife(n=1){if(!has('crown')){p.max=Math.min(16,p.max+n);grantHeal(n)}}
 function earn(n){g.sugar+=n;g.coins+=n;profile.stats.coins+=n}
 function give(id,silent=false){
@@ -2255,11 +2492,12 @@ function openShop(){
  }
  screen('shop')
 }
+function closedShelf(b){return byId[b.id]&&c.shop.some(other=>other.sold&&byId[other.id]&&other!==b)}
 function buy(b){
  let n=Math.max(1,b.price-(has('stamp')?2:0));
- if(b.sold||g.sugar<n||has(b.id)||(b.id==='heal'&&p.hp>=p.max))return;
+ if(b.sold||closedShelf(b)||g.sugar<n||has(b.id)||(b.id==='heal'&&p.hp>=p.max))return;
  b.sold=true;g.sugar-=n;beep('buy');
- if(b.id==='heal')grantHeal(2);
+ if(b.id==='heal')grantHeal(1);
  else if(b.id==='active'){g.active=b.a;g.charge=g.cd=0;remember('active',b.a)}
  else give(b.id);
  checkpoint()
@@ -2299,7 +2537,7 @@ function doEvent(k){
 }
 function victory(){
  if(c.clear||!g.live)return;
- c.clear=c.used=true;w.attacking=false;
+ c.clear=c.used=true;w.attacking=false;w.echoMark=null;
  if(c.scene&&(c.kind==='gate'||c.deco%6===0)){
  w.echoText=dreamEchoes[g.floor][c.kind==='gate'?1:3];w.echoAt=w.t+1;w.toneDue=w.t+1.4;w.eerie=true
  }w.shots=[];w.bad=[];w.zones=[];w.queue=[];w.turrets=[];w.orbs=[];w.foes=[];p.dash=0;
@@ -2342,6 +2580,7 @@ function finishRun(won,sleep=false){
  if(!g.loop&&(!profile.stats.best||profile.stats.best>g.time))profile.stats.best=g.time;
  }
  lastReport={won,ending,daily:g.daily,loop:g.loop,hero:g.hero,kills:g.kills,clears:g.clears,seed:g.seed,diff:g.diff,time:g.time,items:g.items.slice(),floor:g.floor,damage:g.damage,source:g.source,best:g.bestHit};
+ recordLedger(ledgerOf(profile).normal,lastReport);
  if(!g.loop)profile.history.unshift(lastReport);profile.history.length=Math.min(12,profile.history.length);
  saveProfile();hooks.music('title');screen(won?'ending':'report',lastReport);hooks.end(won)
 }
@@ -2372,7 +2611,7 @@ function nearest(q,ignore=-1){
 }
 function basePower(){
  let hp=p.hp/p.max;
- return 12*(1+g.up+g.floor*.036+g.items.length*.023+(has('force')?.28:0)+(has('sugar')?Math.min(combo(11)? .6:.3,g.sugar*.02):0))*
+ return 12*(1+g.up+g.floor*.036+g.items.length*.018+(has('force')?.28:0)+(has('sugar')?Math.min(combo(11)? .6:.3,g.sugar*.02):0))*
  (has('crown')?4:1)*(has('blood')?1+(p.hp===1?1:1-hp):1)*(combo(3)&&p.hp===1?2:1)*
  (p.fury>0?1.65:1)*(p.trip>0?3:1)*(has('guard')&&p.boost>0?1.75:1)*(combo(26)&&p.still>1?1.4:1)*difficulty[g.diff][2]
 }
@@ -2539,7 +2778,7 @@ function shotStep(dt,hold){
  s.angle+=dt*5.4;let q=polar(p,s.angle,95);s.x=q.x;s.y=q.y;s.orbit-=dt;
  if(s.orbit<=0){s.orbit=0;let t=nearest(s);if(t)s.angle=dir(s,t);s.hit=[]}
  }else{
- if((s.style==='return'||has('return'))&&s.age>.52&&!s.back){s.back=true;s.angle=dir(s,p);s.hit=[];if(combo(8))for(let f of [-.5,.5])fire(s,s.angle+f,490,s.dam*.6,{seek:5,back:true})}
+ if((s.style==='return'||has('return'))&&s.age>.52&&!s.back){s.back=true;s.angle=dir(s,p);s.hit=[];if(combo(8)&&!s.refracted&&w.shots.length<360)for(let f of [-.5,.5])fire(s,s.angle+f,490,s.dam*.6,{seek:5,back:true})}
  if(s.seek||s.bounced){
  let t=nearest(s,s.hit.at(-1));if(t)s.angle+=clamp(wrap(dir(s,t)-s.angle),-dt*(s.seek||1.1),dt*(s.seek||1.1))
  }
@@ -2557,8 +2796,8 @@ function shotStep(dt,hold){
  }
  if(outside||obstacle){
  if(outside&&secretShot(s)){s.life=0;continue}
- if(has('prism')&&!s.prism&&(s.seek||s.src==='split')){
- for(let da of [-.6,.6])fire(s,s.angle+PI+da,480,s.dam*.62,{seek:4,prism:true,src:'split'});
+ if(has('prism')&&!s.prism&&w.shots.length<360&&(s.seek||s.src==='split')){
+ for(let da of [-.6,.6])fire(s,s.angle+PI+da,480,s.dam*.62,{seek:4,prism:true,refracted:true,src:'split'});
  s.prism=true
  }
  if(s.bounce--<=0){s.life=0;spark(s,lilac,2);continue}
@@ -2646,7 +2885,7 @@ function thorns(scale=1){
 }
 function injured(source){
  if(p.inv>0||p.dash>0||!w.attacking||w.intro>0||w.winDelay>=0||!g.live||!w.foes.some(t=>t.hp>0))return;
- p.inv=has('shell')?1.6:g.diff===0?1.47:g.diff===1?1.23:1.04;p.hurt=.31;
+ p.inv=has('shell')?1.6:hitProtection[g.diff];p.hurt=.31;
  if(g.shell||p.shield>0){if(p.shield>0)p.shield--;else g.shell=false;ring(p,75,sky);label(p,'格挡',sky,true);beep('shield')}
  else{
  p.hp--;w.damageTaken++;g.hit++;w.flash=.28;shake(7);beep('hurt');spark(p,cream,15);
@@ -2758,18 +2997,18 @@ function stepZones(dt){
  w.zones=w.zones.filter(z=>z.t>0)
 }
 
-const hpCurve=[1.03,1.82,3.10,4.90,7.30,10.30], bossHP=[1050,2080,4340,7680,12500,21400];
+const hpCurve=[1.03,1.88,3.6,6.5,11.8,19.8], bossHP=[1050,2190,4910,10200,19300,35200];
 function makeEnemy(kind,role,pos,rank=0){
  const big=kind!=='normal',boss=kind==='boss',elite=kind==='elite',floor=g.floor;
  const r=boss?46:big?32:[20,18,22,24,19,19,15,21,23,22][role],id=++w.uid;
  const curve=boss?bossHP:hpCurve;
  const loopHP=g.loop?curve[5]/curve[floor]*Math.min(6,1+.12*(6*(g.loop-1)+floor+1)):1;
  const hp=Math.round(loopHP*(boss?bossHP[floor]:(big?278:[41,34,54,67,43,47,26,51,64,59][role])*hpCurve[floor])*
- difficulty[g.diff][3]*(boss&&g.diff===2?1.06:1)*(c.kind==='gate'&&!big?1.1:1)*(g.diff===0&&boss?.88:1));
+ difficulty[g.diff][3]*(boss&&g.diff===2?1.06:1)*(c.kind==='gate'&&!big?1.1:1));
  let name=boss?bossNames[floor][g.boss]:elite?elites[rank]:kind==='mirror'?'玻璃后的你':enemiesByFloor[floor][role];
  let t={x:pos.x,y:pos.y,id,kind,role,rank,name,r,hp,max:hp,big,flash:0,num:0,angle:0,aim:0,phase:0,attack:0,
- cool:(boss?.59:c.id===1&&!floor?.9:.48)+battleR()*(big?.55:1.34),warn:0,cast:'',tick:0,cold:0,frozen:0,slow:0,burn:0,guard:0,poison:0,vx:0,vy:0,charge:0,
- speed:(big?75:[58,64,61,47,77,83,116,88,72,28][role])*(1+.045*floor),side:battleR()<.5?-1:1,age:0,
+ cool:(boss?.59:c.id===1&&!floor?.9:.48-.043*floor)+battleR()*(big?.55:1.34-.11*floor),warn:0,cast:'',tick:0,cold:0,frozen:0,slow:0,burn:0,guard:0,poison:0,vx:0,vy:0,charge:0,
+ speed:(big?75:[58,64,61,47,77,83,116,88,72,28][role])*(1+.082*floor),side:battleR()<.5?-1:1,age:0,
  skin:floor*10+role,seed:battleR()*TAU,landing:0,spawn:w.t};
  if(!big)remember('foes',t.skin);else if(elite)remember('eliteIds',rank);
  bound(t,t.r,w.blocks);w.foes.push(t);return t
@@ -2779,6 +3018,7 @@ function spawnWave(){
  if(c.kind==='boss'||c.kind==='mirror'){makeEnemy(c.kind,0,{x:X,y:Y-95});return}
  let floor=g.floor,elite=w.wave===1&&c.kind==='elite';
  let num=Math.min(9,(c.id===1&&floor===0?3:4)+Math.floor(floor*.62)+(c.kind==='gate'?1:0)+(g.rule===7?1:0)+(g.diff===2?1:0));
+ if(g.diff===1&&floor>=2)num=Math.min(9,num+1);
  if(elite)num=3+Math.floor(floor/2);
  if(g.diff===2&&!floor&&c.id===1)num=3;
  const roles=shuffle(seq(10),battleR);
@@ -2802,7 +3042,7 @@ function fan(t,a,n,vel,gap,type='dot',r=7){
  if(w.bad.length>350)return;
  for(let j=0;j<total;j++){
  let b=a+gap*(j-(total-1)/2),pos=polar(t,b,t.kind==='boss'?30:13);
- w.bad.push({x:pos.x,y:pos.y,a:b,v:vel*difficulty[g.diff][4]*(g.rule===5?1.25:1)*(g.hero===10?.8:1),
+ w.bad.push({x:pos.x,y:pos.y,a:b,v:vel*difficulty[g.diff][4]*(1+Math.max(0,g.floor-2)*.025)*(g.rule===5?1.25:1)*(g.hero===10?.8:1),
  r,age:0,bounce:(g.rule===0?1:0)+(type==='ricochet'?1:0),life:8,type,source:t.name||t.source||'午夜钟声',dead:false})
  }
  if(g.rule===6)w.bad.push({x:t.x,y:t.y,a:a+PI,v:vel*.83,r,age:0,bounce:0,life:6,type:'dot',source:t.name});
@@ -2879,7 +3119,7 @@ function castSpell(t){
  let j=t.attack++,a=t.aim,h=t.phase,d=165+g.floor*9,q=t.target,m=t.big?1:0;
  let speed=d+24*h;
  if(g.rule===9&&j%2===0)hazard(t.x,t.y,63,1.15,'fall','残影');
- t.cool=(t.big?1.14-h*.21:1.47+battleR()*.95)*(g.rule===8?.78:1)*(g.diff===0?1.16:g.diff===2?.94:1);
+ t.cool=(t.big?1.14-h*.21:1.47+battleR()*.95)*(g.rule===8?.78:1)*castPace[g.diff];
  if(t.kind==='boss')t.side=(j+g.boss)%2===0?1:-1;
  if(t.big&&j%5===4){t.cool+=.69;t.tired=t.cool}
  if(t.kind==='boss'&&t.cast==='rollCall'){
@@ -2987,7 +3227,7 @@ function enemyStep(dt,stopped){
  if(t.burn>0){hurt(t,t.flame||basePower()*.31,'burn');spark(t,'#ff994a',3)}
  if(t.poison>0){hurt(t,basePower()*.27,'burn');spark(t,mint,2)}
  }
- if(t.kind==='boss'&&t.hp>0&&g.floor>=3&&g.diff>0&&!stopped&&t.frozen<=0&&t.age>(t.stageAt||2.5)){
+ if(t.kind==='boss'&&t.hp>0&&g.floor>=3&&!stopped&&t.frozen<=0&&t.age>(t.stageAt||2.5)){
  let trigger=t.stage||0;
  if(trigger<2&&t.hp/t.max<(trigger?.30:.65)){
   t.stage=trigger+1;t.stageAt=t.age+2.45;
@@ -3082,13 +3322,17 @@ function tick(dt,input){
  input.interact=false;door(i);return
  }
  }
+ if(input.interact&&!g.floor&&c.scene){
+  if(hasRegister()){input.interact=false;openRegister();return}
+  if(!c.found&&c.kind==='start'){input.interact=false;takeSchoolBag();return}
+ }
  if(!c.used&&c.kind!=='start'&&w.t>.32&&(input.interact||dist(p,{x:X,y:Y})<56)){input.interact=false;offerRoom();return}
  }
  input.interact=false;
  if(w.intro<=0&&p.fire<=0&&p.dash<=0&&(input.shoot||config.auto&&target))attack();
  while(w.history.length&&w.t-w.history[0].at>3)w.history.shift();
  if(w.attacking&&w.intro<=0){
- if(w.step%420===0)proc(7);
+ roomEcho(dt);if(w.step%420===0)proc(7);
  if(g.rule===11&&w.step%540===0){w.bad=[];ring(p,480,sky);wheel({x:X,y:Y},14,175,w.t)}
  if(has('stars')&&w.step%180===0&&target)for(let q of combo(7)?alive():[target])mine(q,114,.32,basePower()*2.2);
  if(has('laser')&&w.step%60===0){laser(p,p.aim,basePower()*1.65);if(combo(42))for(let a of [-.27,.27])laser(p,p.aim+a,basePower())}
@@ -3102,7 +3346,7 @@ function tick(dt,input){
  w.foes=w.foes.filter(t=>t.hp>0);
  if(w.attacking&&!w.foes.length){
  if(w.wave>=w.waves){if(w.winDelay<0){w.winDelay=.45;w.bad.length=0;w.zones.length=0}return}
- if(!w.nextSpawn){w.nextSpawn=w.t+1.06;w.bad=[];beep('wave')}
+ if(!w.nextSpawn){w.nextSpawn=w.t+1.06;w.echoMark=null;w.bad=[];beep('wave')}
  if(w.t>=w.nextSpawn){spawnWave();w.nextSpawn=0;w.intro=.9;p.inv=1.12}
  }
 }
@@ -3736,7 +3980,7 @@ function drawArena(){
  ellipse(b.x,b.y+10,12,4,'#1c103966');icon(({chick:'chick',drone:'plane',ghost:'ghost',wolf:'devil',dragon:'flame'})[b.kind],b.x,b.y-4+Math.sin(w.t*8+i)*3,41,mint,Math.cos(w.t*5+i)*.13)
  }
  for(let b of w.orbs){light(b.x,b.y,32,sky);icon('star',b.x,b.y,27,sky,w.t)}
- drawEffects();drawHostile();
+ drawEffects();showRoomEcho();drawHostile();
  if(config.flash&&w.flash>0){ctx.globalAlpha=w.flash;rect(0,0,W,H,'#ff3968');ctx.globalAlpha=1}
  ctx.restore()
 }
@@ -3878,7 +4122,7 @@ function drawSetup(){
  blit(heroArt(choiceHero,Math.floor(clock*6)%8,clock%4>3.85),697,234,202);
  titleText(h.name,859,184,43,gold,'left');
  text(h.animal+'   /   '+h.talent,859,227,20,cream,'left');
- for(let j=0;j<h.hp;j++)icon('heart',871+j*30,269,29,coral);
+ for(let j=0;j<h.hp+[1,0,-1][choiceDiff];j++)icon('heart',871+j*30,269,29,coral);
  lines(ok?h.desc:'解锁条件 · '+heroLocks[h.lock],859,311,290,17,ok?pale:coral,26,'left');
  box(598,366,540,104,14,shade,'#72598d');
  let cycle=d=>{
@@ -3913,7 +4157,7 @@ function drawHelp(){
  let y=193+44*i;if(i%2===0)box(183,y-19,914,38,6,'#170f3077');
  text(k,208,y,18,gold,'left');text(d,390,y,18,cream,'left',550);text(t,841,y,17,pale,'left',500)
  });
- text('击中带绿星的家具触发机关，门缝绿星连射三次开密室。冰弹冻结积水，电弹导电。',X,509,17,mint);
+ text('绿星家具触发机关，门缝连射三次开密室。回声锁定旧位置，双环会连发两次。',X,509,17,mint);
  text('手柄   左摇杆移动 · 右摇杆瞄准 · A 闪避 / 确认 · X 道具 · Y 地图 · B 返回',X,548,16,muted);
  btn('ok',498,582,284,49,'知道了',back,{main:true})
 }
@@ -3966,6 +4210,7 @@ function drawMap(inner=false,x=0,y=0){
  box(u.x-47,u.y-30,94,60,11,here?'#73536c':last?'#27223d':'#372955',here||hot?gold:col,here?3:1.6);
  icon(k,u.x,u.y-9,30,last?muted:col);
  text(here?'你在这里':label,u.x,u.y+15,15,here?gold:last?muted:cream,'center',600,fontCN,0,87);
+ if(r.pin32&&!r.visited)star(u.x+31,u.y-16,7,gold);
  if(r.clear&&!here)text('✓',u.x+33,u.y-16,15,mint)
  }
  }
@@ -4032,7 +4277,7 @@ function hud(){
  }else if(!w.attacking&&config.guide&&g.floor===0&&g.clears<=1&&profile.stats.rooms<=1){
  box(X-252,584,504,39,12,'#18112edb');text('选择一扇门探索   ·   点击右上角地图查看路线',X,604,17,cream)
  }
- dreamWhisper();
+ drawSchoolNote();dreamWhisper();
  if(config.guide&&c.scene&&!g.floor&&c.id===1&&w.wave===1&&w.t<4&&w.attacking&&w.blocks.some(b=>b.resonant)&&!profile.stats.rooms){
  let txt='击中绿星标记，让敌人定住一会儿';
  box(X-161,86,322,32,9,'#1c1830eb');text(txt,X,102,17,mint)
@@ -4112,7 +4357,7 @@ function cards(title,desc,choices,buyFn,leave,footer){
  windowBox(102,62,1076,595);banner(title,desc);
  let len=choices.length,wide=Math.min(386,915/len),margin=23;
  choices.forEach((v,i)=>{
- let x=X+(wide+margin)*(i-(len-1)/2),y=191,ht=313,col=v.color||tierColor(v.tier),ww=wide/2;
+ let x=X+(wide+margin)*(i-(len-1)/2),y=191,ht=mode==='loot'?330:313,col=v.color||tierColor(v.tier),ww=wide/2;
  let hot=hit('choice'+i,x-ww,y,wide,ht,()=>buyFn(v,i),v.name,false,!!v.disabled);
  local(0,hot?-7:0);
  box(x-ww,y+4,wide,ht,18,'#120c2a');
@@ -4126,7 +4371,11 @@ function cards(title,desc,choices,buyFn,leave,footer){
  icon(v.icon,x,y+96+Math.sin(clock*2+i)*3,85,col);
  titleText(v.name,x,y+166,28,cream,'center',wide-25);
  lines(v.desc,x,y+209,wide-48,17,pale,24);
- if(v.bottom)text(v.bottom,x,y+283,15,col,'center',600,fontCN,0,wide-24);
+ if(v.hint){
+ text(v.bottom,x,y+280,16,col,'center',650,fontCN,0,wide-28);
+ text(v.hint,x,y+303,15,pale,'center',500,fontCN,0,wide-28)
+ }else if(v.bottom)text(v.bottom,x,y+283,16,col,'center',600,fontCN,0,wide-24);
+ else if(mode==='loot')star(x,y+288,6,col);
  else text('〔 '+(i+1)+' 〕',x,y+283,14,col);
  ctx.globalAlpha=1;end()
  });
@@ -4135,10 +4384,7 @@ function cards(title,desc,choices,buyFn,leave,footer){
 }
 function drawLoot(){
  let a=panel;
- let opts=a.offers.map(id=>{
- let it=byId[id],k=combos.find(z=>z.needs.includes(id)&&z.needs.every(k=>k===id||has(k)));
- return {...it,bottom:k?'触发共鸣 · '+k.name:it.id==='crown'?'永久改变生命上限':'',color:k?mint:null}
- });
+ let opts=a.offers.map(relicPreview);
  cards(a.reason,'选择一件带走  ·  已有 '+g.items.length+' 件  ·  '+g.combos.length+' 组共鸣',opts,v=>{
  if(v.id==='crown'){sub=panel;screen('crown')}else chooseRelic(v.id)
  },null,()=>{
@@ -4147,21 +4393,25 @@ function drawLoot(){
  })
 }
 function shopScreen(){
- windowBox(61,55,1158,611);banner('深夜小卖部','月牙糖  ×  '+g.sugar+'     ·     商品仅在本层保留');
+ windowBox(61,55,1158,611);banner('深夜小卖部','月牙糖  ×  '+g.sugar+'     ·     每层限选一件被动，牛奶和主动另售');
  c.shop.forEach((v,i)=>{
  let x=124+i*266,y=204,price=Math.max(1,v.price-(has('stamp')?2:0));
- let it=v.id==='heal'?{name:'草莓牛奶',desc:'立刻回复两心',icon:'heart'}:v.id==='active'?actives[v.a]:byId[v.id];
- let sold=v.sold||has(v.id),disabled=sold||g.sugar<price||v.id==='heal'&&p.hp>=p.max;
+ let it=v.id==='heal'?{name:'草莓牛奶',desc:'立刻回复一心',icon:'heart'}:v.id==='active'?actives[v.a]:byId[v.id];
+ let sold=v.sold||has(v.id)||closedShelf(v),disabled=sold||g.sugar<price||v.id==='heal'&&p.hp>=p.max;
  box(x,y,234,301,15,shade,sold?'#594772':corner);
  icon(it.icon,x+117,y+68,74,sold?muted:gold);
  titleText(it.name,x+117,y+128,24,sold?muted:cream);
  lines(it.desc,x+117,y+170,196,16,pale,22);
- btn('buy'+i,x+27,y+233,180,44,sold?'已购入':v.id==='heal'&&p.hp>=p.max?'生命已满':(v.id==='active'?'换主动 · ':'')+price+' 糖',()=>buy(v),{disabled,main:!disabled,font:17})
+ btn('buy'+i,x+27,y+233,180,44,sold?(v.sold?'已购入':has(v.id)?'已拥有':'本层已选') :v.id==='heal'&&p.hp>=p.max?'生命已满':(v.id==='active'?'换主动 · ':'')+price+' 糖',()=>v.id==='crown'?screen('shelfCrown',{i}):buy(v),{disabled,main:!disabled,font:17})
  });
- btn('leave',X-117,559,234,50,'继续探索',back)
+ let locked=c.shop.some(b=>byId[b.id]&&b.sold);
+ btn('reshop',365,554,266,54,c.changed?'本层已换货':locked?'本层已选':'换两件被动 · 4 糖',restock,{disabled:!canRestock(),font:18});
+ btn('leave',655,554,257,54,'继续探索',back,{main:true})
 }
 function prompts(){
  switch(mode){
+ case 'shelfCrown':two('买下薄纸王冠？','伤害变为 4 倍，生命上限永久锁定为一心。','确认购买',()=>{let item=c.shop[panel.i];openShop();buy(item)},'先不买',openShop);break;
+ case 'rollCall32':drawRegister();break;
  case 'daily':dailyScreen();break;
  case 'dailyReplace':two('替换未完挑战？','只会替换上一次的每日挑战。\n普通冒险进度和已有成绩会保留。','开始挑战',()=>panel.day===dreamDay()?beginDaily(panel.day):showDaily(),'取消',showDaily);break;
  case 'confirmBoss':two('进入梦主房间？',bossNames[g.floor][g.boss]+'正在门后等你。\n开战后将无法返回本层。','推开门',()=>takeDoor(panel.i),'再逛一会');break;
@@ -4188,7 +4438,8 @@ function prompts(){
  {icon:'chick',color:mint,name:'零食大礼包',desc:'获得六颗月牙糖，随从伤害加成增加 33%',tag:'随从'}],(v,i)=>keepsake(i));break;
  case 'chapter':{
  modal('第 '+(g.floor+1)+' 梦  ·  完成',floors[g.floor][4],476,817);
- text('下一个梦',X,405,17,muted);titleText(floors[g.floor+1][0],X,450,30,gold);
+ const heal=combo(37)?p.max:restHearts[g.diff];
+ text('下一个梦    ·    生命 '+p.hp+' → '+Math.min(p.max,p.hp+heal)+' / '+p.max,X,403,18,mint);titleText(floors[g.floor+1][0],X,450,30,gold);
  btn('next',X-142,504,284,56,'继续下潜',descend,{main:true,prefix:'moon'});break}
  case 'endChoice':two('时钟终于走动了','「房门就在眼前，要回家吗？」\n找回 '+g.notes.length+' 段记忆   ·   遵守 '+g.rules.length+' 条规则','醒过来',()=>finishRun(true),'再睡五分钟',()=>finishRun(true,true));break;
  case 'ending':{
@@ -4214,6 +4465,13 @@ function report(){
  if(r.daily)text(dailyScore(profile.dailyLog?.find(x=>x.day===r.daily)),329,478,15,mint);
  let stats=[['入梦时间',fmt(r.time)],['房间清理',r.clears],['击败敌人',r.kills],['最高单击',r.best],['收集道具',r.items.length]];
  stats.forEach(([k,v],i)=>{let y=209+45*i;text(k,520,y,18,pale,'left');text(v,969,y,20,cream,'right');line(520,y+19,969,y+19,'#6b568262',1)});
+ if(!r.won){
+ const tip=r.source==='梦境回声'?'回声锁定旧位置，等倒计时快结束再横向闪避。':
+ c?.kind==='boss'?'盯住预警，等梦主喘息时集中攻击。':
+ c?.kind==='gate'?'守门战有多波敌人，可以先去医务室补给。':
+ '避开红色落点，借家具挡弹，给闪避留一条路。';
+ text(tip,X,644,17,pale)
+ }
  let main=Object.entries(r.damage).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,n])=>causes[k]+' '+Math.round(n)).join('  ·  ');
  text(main||'尚未造成伤害',745,446,16,gold);
  let its=r.items.slice(-18);its.forEach((x,i)=>icon(byId[x].icon,X+(i-(its.length-1)/2)*42,512,40,tierColor(byId[x].tier)));
@@ -4231,7 +4489,7 @@ function report(){
 }
 
 let diaryRun=false,diaryDetail=null;
-const tabs=['被动','主动','武器','共鸣','生物','成就','回忆','结局','足迹'];
+const tabs=['被动','主动','武器','共鸣','生物','成就','回忆','结局','足迹','战绩'];
 function openDiary(build=false){diaryRun=build;diaryTab=0;page=0;diaryDetail=null;screen('diary')}
 function itemData(index){
  let book=(key,list)=>list.filter(v=>!diaryRun||key==='items'&&has(v.id)||key==='combo'&&combo(v.id))
@@ -4266,8 +4524,9 @@ function drawDiary(){
  windowBox(57,37,1166,646);titleText(diaryRun?'随身物件':'梦境日记',X,88,39);menuClose(back);
  let which=diaryRun?[0,3]:seq(tabs.length);
  which.forEach((name,i)=>{
- btn('tab'+name,X+(i-(which.length-1)/2)*118-53,128,106,42,tabs[name],()=>{diaryTab=name;page=0},{font:18,main:diaryTab===name})
+ btn('tab'+name,X+(i-(which.length-1)/2)*108-49,128,98,42,tabs[name],()=>{diaryTab=name;page=0},{font:18,main:diaryTab===name})
  });
+ if(diaryTab===9){showLedger();return}
  let id=diaryTab+':'+diaryRun;if(diaryKey!==id||!diaryCache){diaryCache=itemData(diaryTab);diaryKey=id}
  let list=diaryCache,pp=20,total=Math.max(1,Math.ceil(list.length/pp));
  page=clamp(page,0,total-1);
@@ -4300,11 +4559,11 @@ function announce(note){
 function notices(dt){
  if(!notifications.length||!['play','title','settings','setup','pause','shop'].includes(mode))return;
  let z=notifications[0];z.t-=dt;
- let x=mode==='play'?X:925,y=mode==='play'?105:110;
+ let x=mode==='play'?X:mode==='shop'?1042:925,y=mode==='play'?105:mode==='shop'?100:110;
  if(w?.attacking&&mode==='play')y=124;
  ctx.globalAlpha=Math.min(1,z.t*3);
  let ww=Math.min(650,Math.max(297,z.desc.length*16+94));
- if(mode==='play'&&w?.attacking&&w.t>2)ww=Math.min(ww,380);
+ if(mode==='play'&&w?.attacking&&w.t>2)ww=Math.min(ww,380);if(mode==='shop')ww=Math.min(ww,295);
  box(x-ww/2,y-26,ww,58,13,'#1a122fec',z.color,1.6);
  icon(z.icon,x-ww/2+34,y+3,41,z.color);
  text(z.title,x+18,y+(z.desc?-8:2),18,z.color,'center',750,fontCN,0,ww-76);
@@ -4464,6 +4723,7 @@ function verified(source){
  if(k==='items'&&source.items.some(x=>!Object.hasOwn(byId,x)))throw Error('items')
  }
  let n=i=>Number.isSafeInteger(i)&&i>=0&&i<99999999;
+ if(source.ledger!==undefined&&!validLedger(source.ledger))throw Error('ledger');
  if(source.dailyLog!==undefined&&(!Array.isArray(source.dailyLog)||source.dailyLog.length>14||
  source.dailyLog.some(d=>!d||typeof d.day!=='string'||!/^\d{8}$/.test(d.day)||!n(d.plays)||!n(d.wins)||!n(d.floor)||d.floor>6||!n(d.rooms)||!Number.isFinite(d.best)||d.best<0)))throw Error('daily');
  if(source.endlessBest!==undefined&&!n(source.endlessBest))throw Error('endless');
@@ -4562,6 +4822,8 @@ function back(){
  if(opt.origin==='settings')settings(resumeAfter||'title');else screen(opt.origin);
  return
  }
+ if(m==='shelfCrown'){openShop();return}
+ if(m==='rollCall32'){releasePanel();return}
  if(m==='daily'){home();return}
  if(m==='dailyReplace'){showDaily();return}
  if(m==='replace'){screen('setup');return}
@@ -4667,7 +4929,7 @@ function keyboard(code){
  let a=targets.filter(t=>!t.game);focusId=a[(a.findIndex(t=>t.id===focusId)+1)%a.length]?.id;mx=my=-1;return
  }
  if(['Enter','Space'].includes(code)){
- let def={cloud:'back',cloudUp:'no',cloudDown:'no',daily:profile.dailyLast?'resumeDaily':'startDaily',dailyReplace:'no',title:profile.last?'continue':'start',setup:'sleep',pause:'resume',map:'back',shop:'leave',chapter:'next',letter:'read',report:'again',ending:'report',help:'ok',settings:'back',detail:'back',confirmBoss:'yes',loot:'choice0',keepsake:'choice0',active:'choice0',weapon:'choice0'};
+ let def={shelfCrown:'no',rollCall32:'back',cloud:'back',cloudUp:'no',cloudDown:'no',daily:profile.dailyLast?'resumeDaily':'startDaily',dailyReplace:'no',title:profile.last?'continue':'start',setup:'sleep',pause:'resume',map:'back',shop:'leave',chapter:'next',letter:'read',report:'again',ending:'report',help:'ok',settings:'back',detail:'back',confirmBoss:'yes',loot:'choice0',keepsake:'choice0',active:'choice0',weapon:'choice0'};
  let t=targets.find(z=>z.id===(focusId||def[mode]));if(t)runTarget(t);else nav(0,1);return
  }
  if(['ArrowUp','KeyW'].includes(code))nav(0,-1);
@@ -4711,7 +4973,8 @@ function pollInput(){
  if(axis(0)||axis(1)){input.x=axis(0);input.y=axis(1)}
  if(axis(2)||axis(3)){input.a=Math.atan2(axis(3),axis(2));input.shoot=true;padInput=true}
  else if(padInput){input.a=null;input.shoot=false;padInput=null}
- if(pressed(0)||pressed(5))input.dash=true;if(pressed(2))input.use=true;if(pressed(3))openMap()
+ if(pressed(0)&&hasRegister()&&dist(p,{x:X+190,y:Y})<93)input.interact=true;
+ else if(pressed(0)||pressed(5))input.dash=true;if(pressed(2))input.use=true;if(pressed(3))openMap()
  }else if(pressed(0))keyboard('Enter');
  else if(clock>padThreshold){
  let dx=axis(0)||+buttons[15]-buttons[14],dy=axis(1)||+buttons[13]-buttons[12];

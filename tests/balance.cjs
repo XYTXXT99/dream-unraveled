@@ -1,0 +1,116 @@
+// Run from a checkout with Node 22+ using node tests/balance.cjs.
+// Defaults: ORDINARY mode, HERO=0, STYLE=casual, N=400 seeds from OFF=8000,
+// DIFF=0,1,2. Optional VERBOSE=1 prints the chapters cleared per attempt.
+// This executes the released game's simulation in memory, with audio, graphics,
+// network and persistence disabled. No game data or player account is accessed.
+// Door traversal and menu choices are scripted. Combat uses normal game inputs.
+const fs=require('fs'),assert=require('assert/strict')
+const code=fs.readFileSync(require('node:path').join(__dirname,'..','index.html'),'utf8').split('<script>')[1].split('</script>')[0]
+const anchor=code.lastIndexOf('loginScreen()')
+assert(anchor>0,'Missing game entry point')
+const stub=()=>{},els={},byId=k=>els[k]??={value:'',style:{},getContext:()=>({}),querySelector:byId,focus:stub,remove:stub,addEventListener:stub,setAttribute:stub}
+const storage={getItem:()=>null,removeItem:stub,setItem:stub};
+const document={querySelector:byId,getElementById:byId,addEventListener:stub,body:{classList:{remove:stub}}}
+const test=String.raw`
+// Path planning knows map connections. Movement and combat use only fixed-step normal player inputs.
+const kindBot=process.env.STYLE?.split(',')||['casual'],heroBot=Number(process.env.HERO||0),nBot=Number(process.env.N||400);
+const race=process.env.ROUTE==='rush';
+function walkBot(i,style){
+ let at=nearest(p);if(!at)return idleInput();
+ let a=dir(p,at),d=dist(p,at),aim=weapons[g.weapon].type==='swing'?112:269;
+ let angle=a+Math.sign(Math.sin(w.t*1.32+1))*(d>aim+60?.45:d<aim-50?2.58:1.55);
+ if(w.t>32&&!dreamVisible(p,at,w.blocks))angle=dir(p,{x:X+340*Math.sin(w.t),y:Y+205*Math.cos(w.t*.92)})
+ let ax=Math.cos(angle),ay=Math.sin(angle),danger=false
+ if(style!=='casual')for(let b of w.bad){
+  let lead=style==='careful'?.19:.13;
+  let dx=p.x-b.x-Math.cos(b.a)*b.v*lead,dy=p.y-b.y-Math.sin(b.a)*b.v*lead
+  let z=Math.max(.001,Math.hypot(dx,dy));if(z<52){ax+=dx/z*1.45;ay+=dy/z*1.45;if(z<19)danger=true}
+ }
+ for(let z of w.zones)if(z.kind==='hazard'&&dist(z,p)<z.r+45){let a=dir(z,p);ax+=Math.cos(a)*2;ay+=Math.sin(a)*2;if(z.t<.23)danger=true}
+ if(p.x<L+96)ax+=1.35;if(p.x>R-96)ax-=1.35;if(p.y<T+84)ay+=1.35;if(p.y>B-84)ay-=1.35;
+ return {...idleInput(),x:ax,y:ay,dash:!p.dashCD&&(danger||d<62),use:(g.active===2?p.hp<p.max:i>110)}
+}
+function fightBot(style){
+ let i=0,inp=idleInput(),period={steady:14,casual:22,careful:4}[style];
+ for(;i<150*60&&w.attacking&&g.live;i++){
+  assert.equal(mode,'play');
+  if(i%period===0)inp=walkBot(i,style);tick(1/60,inp);assert(Number.isFinite(p.hp+p.x+p.y));
+  assert(w.shots.length<4096, 'Excessive projectile growth at '+g.seed+' / '+g.floor+' / '+c.id)
+ }
+ if(w.attacking&&g.live)throw Error(['stall',g.seed,g.diff,g.floor,c.id,c.kind,p.x,p.y,w.foes.map(a=>[a.x,a.y,a.hp])].join('/'));
+ return i/60
+}
+function targetRoute(kind){
+ let seen=new Set([c.id]),q=[[c.id,[]]];
+ while(q.length){
+  let [n,path]=q.shift(),r=g.map[n];
+  if(r.kind===kind)return path;
+  for(let j=0;j<4;j++){
+   let t=r.doors[j];if(!canSee(t)||seen.has(t)||['secret','trial','mirror'].includes(g.map[t].kind))continue;
+   if(g.map[t].kind==='boss'&&kind!=='boss')continue;
+   seen.add(t);q.push([t,[...path,j]]);
+  }
+ }
+ return []
+}
+function dialogBot(){
+ for(let safe=0;safe<12;safe++){
+  if(mode==='play')return;
+  switch(mode){
+   case 'loot':{
+    let score=k=>({shield:5,angel:5,twins:4,echo:4,rapid:4,coffee:4,home:3,stars:3,halo:4,heart:p.hp<3?4:2,blanket:p.hp<3?4:2,crown:-9}[k]??byId[k].tier)
+    let pick=panel.offers.slice().sort((a,b)=>score(b)-score(a))[0];chooseRelic(pick);break
+   }
+   case 'active':if(g.active<0)activateItem(panel.offers.includes(0)?0:panel.offers[0]);else finishChoice('');break;
+   case 'heal':if(p.hp<p.max){grantHeal(2);finishChoice('')}else back();break;
+   case 'rule':rule(g.floor*2+(g.floor===0?1:0));break;
+   case 'event':if(canEvent(panel.kind)&&['repair','library','cafe','wish'].includes(panel.kind))doEvent(panel.kind);else back();break;
+   case 'weapon':finishChoice('');break;
+   case 'shop':for(let b of c.shop)if(b.id!=='active'&&b.id!=='crown')buy(b);back();break;
+   case 'keepsake':keepsake(p.max<6&&p.hp<=3?1:0);break;
+   case 'chapter':descend();return;
+   case 'endChoice':finishRun(true);return;
+   default:throw Error('Unhandled '+mode)
+  }
+ }throw Error('menu stalled')
+}
+function journey(seed,d,style){
+ // Each run starts from a fresh profile, with no arbitrary power or health editing.
+ profile=profile0();config=profile.settings;newRun(heroBot,d,seed);
+ let stats=[];
+ for(let f=0;f<6&&g.live;f++){
+  assert.equal(g.floor,f);assert.equal(c.kind,'start')
+  const row={f:f+1,entry:p.hp,boss:0,battles:0,items:0,damage:0,win:false},startHits=g.hit;stats.push(row)
+  for(let goal of race?['boss']:['chest','shop','heal','boss']){
+   if(goal==='heal'&&p.hp===p.max)continue;
+   const route=targetRoute(goal);if(goal==='boss')assert(route.length);
+   for(let next of route){
+    assert.equal(mode,'play');assert(!w.attacking&&canSee(c.doors[next]));
+    const n=c.doors[next];takeDoor(next);assert.equal(c.id,n);
+    if(w.attacking){
+     row.battles++;let t=fightBot(style);
+     if(c.kind==='boss')row.boss=t;
+     if(!g.live)break;
+    }
+    if(mode==='play'&&!c.used&&c.kind!=='start')offerRoom();
+    dialogBot();
+    if(!g.live||g.floor!==f)break
+   }
+   if(!g.live||g.floor!==f)break
+  }
+  row.win=g.defeated.length>f;row.damage=g.hit-startHits;row.hp=p.hp;row.items=g.items.length;
+ }
+ assert.equal(g.live,false);assert.equal(lastReport.won,g.defeated.length===6)
+ return {stats,won:lastReport.won,hits:g.hit,sec:Math.round(g.time),clears:g.clears,items:g.items.length}
+}
+const javg=(a,k)=>a.length?+(a.reduce((s,v)=>s+v[k],0)/a.length).toFixed(2):null;
+for(let style of kindBot)for(let d of (process.env.DIFF||'0,1,2').split(',').map(Number)){
+ let runs=[];for(let i=0;i<nBot;i++){
+  let seed='JOURNEY'+(i+Number(process.env.OFF||8000));let r=journey(seed,d,style);runs.push(r)
+  if(process.env.VERBOSE)console.log(seed,d,JSON.stringify(r))
+ }
+ let rows=seq(6).map(i=>runs.map(x=>x.stats[i]).filter(Boolean));
+ console.log(JSON.stringify({style,d,race,total:runs.length,won:runs.filter(r=>r.won).length,pass:rows.map(a=>a.filter(x=>x.win).length),lossFloorHP:rows.map(a=>javg(a,'damage')),bossSec:rows.map(a=>javg(a.filter(v=>v.boss),'boss')),avgItems:rows.map(a=>javg(a,'items')),winCombatSec:javg(runs.filter(x=>x.won),'sec'),hit:javg(runs,'hits')}))
+}
+`
+new Function("window","document","location","navigator","localStorage","sessionStorage","assert",code.slice(0,anchor)+'\nhooks={save(){},sound(){},music(){},mode(){},toast(){},end(){}};\n'+test+'\n})();')({addEventListener:stub},document,{protocol:"test:"},{},storage,storage,assert)
