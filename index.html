@@ -9,21 +9,70 @@
 <link data-online rel="manifest" href="./dream.webmanifest">
 <link data-online rel="icon" href="./icon.png">
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{position:fixed;inset:0;margin:0;overflow:hidden;background:#0a0717;color:#ffe6bb;font:18px/1.5 "Microsoft YaHei",sans-serif;overscroll-behavior:none}#stage{width:100%;height:100%;display:grid;place-items:center;background:#0c0719;user-select:none;touch-action:none}canvas{outline:none;display:block;width:min(100vw,177.77777778vh);height:min(100vh,56.25vw);aspect-ratio:16/9}#status,#seedForm{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;padding:1em}#status{font-size:min(22px,4vw)}#seedForm{width:min(420px,93vw);background:#302143;border:2px solid #bd95be;box-shadow:0 0 0 110vmax #090623c9;border-radius:22px;padding:1.6em 1.1em;color:#fff7df}button,input{font:inherit;border-radius:10px;padding:.5em 1em;border:1px solid #957baf;color:#fff0cd;background:#382c5a}input{display:block;width:95%;margin:16px auto;border:1px solid #ffdb96;background:#170e2a;text-align:center}button{cursor:pointer;margin:0 5px}button[type=submit]{background:#ffcf76;color:#372145}#rotate{display:none}@media(orientation:portrait) and (max-width:1000px){#rotate{display:block;position:absolute;top:10%;width:100%;text-align:center;color:#faddb4;font-size:17px;pointer-events:none}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{position:fixed;inset:0;margin:0;overflow:hidden;background:#0a0717;color:#ffe6bb;font:18px/1.5 "Microsoft YaHei",sans-serif;overscroll-behavior:none}#stage{width:100%;height:100%;display:grid;place-items:center;background:#0c0719;user-select:none;touch-action:none}canvas{outline:none;display:block;width:min(100vw,177.77777778vh);height:min(100vh,56.25vw);aspect-ratio:16/9}#status,#seedForm{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;padding:1em}#status{font-size:min(22px,4vw)}#seedForm{width:min(420px,93vw);background:#302143;border:2px solid #bd95be;box-shadow:0 0 0 110vmax #090623c9;border-radius:22px;padding:1.6em 1.1em;color:#fff7df}button,input{font:inherit;border-radius:10px;padding:.5em 1em;border:1px solid #957baf;color:#fff0cd;background:#382c5a}#seedForm input{display:block;width:95%;margin:16px auto;border:1px solid #ffdb96;background:#170e2a;text-align:center}button{cursor:pointer;margin:0 5px}button[type=submit]{background:#ffcf76;color:#372145}#rotate{display:none}@media(orientation:portrait) and (max-width:1000px){#rotate{display:block;position:absolute;top:10%;width:100%;text-align:center;color:#faddb4;font-size:17px;pointer-events:none}}
+@font-face{font-family:DreamGate;src:url("./assets/dream.woff2?v=0.9.1") format("woff2");font-display:swap}
+body.wait #stage,body:not(.wait) #gate{display:none}
+#gate{position:fixed;inset:0;overflow:auto;overscroll-behavior:contain;background:#100826;color:#fff0dc;isolation:isolate;-webkit-overflow-scrolling:touch}
+#gate:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(90deg,#0f072bef 0%,#150a28a8 33%,transparent 63%),url("./assets/title.webp?v=0.9.1") center 47%/cover no-repeat}
+#gate .entry{min-height:100%;width:50%;max-width:900px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px max(22px,env(safe-area-inset-left))}
+#gate h1{font:400 clamp(54px,6.6vw,102px)/1.24 DreamGate,"Microsoft YaHei",sans-serif;text-align:center;letter-spacing:.04em;margin:0;transform:rotate(-3deg);text-shadow:0 4px #92466d,0 8px 16px #170929;color:#fff0cd}
+#gate h1 span{color:#ffd476}
+#gate .subtitle{margin:10px 0 clamp(18px,4vh,40px);font:600 12px Georgia,serif;color:#ffda9b;letter-spacing:.29em}
+#gate form{width:min(100%,356px);display:grid;gap:14px}
+#gate label{font-size:15px;font-weight:600;display:grid;gap:6px;letter-spacing:.07em}
+#gate input,#gate button{width:100%;font-size:17px;line-height:1.45;margin:0;padding:12px 16px;border:1.5px solid #b59bc7;border-radius:15px;background:#201437eb;color:#fff2d8}
+#gate input::placeholder{color:#bcb0cc;font-size:16px}
+#gate :focus-visible{outline:3px solid #ffda88;outline-offset:3px}
+#gate button{font-weight:700;background:#3c295be8;box-shadow:0 3px #180f29;cursor:pointer;transition:filter .16s}
+#gate button:hover{filter:brightness(1.12)}
+#gate button:active{transform:translateY(2px)}
+#gate button[type=submit]{background:linear-gradient(#ffecad,#ffbd6b);color:#472440;border:2px solid #fff0bb;box-shadow:0 4px #9b4456;font-size:19px;letter-spacing:.1em}
+#gate button:disabled{cursor:wait;opacity:.75}
+#gate p{margin:0;font-size:14px;text-align:center;color:#ded1ed}
+#gate .err{color:#ffacbb;font-size:15px}
+#gate .err:empty{display:none}
+@media(max-aspect-ratio: 1/1){
+ #gate:before{background:linear-gradient(0deg,#110926 42%,transparent 75%),url("./assets/title.webp?v=0.9.1") 84% top/auto 62% no-repeat}
+ #gate .entry{width:100%;padding-top:max(168px,30svh);padding-bottom:max(24px,env(safe-area-inset-bottom));justify-content:flex-end}
+ #gate h1{font-size:clamp(50px,14vw,76px)}
+ #gate form{gap:12px}
+}
+@media (max-height:560px) and (orientation:landscape){
+ #gate .entry{padding-block:12px}
+ #gate h1{font-size:clamp(32px,10vh,50px)}
+ #gate .subtitle{margin:6px 0 12px;font-size:10px}
+ #gate form{gap:10px;max-width:320px}
+ #gate input,#gate button,#gate button[type=submit]{padding:7px 12px;font-size:16px;border-radius:12px}
+ #gate label{display:block;font-size:0}
+ #gate p{font-size:13px}
+}
 </style>
 </head>
-<body>
+<body class="wait">
+<section id="gate" aria-label="玩家登录">
+<div class="entry">
+<h1>梦境<span>失控</span></h1>
+<div class="subtitle">✦　DREAM UNRAVELED　✦</div>
+<form id="playerForm" method="post">
+<label>账号<input id="playerName" name="username" type="text" autocapitalize="characters" spellcheck="false" autocomplete="username" required maxlength="24" placeholder="输入游戏账号"></label>
+<label>密码<input id="playerPass" name="password" type="password" required maxlength="128" autocomplete="current-password" placeholder="输入密码"></label>
+<p class="err" role="alert" id="playerError"></p>
+<button id="logIn" type="submit">登录入梦</button>
+<button type="button" id="tryGame">游客试玩</button>
+<p>存档按账号分开，保存在当前浏览器</p>
+</form></div>
+</section>
 <main id="stage">
 <canvas id="dream" width="1280" height="720" tabindex="0" aria-label="梦境失控">请使用支持 Canvas 的浏览器。</canvas>
 <div id="rotate">横过来，梦境会更大</div>
 <div id="status" role="status">正在缝好梦境…</div>
 <form id="seedForm" hidden><label>相同的种子，会长出相同的房间<input maxlength="12" autocomplete="off" placeholder="英文或数字，留空随机" spellcheck="false"></label><button type="button">取消</button><button type="submit">确定</button></form>
-<input type="file" id="import" hidden accept=".json,application/json">
+
 </main>
 <script>
 (()=>{
 "use strict";
-const VERSION="0.9.0";
+const VERSION="0.9.1";
 const embedded=null;
 'use strict';
 // Simulation runs on a fixed 60 Hz clock. Cosmetic randomness never touches a run.
@@ -275,13 +324,13 @@ angel|星天使|feather|3|致命伤时复苏一次，回复三心
 ribbon|粉色丝带|bow|1|背后也会发射一枚额外的子弹
 glass|放大镜|mirror|1|弹体变大，暴击率增加 14%
 bento|饭盒|box|2|每次战胜梦主时额外增加一颗心
-sugar|砂糖纸|candy|1|每持有一颗糖提高 2% 伤害，上限 60%
+sugar|砂糖纸|candy|1|每颗糖提高 2% 伤害，最多 30%，共鸣后 60%
 ghost|床底的朋友|ghost|3|召唤一只随行幽灵，定期释放环弹
 rose|玫瑰刺|flower|2|消去敌弹时反弹一枚追踪刺
 hammer|重力锤|hammer|2|主武器攻击间隔翻倍，伤害变为三倍
 tear|流星泪|star|2|长距离命中增伤 65%，弹速提高
 torch|烟花棒|flame|2|每次暴击都产生一簇烟花爆炸
-stamp|通行章|key|1|显示所有房间与隐室，商店便宜两颗糖
+stamp|通行章|key|1|点亮当前层全图，后续可见隐室，商店便宜两颗糖
 beads|散珠链|ball|1|每击败一名敌人向四方弹射小珠
 swing|节拍器|music|2|每第六次射击释放一波扇形音浪
 blanket|厚毛毯|pillow|2|增加两心上限，移速降低 8%
@@ -388,7 +437,7 @@ const combos=textList(`
 夕阳航线|plane drone|纸鹤获得追踪
 极昼|shield shell|开战时多获得一层临时盾
 安可|swing rapid|音浪间隔缩短一半
-开锁高手|stamp key|隐室自动开启
+开锁高手|stamp key|每层自动点亮全图与隐室
 `.replace('plane drone','home drone')).map(([name,list,desc],i)=>({id:i,name,needs:list.split(' '),desc}));
 const endings=[
  ['天亮了','窗帘的缝里挤进一束光。','时针走了一格。小眠第一次没有数完天花板上的星星，\n就跳下了床。今天想去很远的地方。','打败钟楼的守梦人'],
@@ -516,12 +565,12 @@ function checkpoint(){if(g&&g.live){profile.last=clone(g);saveProfile()}}
 const keyOf=()=>Math.floor(Math.random()*36**6).toString(36).toUpperCase().padStart(6,'0');
 const has=id=>g.items.includes(id),combo=i=>g.combos.includes(i),alive=()=>w.foes.filter(t=>t.hp>0);
 const pickR=()=>roll(g.loot),battleR=()=>roll(w.random);
-function newRun(hero=0,diff=1,seed=keyOf(),weapon=heroes[hero].weapon){
+function newRun(hero=0,diff=1,seed=keyOf(),weapon=heroes[hero].weapon,cycle=Math.min(3,profile.stats.wins)){
  let h=heroes[hero],hp=h.hp+[2,0,-1][diff];profile.stats.runs++;
  g={version:1,live:true,hero,diff,seed,startGun:weapon,weapon,floor:-1,room:0,map:[],items:[],combos:[],rule:-1,rules:[],notes:[],mirror:false,
  player:{hp,max:hp,x:X,y:Y,aim:0},active:-1,charge:0,cd:0,sugar:hero===3?6:0,up:0,shots:0,hit:0,time:0,kills:0,
  revives:0,defeated:[],clears:0,coins:0,uses:0,bloom:0,rerolls:1,rerollBonus:false,loot:{n:seedOf(seed+'drops')},source:'',bestHit:0,damage:{},
- cycle:Math.min(3,profile.stats.wins),path:[],bonus:0,petBoost:0};
+ cycle,path:[],bonus:0,petBoost:0};
  p=g.player;w=null;c=null;
  remember('weapons',weapon);
  if(hero===4)give('chick',true);
@@ -649,7 +698,7 @@ function reward(reason,next='',rare=false,pool=null){
  pending('loot',{reason,offers,next,rare,free:has('key'),pool})
 }
 function activeOffer(){
- let offers=g.floor===0?[0,1,2]:shuffle(seq(actives.length).filter(i=>i!==g.active),pickR).slice(0,3);
+ let offers=g.floor===0&&g.active<0&&profile.active.length===0?[0,1,2]:shuffle(seq(actives.length).filter(i=>i!==g.active),pickR).slice(0,3);
  pending('active',{offers})
 }
 function activateItem(id){g.active=id;g.charge=g.cd=0;remember('active',id);beep('take');toast(actives[id].name,actives[id].desc,actives[id].icon,mint);finishChoice('')}
@@ -994,7 +1043,7 @@ function shotStep(dt,hold){
 function secretShot(q){
  for(let i=0;i<4;i++){
  let n=c.doors[i];if(n<0||g.map[n].kind!=='secret'||g.map[n].seen||dist(q,doorPos(i))>67)continue;
- ring(doorPos(i),37,sky);if(++w.secretHits>=3){g.map[n].seen=true;toast('墙后有星光',floors[g.floor][6],'key',mint);beep('combo');checkpoint()}
+ ring(doorPos(i),37,sky);if(++w.secretHits>=3){g.map[n].seen=true;toast('墙后有星光',floors[g.floor][6],'key',mint);beep('combo');if(!w.attacking)checkpoint()}
  return true
  }
  return false
@@ -2167,8 +2216,9 @@ function titleScreen(){
  gem('full',1225,47,46,'zoom',toggleFull,cream,'全屏');
  smallLink('guide',74,670,'操作说明','scroll',()=>help('title'));
  smallLink('offline',242,670,location.protocol==='file:'?'本地存档':'下载离线版','save',location.protocol==='file:'?exportSave:downloadGame);
+ if(!fileMode)smallLink('account',424,670,playerName?playerName+' · 退出账号':'游客 · 登录','moon',switchPlayer,184);
  text('v'+VERSION,1234,684,14,'#eddbf4','right',600,fontCN,3);
- if(!storageOk)text('本机存储受限，请手动导出存档',X,685,17,coral,'center',700,fontCN,4)
+ if(!storageOk)text('本机存储受限，请手动导出存档',X,634,17,coral,'center',700,fontCN,4)
 }
 function smallLink(id,x,y,txt,ic,fn,width=145){
  let hot=hit(id,x-12,y-22,width,44,fn,txt);
@@ -2275,7 +2325,7 @@ function drawMap(inner=false,x=0,y=0){
  box(u.x-9,u.y-5,18,10,2,here?gold:last?'#645d87':r.visited?'#c5bddb':col,here?cream:ink,here?1.6:1);
  if(here)circle(u.x,u.y,2.3,ink)
  }else{
- let hot=r.clear&&!here&&hit('warp'+r.id,u.x-48,u.y-31,96,62,()=>warp(r.id),'前往'+label);
+ let hot=!w.attacking&&r.clear&&!here&&hit('warp'+r.id,u.x-48,u.y-31,96,62,()=>warp(r.id),'前往'+label);
  box(u.x-47,u.y-30,94,60,11,here?'#73536c':last?'#27223d':'#372955',here||hot?gold:col,here?3:1.6);
  icon(k,u.x,u.y-9,30,last?muted:col);
  text(here?'你在这里':label,u.x,u.y+15,15,here?gold:last?muted:cream);
@@ -2330,14 +2380,14 @@ function hud(){
  box(xx-30,20,158,35,12,'#1f1435e8',lilac,1);icon(qs[2],xx-8,37,25,lilac);text(txt,xx+11,38,15,cream,'left',600,fontCN,0,109)
  }
  if(!w.attacking&&c.kind==='start'){
- let first=g.floor===0&&config.guide;
+ let first=g.floor===0&&config.guide&&profile.stats.rooms===0;
  text(floors[g.floor][3],X,250,23,cream,'center',650,fontCN,5);
  if(first){
  box(X-298,509,596,71,16,'#19132fe0','#a488b6',1.2);
  text(useTouch()?'左侧滑动移动    ·    右侧滑动瞄准    ·    点击闪避':'WASD 移动    ·    鼠标左键瞄准    ·    空格闪避',X,531,18,cream);
  text((config.auto?'自动射击已开启':'手动射击')+'    ·    走向发光的门，或点门牌出发',X,559,17,gold)
  }
- }else if(!w.attacking&&config.guide&&g.floor===0&&g.clears<=1){
+ }else if(!w.attacking&&config.guide&&g.floor===0&&g.clears<=1&&profile.stats.rooms<=1){
  box(X-252,584,504,39,12,'#18112edb');text('选择一扇门探索   ·   点击右上角地图查看路线',X,604,17,cream)
  }
  if(w.nextSpawn)titleText('下一波即将出现',X,315,32,gold);
@@ -2489,7 +2539,7 @@ function prompts(){
  text(first,X,340,24,cream);lines(last,X,400,870,21,pale,35);
  btn('report',495,546,290,56,'翻开梦境日记',()=>screen('report',lastReport),{main:true});break}
  case 'replace':two('开启另一场梦？','上一次冒险的进度将被替换。\n已解锁的角色和图鉴会保留。','重新入梦',startChosen,'先不替换');break;
- case 'retry':two('重新挑战？','从这一局的起点开始，保留图鉴与解锁。','同种子重来',()=>newRun(g.hero,g.diff,g.seed,g.startGun??heroes[g.hero].weapon));break;
+ case 'retry':two('重新挑战？','从这一局的起点开始，保留图鉴与解锁。','同种子重来',()=>newRun(g.hero,g.diff,g.seed,g.startGun??heroes[g.hero].weapon,g.cycle));break;
  case 'importCheck':two('载入备份？','将替换本机的进度、图鉴和设置。\n备份中有 '+sub.stats.runs+' 场冒险。','确认载入',commitImport);break;
  }
 }
@@ -2507,7 +2557,7 @@ function report(){
  text(main||'尚未造成伤害',745,446,16,gold);
  let its=r.items.slice(-18);its.forEach((x,i)=>icon(byId[x].icon,X+(i-(its.length-1)/2)*42,512,40,tierColor(byId[x].tier)));
  btn('home',239,568,240,54,'返回标题',home);
- btn('same',521,568,240,54,'同种子再来',()=>newRun(r.hero,r.diff,r.seed,g?.startGun??heroes[r.hero].weapon));
+ btn('same',521,568,240,54,'同种子再来',()=>newRun(r.hero,r.diff,r.seed,g?.startGun??heroes[r.hero].weapon,g?.cycle));
  btn('again',802,568,240,54,'新的梦境',()=>newRun(r.hero,r.diff,keyOf(),g?.startGun??heroes[r.hero].weapon),{main:true})
 }
 
@@ -2682,7 +2732,57 @@ function sfx(name){
  }
 }
 
-const SLOT='dream-unraveled.saves.1';
+const FORM=document.getElementById('playerForm'),guest=document.getElementById('tryGame'),send=document.getElementById('logIn'),userField=document.getElementById('playerName'),passField=document.getElementById('playerPass'),err=document.getElementById('playerError');
+const SESSION='dream-unraveled.tab.1',fileMode=location.protocol==='file:';
+let entered=false,requestNow=null,playerName='',SLOT='dream-unraveled.saves.1';
+function joinGame(info){
+ if(entered)return;
+ entered=true;
+ requestNow?.abort();
+ if(info?.player){
+  playerName=info.player;
+  SLOT+='.'+info.slot;
+ }
+ passField.value='';
+ try{sessionStorage.setItem(SESSION,JSON.stringify(info||{guest:true}))}catch{}
+ document.body.classList.remove('wait');
+ document.getElementById('gate').remove();
+ canvas.focus({preventScroll:true});
+ startup()
+}
+function switchPlayer(){
+ storeGame();
+ try{sessionStorage.removeItem(SESSION)}catch{}
+ location.reload()
+}
+function loginScreen(){
+ if(fileMode){joinGame(null);return}
+ try{
+  let last=JSON.parse(sessionStorage.getItem(SESSION));
+  if(last?.guest){joinGame(null);return}
+  if(last?.until>Date.now()&&/^[A-Z0-9_-]{1,24}$/.test(last.player)&&/^[0-9a-f]{64}$/.test(last.slot)){joinGame(last);return}
+ }catch{}
+ guest.onclick=()=>joinGame(null);
+ FORM.onsubmit=async ev=>{
+  ev.preventDefault();
+  if(entered||send.disabled)return;
+  const user=userField.value.trim().toUpperCase(),password=passField.value;
+  if(!user||!password){err.textContent='请输入账号和密码';return}
+  err.textContent='';send.disabled=true;send.textContent='正在登录…';
+  requestNow=new AbortController();
+  const timer=setTimeout(()=>requestNow.abort(),15000);
+  try{
+   const r=await fetch('https://dream-unraveled-players.silveryboard128.chatgpt.site/v1/login',{method:'POST',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',body:new URLSearchParams({user,password}),signal:requestNow.signal});
+   if(r.status===401){err.textContent='账号或密码不正确，请重新输入';passField.value='';passField.focus();return}
+   if(r.status===429){err.textContent='尝试次数过多，请稍等一分钟';return}
+   if(!r.ok)throw Error();
+   const data=await r.json();
+   if(data.player!==user||!/^[0-9a-f]{64}$/.test(data.slot))throw Error();
+   joinGame({player:user,slot:data.slot,until:Date.now()+43200000});
+  }catch{if(!entered)err.textContent='暂时连不上账号服务，可以先游客试玩'}
+  finally{clearTimeout(timer);requestNow=null;send.disabled=false;send.textContent='登录入梦'}
+ };
+}
 let storageOk=true,offlineBusy=false,persisted='',earned=0;
 function verified(source){
  if(!source||source.version!==1||!source.stats||!source.settings)throw Error('version');
@@ -2729,16 +2829,19 @@ function download(blob,name){
  link.href=url;link.download=name;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)
 }
 function exportSave(){
- storeGame();download(new Blob([JSON.stringify(profile)],{type:'application/json'}),'梦境失控-日记-'+new Date().toISOString().slice(0,10)+'.json')
+ storeGame();download(new Blob([JSON.stringify(profile)],{type:'application/json'}),'梦境失控-日记-'+(playerName||'游客')+'-'+new Date().toISOString().slice(0,10)+'.json')
 }
-const importNode=document.getElementById('import');
-function readFile(){importNode.value='';importNode.click()}
-importNode.onchange=async()=>{
+function readFile(){
+ const importNode=document.createElement('input');
+ importNode.type='file';importNode.accept='.json,application/json';
+ importNode.onchange=async()=>{
  try{
  let file=importNode.files[0];if(!file)return;if(file.size>1024*1024)throw Error('size');
  sub=verified(JSON.parse(await file.text()));screen('importCheck')
  }catch{toast('存档格式不符','请选择由本游戏导出的日记文件','book',coral)}
-};
+ };
+ importNode.click()
+}
 function commitImport(){profile=sub;config=profile.settings;saveProfile();soundLevels();home();toast('已载入日记')}
 async function downloadGame(){
  if(offlineBusy)return;offlineBusy=true;
@@ -2766,13 +2869,14 @@ const useTouch=()=>touchOverride||activeTouch;
 function clearInput(){
  input=idleInput();keys.clear();joy=null;aimTouch=null;mouseDown=false;padInput=null
 }
-function openMap(){if(mode==='play'||mode==='pause')screen('map')}
+function openMap(){if(mode==='play'||mode==='pause')screen('map',{origin:mode})}
 function pause(){if(mode==='play')screen('pause')}
 function back(){
  let m=mode,opt=panel;beep('page');
  if(m==='title')return;
  if(m==='play'){pause();return}
- if(m==='pause'||m==='map'||m==='confirmBoss'){screen('play');return}
+ if(m==='map'){screen(opt?.origin||'play');return}
+ if(m==='pause'||m==='confirmBoss'){screen('play');return}
  if(m==='settings'){screen(opt.origin);return}
  if(m==='setup'){home();return}
  if(m==='help'||m==='detail'){
@@ -2966,10 +3070,11 @@ async function startup(){
  await Promise.race([document.fonts.ready,new Promise(ok=>setTimeout(ok,1250))]);
  loading=false;statusEl.hidden=true;screen('title');window.addEventListener('resize',resize);
  requestAnimationFrame(frame);
- if(!embedded&&location.protocol==='https:'&&navigator.serviceWorker)navigator.serviceWorker.register('./sw.js').catch(()=>{})
+ 
  }catch(e){failSafe(e)}
 }
-startup()
+if(!embedded&&location.protocol==='https:'&&navigator.serviceWorker)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+loginScreen()
 
 })();
 </script>
