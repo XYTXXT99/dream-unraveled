@@ -14,10 +14,10 @@
 #rotate{display:none;position:absolute;top:calc(3px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);padding:0 17px;height:38px;margin:0;background:#1f1732;border-color:#77628c;font-size:15px;color:#ffda98;white-space:nowrap;touch-action:manipulation}
 #stage[data-portrait] #rotate{display:block}
 #rotate:active{background:#45305e}
-@font-face{font-family:DreamGate;src:url("./assets/dream.woff2?v=1.4.0") format("woff2");font-display:swap}
+@font-face{font-family:DreamGate;src:url("./assets/dream.woff2?v=1.5.0") format("woff2");font-display:swap}
 body.wait #stage,body:not(.wait) #gate{display:none}
 #gate{position:fixed;inset:0;overflow:auto;overscroll-behavior:contain;background:#100826;color:#fff0dc;isolation:isolate;-webkit-overflow-scrolling:touch}
-#gate:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(90deg,#0f072bef 0%,#150a28a8 33%,transparent 63%),url("./assets/title.webp?v=1.4.0") center 47%/cover no-repeat}
+#gate:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(90deg,#0f072bef 0%,#150a28a8 33%,transparent 63%),url("./assets/title.webp?v=1.5.0") center 47%/cover no-repeat}
 #gate .entry{min-height:100%;width:50%;max-width:900px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px max(22px,env(safe-area-inset-left))}
 #gate h1{font:400 clamp(54px,6.6vw,102px)/1.24 DreamGate,"Microsoft YaHei",sans-serif;text-align:center;letter-spacing:.04em;margin:0;transform:rotate(-3deg);text-shadow:0 4px #92466d,0 8px 16px #170929;color:#fff0cd}
 #gate h1 span{color:#ffd476}
@@ -36,7 +36,7 @@ body.wait #stage,body:not(.wait) #gate{display:none}
 #gate .err{color:#ffacbb;font-size:15px}
 #gate .err:empty{display:none}
 @media(max-aspect-ratio: 1/1){
- #gate:before{background:linear-gradient(0deg,#110926 42%,transparent 75%),url("./assets/title.webp?v=1.4.0") 84% top/auto 62% no-repeat}
+ #gate:before{background:linear-gradient(0deg,#110926 42%,transparent 75%),url("./assets/title.webp?v=1.5.0") 84% top/auto 62% no-repeat}
  #gate .entry{width:100%;padding-top:max(168px,30svh);padding-bottom:max(24px,env(safe-area-inset-bottom));justify-content:flex-end}
  #gate h1{font-size:clamp(50px,14vw,76px)}
  #gate form{gap:12px}
@@ -70,13 +70,13 @@ body.wait #stage,body:not(.wait) #gate{display:none}
 <canvas id="dream" width="1280" height="720" tabindex="0" aria-label="梦境失控">请使用支持 Canvas 的浏览器。</canvas>
 <button type="button" id="rotate" aria-pressed="false">切换横屏</button>
 <div id="status" role="status">正在缝好梦境…</div>
-<form id="seedForm" hidden><label>相同的种子，会长出相同的房间<input maxlength="12" autocomplete="off" placeholder="英文或数字，留空随机" spellcheck="false"></label><button type="button">取消</button><button type="submit">确定</button></form>
+<form id="seedForm" hidden><label>种子决定开局，选择改变后面的路<input maxlength="12" autocomplete="off" placeholder="英文或数字，留空随机" spellcheck="false"></label><button type="button">取消</button><button type="submit">确定</button></form>
 
 </main>
 <script>
 (()=>{
 "use strict";
-const VERSION="1.4.0";
+const VERSION="1.5.0";
 const embedded=null;
 'use strict';
 // Simulation runs on a fixed 60 Hz clock. Cosmetic randomness never touches a run.
@@ -103,6 +103,7 @@ const floors=[
  ['时间停止的钟楼','凝固的星盘','昨晚的自己','这里的每一秒，都有人等过。','窗外传来第一声鸟鸣。',lilac,'钟摆的背面','少掉的指针藏在枕套里。原来那天晚上，\n是我自己拨停了时钟。']
 ];
 const roomData={
+ attic:['夹层','key',gold],
  start:['入梦','moon',pale],fight:['战斗','swords',coral],gate:['守门','swords',coral],boss:['梦主','crown','#ff849d'],elite:['精英','skull','#ff925b'],
  chest:['宝箱','chest',gold],shop:['小卖部','bag',gold],heal:['医务室','heart',mint],rule:['梦境规则','scroll',lilac],secret:['隐室','key',mint],
  forge:['合成台','hammer',sky],trade:['交换所','swap',mint],wish:['许愿池','coin',gold],trial:['挑战','flame',coral],library:['图书馆','book',lilac],
@@ -2371,6 +2372,7 @@ const novelRuleMarks=[
 ];
 function novelScene(room=c){
  const s=g.story||{},f=g.floor,r=room.scene,k=room.kind;
+ if(k==='attic')return roomArrival35[f];
  if(f===0&&k==='start'&&room.visits>1){
   if(s.sign==='here')return '黑板上写着「应到32，实到33」。';
   if(s.sign==='erase')return '书包还在。姓名栏透出一小块窗光。';
@@ -2535,6 +2537,7 @@ function missionInit(){
   if(y>445&&(x<290||x>899)||dist(q,p)<136||dist(q,center)<88)continue;
   if(Math.hypot(x-X,Math.min(B-y,y-T))<125||Math.hypot(Math.min(x-L,R-x),y-Y)<125)continue;
   if(w.pool&&dist(q,w.pool)<w.pool.r+r)continue;
+  if(w.echo35?.can&&w.echo35.points.some(pt=>dist(q,pt)<r+57))continue;
   if(w.blocks.some(b=>b.soft?dist(q,b)<r+15:dreamHits(b,x,y,r+3)))continue;
   if(!clear(center,q)&&![{x,y:Y},{x:X,y}].some(a=>clear(center,a)&&clear(a,q)))continue;
   // A nearby tall cabinet can hide an object on the floor behind it.
@@ -2647,7 +2650,7 @@ const afterLoss32=['下课铃响了一半。最后一排还在等。','柜台上
 const beats32=['名册','小票','信纸','底片','车票','日历'];
 const anchors32=['书包','取件单','蓝信封','旧底片','空座','旧闹钟'];
 const quietProof32=['两行字迹在散页上重叠了。','找零单背面还有个小小的「等」。','退信地址在那年夏天。','底片里的手在指着车站。','窗玻璃上写着「快到了」。','日历背面贴着一张转学通知。'];
-const roomTitle32=()=>dreamLabels[c.scene]||roomData[c.kind][0];
+const roomTitle32=()=>c.kind==='attic'?chamberName35(c):dreamLabels[c.scene]||roomData[c.kind][0];
 function storyEnsure(){
  if(g.story)return g.story;
  const root=g.floor===0?g.map[0]:null;
@@ -2865,6 +2868,10 @@ function storyStrip(str,y=84,col=cream,size=18){
 function storyHud(){
  const f=g.floor,s=g.story;
  if(c.kind==='boss'&&w.attacking)return;
+ if(c.kind==='attic'){
+  storyStrip(c.used?'已回应  ·  点中央旧物返回，或从门离开':'走近中央的旧物，听听墙后的声音',83,gold);
+  return
+ }
  let t=w.t;
  if(c.kind==='start'){
   storyStrip(novelGoal(),84,mint);
@@ -2876,14 +2883,17 @@ function storyHud(){
  if(c.id===1&&!g.floor&&c.clear&&s.sign==='here')task='医务室已标星  ·  也可以回教室看黑板';
  if(c.id===1&&!g.floor&&c.clear&&s.sign==='erase')task='宝箱已标星  ·  也可以回教室看书包';
  if(w.attacking&&w.waves>1)task+='   ·   '+w.wave+'/'+w.waves+' 波';
- storyStrip(task,83,mission||hasRegister()?mint:cream);
+ const result=doorline35(w.echo35);
+ if(w.echo35&&w.attacking&&!mission)task=foeHint35();
+ storyStrip(result&&!w.attacking?result:task,83,result&&!w.attacking?gold:mission||hasRegister()?mint:cream);
+ if(w.attacking&&result&&p.y>200&&w.t<5)storyStrip(result,127,gold,17);
  if(mission&&config.auto){
   let hot=hit('holdFire',914,52,105,49,toggleQuiet32,'切换本房自动射击',true);
   box(916,59,101,37,9,hot?'#574357':'#171427ed',w.holdFire?gold:corner,1.4);
   text((useTouch()?'':'Q  ')+(w.holdFire?'恢复射击':'停火'),966,78,16,w.holdFire?gold:pale,'center',600,fontCN,0,95)
  }
- if(!w.attacking&&!w.echoText&&t<6&&w.seenDetail&&!notifications.length&&p.y>282)storyStrip(w.seenDetail,canSee(c.doors[0])?215:147,gold,17);
- if(w.attacking&&w.wave===1&&w.seenDetail&&p.y>240&&w.t<(!f&&c.id===1?2.9:1)&&!w.bad.some(z=>z.y<180&&Math.abs(z.x-X)<260))
+ if(!w.attacking&&!w.echoText&&!w.echo35&&t<6&&w.seenDetail&&!notifications.length&&p.y>282)storyStrip(w.seenDetail,canSee(c.doors[0])?215:147,gold,17);
+ if(!w.echo35&&w.attacking&&w.wave===1&&w.seenDetail&&p.y>240&&w.t<(!f&&c.id===1?2.9:1)&&!w.bad.some(z=>z.y<180&&Math.abs(z.x-X)<260))
   storyStrip(!f&&c.id===1?'橡皮擦正在抹掉我们的名字。':w.seenDetail,144,gold,17)
 }
 function toggleQuiet32(){if(mode==='play'&&w.attacking&&w.mission&&config.auto){w.holdFire=!w.holdFire;beep('page')}}
@@ -3391,6 +3401,10 @@ function projection32(){
  text(phrase,61,544,26,co.milk,'left',550,fontCN,0,855);
  text(f?novelGoal(f):whispers32[ss.thread],61,597,24,co.mint,'left',550,fontCN,0,845);
  if(echo)text(echo,61,650,18,co.faint,'left');
+ if(f&&weave35(g)){
+  const z=ss.traces[lead35()];
+  if(z)text('「'+choiceName34(z)+'」  ·  '+tales34[z.k].obj+'也跟来了。前面是'+dreamLabels[g.map[1].scene]+'。',61,650,19,co.sand,'left',500,fontCN,0,890)
+ }
  hit('skipFrame32',0,0,W,H,leaveFrame32,'展开场景',true);
  filmBtn32('confirmIntro32',971,555,248,62,['回到教室','走向柜台','去寄信','走进游乐园','上车','走进钟楼'][f],leaveFrame32,true);
  const duration=f?4.6:6.7;
@@ -3412,7 +3426,9 @@ function drawChapter32(){
  let y=265;
  y+=noteLines32(novelProof(),x,y,355,23,co.milk)+13;
  y+=noteLines32(novelBridge(),x,y,355,22,co.milk)+16;
- noteLines32(win?.line||s.pages[f]||novelGoal(),x,y,353,19,co.mint);
+ const v=vow35();
+ const reply=v?roomCopy35[v.k][3+v.p]:win?.line||s.pages[f]||novelGoal();
+ noteLines32(reply,x,y,353,19,co.mint);
  const heal=combo(37)?p.max:restHearts[g.diff];
  line(x,518,1223,518,co.line,1);
  text('下一站    '+chapters32[f+1],x,552,19,co.sand,'left');
@@ -3476,15 +3492,15 @@ function drawEnd32(){
  text('每晚 03:03，梦都回去替我值日。留下的那个我，就是第 32 号。',66,278,22,co.faint,'left');
  text(storyReturn(),66,323,21,co.mint,'left');
  smallCap32('这一次，要怎么告别？',65,389);
- const y0=choices.length>8?426:choices.length>4?445:481;
+ const y0=choices.length>8?426:choices.length>4?445:481,wide=choices.length>12,cols=wide?5:4;
  choices.forEach((id,j)=>{
-  const x=64+291*(j%4),y=y0+93*Math.floor(j/4);
-  filmBtn32(id===0?'yes':id===1?'no':'end'+id,x,y,272,52,endActions32[id],()=>finishRun(true,id===1,id),id>=8,false,21);
-  text(endReasons32[id],x+135,y+72,17,co.faint,'center',550,fontCN,0,270)
+  const x=64+(wide?233:291)*(j%cols),y=y0+93*Math.floor(j/cols);
+  filmBtn32(id===0?'yes':id===1?'no':'end'+id,x,y,wide?217:272,52,endActions32[id],()=>finishRun(true,id===1,id),id>=8,false,21);
+  text(endReasons32[id],x+(wide?108:135),y+72,17,co.faint,'center',550,fontCN,0,wide?210:270)
  })
 }
 function endingShot32(r){
- const id=r.ending,f=[0,5,2,0,3,5,3,4,0,0,2,0,0,0,1,3,2][id],co=stock32;
+ const id=r.ending,f=[0,5,2,0,3,5,3,4,0,0,2,0,0,0,1,3,2,0][id],co=stock32;
  const [caption,first,last]=endings[id];
  if(id>=8&&id<14)tracePhoto34(id-8,0,0,W,H);else filmScene32(f,0,0,W,H,id===6);
  rect(0,0,W,H,filmFade32(0,0,W,0,[[0,'#0a0f13fa'],[.41,'#0b1318d2'],[.83,'#10101016']]));
@@ -3494,8 +3510,14 @@ function endingShot32(r){
  text(r.reply||'',64,427,20,co.mint,'left',500,fontCN,0,700);
  text(r.recollection||'',64,469,20,co.faint,'left',500,fontCN,0,705);
  text(r.postscript||'',64,516,21,co.sand,'left',550,fontCN,0,720);
+ if(id===17){
+  const a=g.story.vows35;
+  rect(797,403,423,163,'#120f0fcf');
+  smallCap32('一起走过的夹层',821,436);
+  a.forEach((v,j)=>drawProp35(839+j*66,540,v.k,v.d,true,clock,.79))
+ }
  filmBtn32('report',62,588,265,62,'翻开梦境日记',()=>screen('report',lastReport),true);
- filmBtn32('inspect32',350,588,191,62,'查看照片',()=>{openLens32(id>=15?'find/'+g.story.traces.findIndex(q=>q.pick===id-15&&q.pair):id>=8&&id<14?'route/'+(id-8):f===3?'photo':'room'+f);panel.closer=id===6},false,'',20)
+ filmBtn32('inspect32',350,588,191,62,'查看照片',()=>{openLens32(id===17?'route/'+g.story.vows35.at(-1).k:id>=15?'find/'+g.story.traces.findIndex(q=>q.pick===id-15&&q.pair):id>=8&&id<14?'route/'+(id-8):f===3?'photo':'room'+f);panel.closer=id===6},false,'',20)
 }
 
 // Object hotspots use the *pristine* prop generator, not the mutable w.blocks.
@@ -3929,6 +3951,7 @@ function endingPaths34(){
  const a=cast34().filter(k=>closed34(heard34(k))).map(k=>8+k);
  const [n,out]=breadth34();if(n===6&&out>=3)a.push(14);
  const pair=g.story.traces?.find(z=>z.pair&&z.pick>=0);if(pair)a.push(15+pair.pick);
+ if(foundEnd35())a.push(17);
  return a
 }
 function siteKey34(room=c,f=g.floor){return room.scene||dreamScenes[f][room.id%dreamScenes[f].length]}
@@ -4058,10 +4081,14 @@ function chooseFind34(i){
  w.echoText=done?resolution34(z):'「'+choiceName34(z)+'」  ·  '+(g.floor<5?'下一场梦里，再找找'+t.obj+'。':'钟楼记下了这句话。');
  w.echoAt=w.t;
  checkpoint();backFind34();beep('take');
+ if(mode==='play'&&z.a===0&&!done){
+  w.echoText=choiceName34(z)+'。'+tasks35[2*z.k+z.d][2]+'，试试墙后有没有门。'
+ }
  if(mode==='play'&&done)toast('钟楼多了一种告别','「'+t.end[0]+'」已解锁。','star',mint)
 }
 function binding34(ending){
  const list=g.story.traces||[];
+ if(ending===17)return finalLine35();
  if(ending>=15)return pairText34(list.find(z=>z.pair&&z.pick===ending-15));
  if(ending===14){
   let first=list[0],last=list.at(-1);
@@ -4268,7 +4295,7 @@ function drawCabinet34(){
  darkroom32(g.floor,.17);
  serif32('探索手记',54,56,38);text('拾到 '+s.traces.length+' 件旧物',256,60,19,co.sand,'left');
  const qp=endingPaths34();
- if(qp.filter(v=>v>=8&&v<14).length>=2)text(qp.some(v=>v>=15)?'底片已经冲洗完毕。':'从游乐园开始，去起点以外的房间寻找两张照片。',1006,59,18,co.mint,'right',550,fontCN,0,573);
+ if(qp.filter(v=>v>=8&&v<14).length>=2)text(qp.some(v=>v===15||v===16)?'底片已经冲洗完毕。':'从游乐园开始，去起点以外的房间寻找两张照片。',1006,59,18,co.mint,'right',550,fontCN,0,573);
  filmBtn32('back',1043,29,179,51,'回到线索',back,false,'',18);
  line(55,101,1222,101,co.line,1);
  smallCap32('追查中的故事',55,144);
@@ -4302,6 +4329,7 @@ function drawCabinet34(){
  filmBtn32('older34',1078,592,143,48,'更早',()=>panel.at+=5,false,'',18,!more);
  filmBtn32('newer34',587,592,143,48,'较新',()=>panel.at-=5,false,'',18,!panel.at);
  text((1+panel.at/5)+' / '+Math.max(1,Math.ceil(shown.length/5)),906,616,18,co.faint);
+ filmBtn32('vows35',868,652,353,48,'墙后的夹层',()=>screen('vows35',{prior:panel}),false,(s.vows35||[]).length+' / 6 章',18);
  smallCap32('失物归还日',57,623);
  text('六章拾遗   '+n+'/6     ·     其中走出起点调查   '+Math.min(3,out)+'/3 章',57,667,18,co.mint,'left')
 }
@@ -4379,6 +4407,709 @@ function drawPair34(z){
  }
 }
 
+// A two-pixel grid, like the school furniture. Bake only the static parts.
+// The room, its seed, and the combat random streams are never touched.
+function relicArt35(k,d){
+ const dark='#211c2b',shadow='#533544',brass='#dda451',golden='#ffe495',ivory='#fff9dc',red='#ea5b4d',blue='#87d9dd';
+ const r=rect,b=(x,y,w,h,col,edge=dark)=>{r(x,y,w,h,edge);r(x+1,y+1,w-2,h-2,col)};
+ if(k===0){
+  // Brass banker's lamp. The book in the pool of light is still open.
+  for(const x of [-14,10]){b(x,-7,4,10,'#6e4136');r(x+1,-3,1,4,'#bd8049')}
+  b(-17,-11,34,10,'#774134');r(-16,-10,32,6,d?'#98705a':'#c38548');
+  r(-16,-5,32,1,d?'#cf9166':'#ffe09a');r(-12,-3,9,1,'#a16643');r(7,-3,5,1,'#5e3831');
+  ellipse(-6,-8,7,2.8,shadow,dark,1);r(-11,-10,10,2,brass);r(-10,-10,6,1,golden);
+  b(-8,-29,4,20,'#a96934');r(-7,-27,1,16,golden);r(-9,-13,6,1,brass);
+  b(-9,-34,6,6,brass);r(-8,-33,2,2,golden);
+  r(-15,-28,18,6,dark);r(-13,-30,14,6,dark);r(-11,-31,10,2,dark);
+  r(-14,-27,16,4,'#146057');r(-12,-29,12,4,'#248674');r(-10,-30,8,2,'#34ae84');
+  r(-11,-28,5,1,'#97f5bf');r(-12,-27,2,2,'#67d89c');r(-4,-28,1,1,'#dfffc3');
+  r(-16,-24,20,3,dark);r(-15,-23,18,1,brass);r(-12,-23,7,1,golden);
+  r(-10,-21,8,1,d?'#534757':golden);r(-9,-20,6,1,d?'#687180':ivory);
+  r(1,-21,1,6,shadow);r(1,-20,1,4,brass);r(0,-16,3,2,golden);
+  r(0,-9,14,4,'#993e39');r(1,-10,12,4,'#d2b188');
+  for(const x of [1,7]){r(x,-11,6,4,d?'#c0c1b6':ivory);r(x+1,-10,3,1,'#a68c75')}
+  r(6,-11,1,5,'#997451');r(9,-8,1,4,red)
+ }else if(k===1){
+  // Portable tape recorder with inset handle, mechanical keys and VU meter.
+  b(-11,-28,22,12,'#a6b2a8');r(-8,-24,16,5,dark);r(-9,-27,17,1,ivory);
+  for(let x=-2;x<13;x+=4)b(x,-22,5,5,x===10?red:ivory);
+  b(-17,-19,34,21,'#4e4753');r(-16,-18,32,2,'#ddd7bc');
+  r(-16,-17,31,15,d?'#42787b':'#925044');r(-16,-17,31,1,'#f7ca90');
+  b(-15,-15,21,12,'#a1b2ad');r(-13,-13,17,8,'#30314a');
+  r(-12,-12,15,2,'#807768');r(-8,-8,7,1,brass);
+  for(const x of [-9,0]){circle(x,-9,3,ivory,dark,1);r(x-1,-10,2,2,dark)}
+  r(-10,-4,11,1,'#d2b077');r(-14,-2,17,1,'#422937');
+  b(7,-15,7,5,ivory);line(10,-11,d?9:12,-14,'#a04935',1);
+  for(let j=0;j<4;j++)r(7,-9+j*2,7,1,dark);
+  r(-14,0,3,1,dark);r(10,0,3,1,dark)
+ }else if(k===2){
+  // A folded note. Two clay figures or the hand-drawn route home.
+  poly([-18,-16,0,-10,18,-16,10,-3,-10,-3],'#788caa',dark,2);
+  poly([-11,-12,0,-25,11,-12,0,-8],'#e4c597',dark,1);
+  poly([-10,-12,0,-24,0,-9],ivory);
+  if(!d){
+   for(let x of [-4,2]){
+    r(x,-18,3,7,shadow);r(x,-18,3,4,x>0?red:'#51a8b7');r(x,-21,3,3,shadow);r(x,-20,3,2,golden)
+   }
+  }
+  poly([-18,-16,0,-10,18,-16,10,-3,-10,-3],'#f4dbaf',dark,1);
+  poly([-17,-15,0,-9,-10,-4],ivory);poly([0,-9,17,-15,10,-4],'#aeb9cd');
+  poly([-9,-4,0,-9,9,-4],d?'#dfc99e':'#d9916d');r(-8,-4,16,1,'#bd795e');
+  if(d){for(let i=0;i<5;i++)r(-7+i*3,-7-Math.round(Math.sin(i*2)),2,1,'#716279');r(8,-10,3,3,red);r(9,-9,1,1,ivory)}
+ }else if(k===3){
+  // The bell hangs on a red band; one ear has a little notch.
+  const fur='#272436',rim='#79739b';
+  ellipse(2,-7,10,9,fur,'#131323',1);
+  for(let x of [-7,1]){
+   r(x,-10,5,13,'#171525');r(x+1,-9,3,10,fur);
+   r(x+1,0,3,2,'#efd7b7');r(x+1,0,1,1,ivory)
+  }
+  r(-2,-10,1,8,'#141524');r(5,-9,1,6,'#534361');
+  for(let side of [-1,1]){
+   poly([side*11,-20,side*11,-31,side*3,-24],fur,'#141528',1);
+   poly([side*10,-23,side*10,-28,side*6,-24],'#dc8a84');
+   r(side*11,-30,1,8,rim)
+  }
+  ellipse(0,-19,12,8,fur,'#141528',1);
+  r(-6,-27,12,1,rim);r(-9,-26,3,1,rim);r(-12,-23,1,4,rim);
+  for(let side of [-1,1]){
+   const x=side*6-2;r(x,-21,4,4,d?blue:golden);r(x+2,-21,1,4,'#161a29');r(x,-21,2,1,ivory);
+   r(side*12-3,-17,6,1,'#b2a9bd')
+  }
+  r(-1,-17,2,1,'#ffb699');r(-7,-13,14,2,red);r(-5,-13,5,1,'#ffaba1');
+  circle(0,-10,2.8,brass,dark,1);r(-1,-12,2,1,ivory);r(0,-10,1,2,shadow)
+ }else if(k===4){
+  b(-14,-32,28,34,'#693944');b(-15,-33,30,4,'#995837');r(-14,-32,28,1,brass);
+  b(-11,-30,22,30,d?'#1e2038':'#e19a55');
+  const x=d?-9:-6;
+  b(x,-29,19,29,'#9b563a');r(x+1,-28,16,1,'#df9f62');
+  r(-13,-28,1,28,'#e1a66b');r(12,-28,1,28,'#bf7e4b');
+  b(x+2,-26,15,12,'#60949a');r(x+3,-25,13,3,'#39516b');
+  for(let j=0;j<4;j++)r(x+4+j,-19-j,2,1,'#c5ebd8');
+  r(x+9,-25,1,10,'#5c3838');r(x+3,-22,13,1,'#5c3838');
+  b(x+2,-12,15,10,'#7d4240','#57353b');r(x+3,-4,13,1,'#c57d4d');
+  b(-15,-1,30,4,'#ab623f');r(-14,0,28,1,brass);
+  if(!d)r(-10,-28,2,27,golden);
+  const u=d?-9:5;
+  r(u-2,-22,5,2,dark);r(u,-21,1,1,ivory);
+  poly([u,-20,u-5,-15,u,-10,u+5,-16,u,-20],null,'#852c3b',2);
+  poly([u,-20,u-5,-15,u,-10,u+5,-16,u,-20],null,'#ff705c',1);
+  circle(u,-11,3.5,brass,dark,1);circle(u,-11,1.5,shadow);r(u-2,-13,3,1,ivory);
+  r(u-1,-9,3,10,dark);r(u,-9,1,9,golden);r(u+1,-5,3,2,brass);r(u+1,-2,2,1,golden)
+ }else{
+  b(-10,-33,13,35,'#905438');r(-9,-32,10,33,'#e1a864');r(-9,-32,2,33,golden);
+  for(let i=0;i<15;i++)r(-8,-31+2*i,i%5?3:6,1,shadow);
+  for(const h of [-28,-12]){
+   r(-4,h,13,1,'#5d3843');r(-4,h-1,12,1,ivory);
+   r(5,h-2,2,3,red)
+  }
+  b(-15,-2,23,5,'#935536');r(-14,-1,21,1,'#e2a368');
+  const h=d?-12:-28;
+  poly([4,h,12,h-4,12,h+4],red,dark,1);r(8,h-1,3,1,'#ffc5a6');
+  for(const x of [5,14])b(x,-6,3,9,'#c7804b');
+  b(3,-8,16,4,'#b66b47');r(4,-7,13,1,golden);
+  r(8,-10,5,2,ivory);r(11,-10,2,2,'#bbb3c1')
+ }
+}
+function drawProp35(x,y,k,d,lit,t,scale=1){
+ local(Math.round(x),Math.round(y),0,scale);
+ const beat=Math.sin(2*t),rise=Math.sin(3*t);
+ const tint=d?'#8ee8ea':'#ffcf76',paper='#fffcd8';
+ light(0,-29,58,tint,.19+.035*beat);
+ ellipse(0,1,37,8,'#130e2570');
+ if(k===0&&!d){
+  light(-12,-34,82,'#f8b44c',.49+.045*beat);
+  ellipse(-5,-2,55,13,'#ffd58436');ellipse(-8,-3,41,9,'#ffdf913d')
+ }else if(k===2){
+  ellipse(0,-1,40,8,'#37648e98');
+  for(let i=0;i<2;i++){
+   const u=(t*.45+i*.5)%1;
+   ctx.save();ctx.globalAlpha*=1-u;ellipse(0,-1,24+18*u,4+7*u,null,tint,1.8);ctx.restore()
+  }
+ }else if(k===3){
+  const s=d?-1:1,a=s*(32+3*beat);
+  const points=[s*14,-2,a,-4,a+s*4,-12,a,-19,a-s*5,-18];
+  poly(points,null,'#181328',10,false);poly(points,null,'#49435c',5,false);
+  rect(a-s*5-3,-21,6,5,'#e3ceb1')
+ }
+ const im=sprite('relic35/'+k+'/'+d,44,()=>{ctx.translate(0,16);relicArt35(k,d)});
+ blit(im,0,-32+(k===2?2*rise:0),88);
+ if(k===0){
+  if(!d){
+   poly([-26,-42,2,-42,24,-17,-34,-17],gradient(-42,25,'#ffdf8278','#ffe69a19'));
+   light(-12,-40,27,'#ffdc66',.44);rect(-18,-42,12,2,paper)
+  }else{
+   const u=24+9*beat,v=-45+7*rise;
+   light(u,v,20,tint,.5);rect(u-2,v-2,4,6,'#b5bded');
+   for(let s of [-1,1])ellipse(u+s*4,v-2,2+Math.sin(t*16),4,paper,null,1,s*.7)
+  }
+ }else if(k===1){
+  for(let i=0;i<3;i++){
+   const n=d?2:Math.round(5+4*Math.sin(t*7+i*2));
+   rect(-7+i*6,-59-n,4,n,d?tint:'#ffab7a')
+  }
+  if(!d)circle(23,-40,2+rise*.6,'#ffcf6b')
+ }else if(k===3){
+  if(t%4<.15)for(const u of [-12,12]){
+   rect(u-4,-42,8,8,'#272436');rect(u-4,-38,8,2,paper)
+  }
+  for(let i=0;i<2;i++){
+   let u=(d?1:-1)*(24+7*i),v=-2-14*i;
+   ellipse(u,v,4,3,'#dfd6cda6');for(let j=-1;j<=1;j++)circle(u+j*3,v-5+Math.abs(j),1.3,paper)
+  }
+ }else if(k===4&&!d)light(-18,-20,33,'#ffde86',.55+.1*beat);
+ if(lit){
+  light(18,-57,26,'#aeffe5',.53);star(18,-57,7+beat*1.3,paper);
+  star(-30,-38+2*rise,4,'#a4ffde')
+ }
+ end()
+}
+function drawSeal35(x,y,k,d,t,scale=1){
+ const badge=sprite('seal35/'+k+'/'+d,16,()=>{
+  const ink='#1a1627',h=d?'#95f8ef':'#ffda84',p='#fffbe1',s='#ca7552';
+  const path=a=>{poly(a,null,ink,4,false);poly(a,null,h,2,false)};
+  if(k===0){
+   path([0,-2,0,5,-3,5,3,5]);poly([-3,-5,3,-5,6,0,-6,0],'#5dd197',ink,1.5);
+   rect(-3,0,6,2,h);rect(-2,-4,3,1,p)
+  }else if(k===1){
+   box(-7,-5,14,10,2,h,ink,1.5);rect(-5,-3,10,5,ink);
+   for(const u of [-3,3])circle(u,0,1.6,p);rect(-3,3,6,1,s)
+  }else if(k===2){
+   poly([-6,1,0,-6,6,1],p,ink,1.7);poly([-7,-1,0,1,7,-1,4,5,-4,5],h,ink,1.6)
+  }else if(k===3){
+   poly([-6,-6,0,-3,6,-6,6,3,0,6,-6,3],'#453552',ink,1.6);
+   rect(-4,-1,3,3,h);rect(1,-1,3,3,h);rect(-1,3,2,2,p)
+  }else if(k===4){
+   path([1,-1,-5,5,-5,3]);circle(3,-3,4,h,ink,1.5);circle(3,-3,1.5,ink)
+  }else{
+   box(-4,-7,8,14,1,h,ink,1.4);for(let j=0;j<4;j++)rect(-3,-5+j*3,j%2?3:5,1,ink);
+   rect(1,d?3:-4,5,2,'#ff7354')
+  }
+ });
+ blit(badge,x,y+Math.sin(t*3),24*scale)
+}
+
+// A chapter only uses decisions from *earlier* chapters when rolling its
+// architecture. No input from wall-clock time, paint frames or reward RNG.
+const routeNames35=['夜读室','录音间','渡口','猫窝','背面的门','旧门框'];
+function weave35(run){
+ const f=run.floor,s=run.story;
+ if(!f||!s||!run.ed35)return '';
+ const decisions=(s.traces||[]).filter(z=>z.f<f&&(z.d>=0||z.pick>=0));
+ if(!decisions.length&&s.sign==='miss'&&!s.pins.slice(0,f).some(Boolean))return '';
+ const replies=decisions.map(z=>z.pair?'P'+z.pair.join('')+z.pick:[z.f,z.k,z.a,z.d,z.tool].join('')).join('.');
+ const attic=(s.vows35||[]).filter(v=>v.f<f).map(v=>[v.f,v.k,v.d,v.p,+v.early].join('')).join('.');
+ return [replies,attic,s.sign,seq(f).map(i=>s.pins[i]||0).join('.'),f>4?s.seat:''].join('/')
+}
+function chapter35(run){
+ if(run.geometry!==2)return makeFloor(run.seed,run.floor);
+ const key=weave35(run);
+ return dreamFloor(key?run.seed+'#'+key:run.seed,run.floor)
+}
+function conductor35(run,base){
+ if(!weave35(run))return base;
+ const s=run.story,first=s.traces.filter(z=>z.a===0&&z.d>=0&&z.f<run.floor);
+ if(!first.length)return base;
+ const lead=first[(run.floor-1)%first.length];
+ const votes=s.traces.filter(z=>z.f<run.floor&&z.d>=0&&z!==lead).reduce((q,z)=>q+z.k+1+z.d*3,0);
+ const chairs=(s.vows35||[]).filter(v=>v.f<run.floor).reduce((n,v)=>n+v.p,0);
+ return (base+1+lead.k+lead.d+votes+chairs)%4
+}
+// A new, optional leaf. If every wall is occupied a passage through the
+// object still connects the two rooms. The ordinary secret remains separate.
+function addAttic35(map,run,origin){
+ const first=map[origin],ref=run.map[origin].actor35,z=run.story.traces[ref];
+ const salt=run.seed+'/wall/'+run.floor+'/'+origin+'/'+z.k+z.d,random=rng(salt);
+ const q=[first],visited=new Set([origin]);
+ for(const u of q){
+  for(const j of shuffle(seq(4),random)){
+   const x=u.x+DX[j],y=u.y+DY[j];
+   if(map.some(r=>r.x===x&&r.y===y))continue;
+   const scenes=[
+    ['library','music','art','infirmary','abandoned','stairs'],
+    ['film','arcade','canteen','toys','fashion','market'],
+    ['terrace','bus','rooftop','garden','post','crossing'],
+    ['ferris','circus','bumper','horses','ticket','mirror'],
+    ['sleeper','station','dining','baggage','tunnel','coach'],
+    ['archives','gears','past','memory','repair','hours']
+   ];
+   const v={kind:'attic',id:map.length,x,y,doors:[-1,-1,-1,-1],wave:0,seen:true,clear:false,used:false,
+    layout:Math.floor(random()*12),scene:scenes[run.floor][z.k],deco:seedOf(salt),weather:z.d?'fog':'night',
+    actor35:ref,origin35:origin};
+   u.doors[j]=v.id;v.doors[(j+2)%4]=u.id;map.push(v);
+   return v
+  }
+  for(const n of u.doors)if(n>=0&&!visited.has(n)&&!['secret','boss'].includes(map[n].kind)){
+   q.push(map[n]);visited.add(n)
+  }
+ }
+}
+function restoredMap35(run){
+ const map=chapter35(run),src=run.map;
+ if(!Array.isArray(src))throw Error('map');
+ const marks=run.story?.traces||[],vows=run.story?.vows35||[];
+ if(!Array.isArray(vows)||vows.length>6||vows.some((v,i)=>!v||!Number.isInteger(v.f)||v.f<0||v.f>run.floor||
+    i>0&&vows[i-1].f>=v.f||![1,2].includes(v.p)||typeof v.early!=='boolean'||
+    !marks.some(z=>z.k===v.k&&z.d===v.d&&z.a===0&&z.f<=v.f)))throw Error('answers');
+ if(src.some(r=>!r||r.actor35!=null&&(!Number.isInteger(r.actor35)||marks[r.actor35]?.a!==0||!(marks[r.actor35]?.d>=0))||
+    r.path35!=null&&(!Number.isInteger(r.path35)||r.path35<0||r.path35>2)))throw Error('echo');
+ const annex=src.at(-1);
+ if(annex?.kind==='attic'){
+  const i=annex.origin35;
+  if(!Number.isInteger(i)||!['fight','gate'].includes(map[i]?.kind)||!src[i].lit35||!src[i].clear||
+     src[i].actor35==null||src[i].actor35!==annex.actor35||!addAttic35(map,run,i))throw Error('attic')
+ }
+ return map
+}
+function lead35(){
+ const list=g.story.traces||[],old=list.filter(z=>z.a===0&&z.d>=0);
+ if(!old.length)return -1;
+ const vow=vow35();
+ let slot=Math.max(0,g.floor-1);
+ if(c.kind==='boss'&&vow)return list.findIndex(z=>z.k===vow.k&&z.a===0&&z.d===vow.d);
+ if(c.kind==='gate'||c.kind==='fight'&&c.id!==1)slot+=1;
+ if(c.kind==='gate'&&g.story.sign==='erase')slot++;
+ if(c.kind==='boss'&&g.story.pins[g.floor]===2)slot++;
+ return list.indexOf(old[slot%old.length])
+}
+const annex35=()=>g.map.find(r=>r.kind==='attic');
+const vow35=()=>g.story.vows35?.find(v=>v.f===g.floor);
+function actor35(){
+ if(!c.scene||!['fight','gate','attic','boss'].includes(c.kind))return;
+ if(c.actor35==null){
+  const pick=lead35();if(pick<0||c.kind==='boss'&&c.clear)return;
+  c.actor35=pick
+ }
+ const z=g.story.traces[c.actor35],{k,d}=z,boon=vow35()?.p||0;
+ const from=c.kind==='attic',boss=c.kind==='boss';
+ const can=!boss&&!from&&(!annex35()||c.lit35);
+ const e=w.echo35={k,d,boon,lit:!!c.lit35,can,step:c.path35||0,hold:0,points:[],tool:tool34(k),onBeat:false};
+ if(from){e.x=X;e.y=Y;return}
+ const spec=tasks35[k*2+d],rand=rng('walk35/'+c.deco+'/'+k+'/'+d);
+ const pts=[-334,-224,329,245,-146,155].map(dx=>({x:X+dx,y:Y}));
+ pts.push({x:X,y:Y-134},{x:X,y:Y+131});
+ const opts=shuffle(pts,rand).filter(v=>g.floor||c.id!==1||v.x<734||v.x>937);
+ // The open cross is guaranteed by dreamBlocks. Keep a character's width
+ // clear of the register and put the first ring away from the entrance.
+ function cost(v,a){
+  let m=0;
+  if((c.weather==='rain'||['art','canteen','infirmary','garden'].includes(c.scene))&&!boss&&dist(v,{x:X+(c.deco%2?1:-1)*175,y:Y})<116)m+=3;
+  if(w.spots34.some(q=>dist(q,v)<106))m+=8;
+  if(Math.abs(v.y-Y)>90)m+=2;
+  if(a.length&&dist(v,a.at(-1))>460)m+=1;
+  if(!a.length&&Math.abs(v.x-X)<170)m+=2;
+  return m
+ }
+ for(let i=0;i<(can?spec[0]:1);i++){
+  const a=e.points;
+  const rank=opts.filter(v=>!a.some(b=>dist(v,b)<136)).sort((u,v)=>cost(u,a)-cost(v,a));
+  if(rank.length)a.push(rank[0])
+ }
+ e.step=clamp(e.step,0,e.points.length-1);
+ e.x=e.points[0].x;e.y=e.points[0].y;
+ if(c.visits===1){
+  const hint=can?spec[2]:boss?bossHint35(e):foeHint35(e);
+  storyWrite(roomTitle32()+'  ·  '+choiceName34(z)+'。'+hint+'。')
+ }
+}
+const tasks35=[
+ [1,1,'在灯下停留一秒','灯下的倒影先我一步拉开抽屉。'],
+ [1,.88,'在熄灭的灯旁站定','眼睛适应黑暗后，墙上多了一扇窗。'],
+ [2,0,'走过录音机，再接住回声','我说的是「到」，喇叭却喊了我的小名。'],
+ [1,1.2,'在录音机旁静听三声','最后一声是从墙里面敲的。'],
+ [2,0,'拾起纸船，送到岸边','水面以下，另一只船正顶着它。'],
+ [3,0,'沿着路标送纸船回家','终点的门牌写着昨天。'],
+ [3,0,'跟上三三的脚印','爪印在墙前拐了个直角，往上走。'],
+ [1,1,'在铃铛旁站定等猫','校猫从一面没有门的墙里钻了出来。'],
+ [2,0,'取下铜钥匙，再踩到锁眼','锁舌弹开了，响声从身后传来。'],
+ [1,.8,'在门边停下等人开门','门那边有人替我拧了半圈。'],
+ [3,0,'从矮到高踩过三道刻度','第三道刻度，和门楣刚好一样高。'],
+ [1,.9,'在低刻度旁站定','蹲下来才看见，墙下藏着一扇小门。']
+];
+function lightAttic35(persist=true){
+ const e=w.echo35;
+ if(!e?.can||!c.lit35||w.attacking||!c.clear||annex35())return;
+ const a=addAttic35(g.map,g,c.id);
+ if(!a)return;
+ storyWrite('夹层  ·  '+tasks35[sealIndex35(e)][3]+'「'+routeNames35[e.k]+'」出现了。');
+ w.echoText=tasks35[sealIndex35(e)][3];w.echoAt=w.t;
+ beep('combo');ring(e,100,gold,.68);
+ if(persist)checkpoint()
+}
+function tickEcho35(dt){
+ const e=w.echo35;if(!e)return;
+ if(c.kind==='boss'){
+  if(e.boon===2&&!e.spent&&w.attacking){
+   const b=w.foes.find(v=>v.kind==='boss'&&v.hp>0);
+   if(b&&b.hp<=.60*b.max){
+    e.spent=true;b.frozen=Math.max(b.frozen,2.2);b.charge=0;
+    for(const v of w.bad)if(dist(v,p)<182)v.dead=true;
+    ring(b,150,mint,.7);label(b,'他按住了时间',mint,true);beep('combo')
+   }
+  }
+  return
+ }
+ if(!e.can||e.lit||w.winDelay>=0&&!c.clear)return;
+ const q=e.points[e.step],spec=tasks35[sealIndex35(e)],r=e.tool?63:46;
+ if(!e.onBeat&&(dist(p,q)>r||e.d&&spec[1]&&(p.moving||p.dash>0)))return;
+ if(spec[1]){
+  let before=e.hold;e.hold=Math.min(1,e.hold+dt*(e.tool?1.7:1)/spec[1]);
+  if(e.k===1&&e.d&&Math.floor(before*3)!==Math.floor(e.hold*3)){beep('page');ring(q,55,sky)}
+  if(e.hold<1)return
+ }
+ e.onBeat=false;spark(q,mint,6);ring(q,57,mint);beep('page');
+ if(e.step+1<e.points.length){
+  e.step++;c.path35=e.step;
+  if(!w.attacking)checkpoint();
+  return
+ }
+ c.lit35=e.lit=true;c.liveSolve35=!!w.attacking;
+ if(w.attacking){
+  for(const t of w.foes)if(t.seal35!=null&&!t.big)t.frozen=Math.max(1.8,t.frozen);
+  for(const b of w.bad)if(dist(p,b)<134)b.dead=true;
+  label(p,'墙后有门了',mint,true)
+ }else lightAttic35()
+}
+function visit35(){
+ const a=annex35();
+ if(mode!=='play'||!a||w.attacking||c.id!==a.origin35||!c.lit35)return;
+ beep('door');enter(a.id,a.doors.findIndex(n=>n>=0))
+}
+const roomCopy35=[
+ ['窗帘上有两个人的影子。你关了门，另一个影子还在温习。','灯芯已经凉了。墙上却有一小块光，形状正好是你的手。','把光分给他','请他拉一次灯绳','他把灯移到走廊。我再也不用摸黑下楼。','整层楼的灯一起暗了一下。他趁机跑到我身边。'],
+ ['录音机里传来你刚才的声音。比原来多了一声很轻的笑。','那三下敲击有了下文。有人隔着桌板，一笔一画写你的姓。','给他留一面磁带','一起按下暂停','后来每次有人点名，我都听得见他先吸一口气。','我把最吵的那一秒剪了下来，夹进课本里。'],
+ ['纸船靠岸了。岸上有两串湿脚印，都穿着我今天的鞋。','你画的路通向一扇厨房的窗。两个饭盒，饭都还是热的。','把伞撑到他那边','把船系在岸边','伞太小了。我们又像小时候那样，一人淋湿一边肩膀。','迟到的河水停在脚边，给我们让出一条路。'],
+ ['「三三」在等你。它从校服里扒拉出一颗掉了很久的纽扣。','铃铛落在地上，自己往前滚了一小截。再往前，是他的一双鞋。','让三三钻进书包','让铃铛响一次','回到家，书包里多了一团暖烘烘的呼噜声。','铃一响，那双鞋终于肯从桌子底下走出来了。'],
+ ['教室的后门开着。值日表是反的，最后一排却刚好能读清。','钉子上挂着两把一样的钥匙，磨损的地方刚好相反。','把备用钥匙给他','一起反锁那扇门','以后哪怕晚一班车，也有人给我留门。','我们把追上来的脚步锁在门外，慢慢走了回去。'],
+ ['去年刻下的线忽然伸出墙面，成了一格刚好够他踩的台阶。','最矮的刻度后，藏着一张凳子。他说，坐下就不用仰着头了。','把台阶推给他','一起坐一会儿','我长高了。他踩上那一级，刚好够得到我的肩。','长大这件事，原来也可以停下来等一等。']
+];
+const roomArrival35=['教室后面的墙比昨天薄了一点。','货架尽头，夹着一张学生证。','邮差说这里一直有两户人家。','闭园以后，这里还亮着一盏灯。','车厢之间竟有一小块操场。','钟楼里藏着一间没有钟的屋子。'];
+const foundEnd35=()=>{const a=g.story.vows35||[];return a.length>=3&&new Set(a.map(v=>v.k)).size>=2};
+endings.push(['第七间教室','第六场梦尽头，还有一间教室。','最后一排的两个座位拼在一起。\n这一次，值日表上写的是「两人一组」。','在至少三章打开夹层并作答，找到至少两种不同旧物的夹层。']);
+endActions32.push('推开第七扇门');endReasons32.push('墙后有我们的座位');
+function answer35(i){
+ if(mode!=='attic35'||c.kind!=='attic'||c.used||vow35()||![1,2].includes(i))return;
+ const {k,d}=w.echo35,a=g.story.vows35??=[],had=foundEnd35();
+ a.push({f:g.floor,k,d,p:i,early:!!g.map[c.origin35].liveSolve35});
+ c.used=true;w.echo35.boon=i;
+ const t=roomCopy35[k];
+ storyWrite(routeNames35[k]+'  ·  '+chamberStory35(w.echo35));
+ storyWrite(t[1+i]+'。'+t[3+i]);
+ w.echoText=t[3+i];w.echoAt=w.t;beep('take');releasePanel();
+ if(foundEnd35()&&!had)toast('钟楼多了一种告别','「第七间教室」的门开了。','star',mint)
+}
+function finalLine35(){
+ const a=g.story.vows35,k=a.at(-1).k,v=a.find(v=>v.k!==k);
+ return routeNames35[v.k]+'的门开了。'+roomCopy35[k][3+a.at(-1).p]
+}
+
+// One marked member of the existing wave. Preserve the base enemy's life,
+// drops and every other cast. A story attack takes a turn, never an extra turn.
+const refrains35=[
+ ['扑灯蛾','会扑向台灯','扑灯蛾追光，避开灯前的扇面'],
+ ['躲光人','背着台灯逃跑','两束暗影分开，从正中穿过去'],
+ ['复读生','会学你移动','同一句话响两遍，等第二波过去'],
+ ['空拍客','走三步就停','默数三下，横移避开三次敲击'],
+ ['同桌船','沿你身侧漂流','纸船分两列，留出中间的河道'],
+ ['问路船','朝你身前拐弯','纸船向右绕弯，朝反方向闪开'],
+ ['三三的影子','三步一扑','三道爪印，躲进爪痕的缝隙'],
+ ['摇铃人','围着铃铛转','铃声传开时，留意停住的弹珠'],
+ ['看门人','退回门边','弹幕少了一齿，缺口正对你'],
+ ['红绳影','左右摇摆','钥匙荡回来，别贴着墙走'],
+ ['踮脚人','沿竖线靠近','刻度竖着升降，往左右走'],
+ ['桌下客','贴着横线移动','刻度横着展开，往上下走']
+];
+const sealIndex35=e=>e.k*2+e.d;
+function bossHint35(e=w?.echo35){return e?refrains35[sealIndex35(e)][2]:''}
+function foeHint35(e=w?.echo35){return e?refrains35[sealIndex35(e)].slice(0,2).join(''):''}
+function markWave35(t){
+ const e=w.echo35;
+ if(!e||!t)return;
+ t.seal35=sealIndex35(e);
+ if(!t.big)t.name=refrains35[t.seal35][0]
+}
+function sealPoint35(e){
+ return Number.isFinite(e.x)&&Number.isFinite(e.y)?e:{x:X,y:Y}
+}
+// Revert to ordinary navigation when furniture obscures the player or
+// after the opening move. An enemy cannot stay stranded behind a prop.
+function drift35(t,vx,vy){
+ let q=sealPoint35(w.echo35),a=dir(t,q),d=dist(t,q),u=t.age,b=t.side;
+ const go=(r,s=1)=>[Math.cos(r)*s,Math.sin(r)*s];
+ switch(t.seal35){
+ case 0:return go(a,d>60?1:0);
+ case 1:if(d<288)return go(a,-1);break;
+ case 2:if(p.moving)return go(p.move,.87);return go(t.angle,.33);
+ case 3:if(u%2.1>1.28)return [0,0];return go(t.angle+.46*Math.sin(u*7));
+ case 4:return go(t.angle+b*1.1,.78);
+ case 5:return go(dir(t,p.moving?polar(p,p.move,122):p),.95);
+ case 6:return go(t.angle+Math.sin(u*6)*.68,u%1.6<.85?.48:1.17);
+ case 7:return go(a+b*clamp(d/92,.22,1.85),.88);
+ case 8:return go(a,d>100?.87:0);
+ case 9:return go(t.angle+Math.sin(u*3)*1.45);
+ case 10:return [vx*.35,Math.sign(p.y-t.y)*.9];
+ case 11:return [Math.sign(p.x-t.x)*.9,vy*.35]
+ }
+ return [vx,vy]
+}
+// Use a single geometric description for the warning and the cast. All
+// directions are fixed at the start of the tell, even for staggered volleys.
+function refrain35(t){
+ const big=t.kind==='boss',h=big?t.phase:0,q=sealPoint35(w.echo35);
+ warning(t,'refrain35',(big?.87:.57)+(g.diff===0?.11:0));
+ const a=t.aim,v=(big?158:143)+g.floor*8+h*12;
+ const waves=t.rays35=[];
+ const add=(angle,n,gap,wait=0,type='dot',speed=1)=>waves.push({angle,n,gap,wait,type,v:v*speed});
+ switch(t.seal35){
+ case 0:{
+  const light=dist(t,q)>45?dir(t,q):a;
+  add(light,big?7+h:3,.23);
+  if(big)add(light,4,.38,.4,'leaf',.88);
+  break
+ }
+ case 1:for(let i of [-1,1])add(a+i*.89,big?5+h:2,.22,0,'dot',.96);break;
+ case 2:for(let i of [0,1])add(a,big?5+h:2,.28,.45*i,'leaf');break;
+ case 3:for(let i=0;i<3;i++)add(a,big?3+h:1,big?.36:0,.14+.24*i,'dot',1.04);break;
+ case 4:for(let i of [-1,1])add(a+i*.55,big?5+h:2,.105,i<0?0:.26,'leaf',.91);break;
+ case 5:add(a-.47,big?7+h:3,.23,0,'curve');if(big)add(a-.1,4,.26,.35,'curve',.9);break;
+ case 6:for(let i of [-1,0,1])add(a+i*.82,big?3+h:1,big?.13:0,.09*Math.abs(i),'leaf',1.06);break;
+ case 7:{let n=big?12+2*h:5;add(a,n,TAU/n,0,'tick',.88);break}
+ case 8:{let n=big?11+2*h:4;add(a+PI,n,TAU/(n+2),0,'dot',.93);break}
+ case 9:for(let i of [-1,1])add(a+i*.45,big?4+h:2,.23,i<0?0:.36,'ricochet',.89);break;
+ case 10:case 11:for(let i=0;i<2;i++)add((t.seal35===10?PI/2:0)+i*PI,big?5+h:2,.245,.15*i,'leaf');break
+ }
+}
+function releaseRefrain35(t){
+ for(let z of t.rays35){
+  let j=w.bad.length;
+  fan(t,z.angle,z.n,z.v,z.gap,z.type);
+  if(z.wait)for(;j<w.bad.length;j++)w.bad[j].delay=z.wait
+ }
+ t.rays35=null
+}
+function telegraph35(t){
+ const near=t.big?41:22,far=t.big?174:99,rise=1-t.warn/t.warnMax;
+ for(let z of t.rays35){
+  const n=z.n+(g.rule===2&&z.gap!==0?1:0);
+  for(let j=0;j<n;j++){
+   const a=z.angle+z.gap*(j-(n-1)/2),u=polar(t,a,near),v=polar(t,a,far);
+   line(u.x,u.y,v.x,v.y,z.wait?'#ffc3aa52':'#ff718c9a',2);
+   let m=polar(t,a,near+(far-near)*rise);
+   circle(m.x,m.y,3,z.wait?'#ffb99a':coral,ink)
+  }
+ }
+}
+function drawMarked35(t,y,size){
+ const boss=t.kind==='boss',x=t.x;
+ const yy=Math.max(T-7,y-size*.43-(boss?0:12));
+ drawSeal35(x+(t.warn>0?24:0),yy,Math.floor(t.seal35/2),t.seal35%2,w.t,boss?1.18:.92);
+ if(!boss&&t.age<2.1&&t.warn<=0)text(t.name,x,yy-19,15,gold,'center',650,fontCN,4)
+}
+
+function chamberName35(r){
+ const z=g.story.traces?.[r.actor35];
+ return z?routeNames35[z.k]:'夹层'
+}
+function doorline35(e){
+ if(!e||!e.can)return '';
+ if(e.lit)return w.attacking?'夹层已显形  ·  清场后从旧物进入':vow35()?'夹层已回应  ·  '+(e.boon===1?'梦主战多一次格挡':'梦主剩六成生命时停顿'):'点旧物进入「'+routeNames35[e.k]+'」';
+ const a=tasks35[sealIndex35(e)];
+ return a[2]+(a[0]>1?' '+e.step+'/'+a[0]:'')+(e.tool?'  ·  '+byId[e.tool].name+'帮忙':'')+(w.attacking?'':'  ·  也可点亮圈')
+}
+function drawTrail35(){
+ const e=w.echo35;if(!e)return;
+ if(c.kind==='attic'){
+  rect(L,T,R-L,B-T,'#19122547');
+  for(let i=0;i<21;i++){
+   const h=i/20,dir=c.deco%2?1:-1;
+   let y=Y-206+i*20,x=X+dir*(92+Math.sin(h*PI*2)*40);
+   ellipse(x+(i%2?9:-10),y,4,8,'#ffdf9966',null,0,.5*Math.cos(h*TAU))
+  }
+  light(X,Y-14,240,e.d?sky:gold,.27);
+  const a=g.story.vows35||[];
+  for(let [i,q] of a.entries())drawSeal35(X+54*(i-(a.length-1)/2),Y-152,q.k,q.d,clock,1.15);
+  return
+ }
+ if(e.can&&!e.lit){
+  const q=e.points[e.step],on=dist(p,q)<(e.tool?63:46),color=on?mint:'#ffda85',a=e.points[e.step-1];
+  if(a){
+   const n=Math.round(dist(a,q)/22);
+   for(let i=1;i<n;i++){
+    const r=(i+clock%1)/n;
+    if(r>.87||r<.12)continue;
+    const x=mix(a.x,q.x,r),y=mix(a.y,q.y,r);
+    if(e.k===3){ellipse(x,y+(i%2?6:-6),4,3,'#f8daa98b');circle(x+3,y+(i%2?1:-11),2,'#f8daa9aa')}
+    else circle(x,y,2,'#ffed9e9e')
+   }
+  }
+  const r=(e.tool?63:46)+2*Math.sin(clock*4);
+  circle(q.x,q.y,r,'#eed27522','#180f24b0',5);
+  circle(q.x,q.y,r,null,color,2);
+  if(e.hold)arcLine(q.x,q.y,r-4,-PI/2,-PI/2+TAU*e.hold,mint,5);
+  if(e.step){
+   if(e.k===5){for(let j=0;j<=e.step;j++)line(q.x-13,q.y+8-10*j,q.x+13,q.y+8-10*j,color,3)}
+   else drawSeal35(q.x,q.y,e.k,e.d,clock,1.18);
+   star(q.x,q.y-29,7+2*Math.sin(clock*4),color)
+  }
+ }
+ if(e.lit){
+  ellipse(e.x,e.y-7,59,19,'#8fe3cd40',mint,1.6);light(e.x,e.y-5,100,mint,.24)
+ }
+ if(!w.attacking||c.kind!=='boss')aftermark35(e);
+ drawProp35(e.x,e.y-3,e.k,e.d,e.lit,w.t,c.kind==='boss'?.86:1.02);
+}
+function touchTrail35(){
+ const e=w.echo35;
+ if(!e||!e.can||w.attacking||mode!=='play')return;
+ const q=e.lit?e:e.points[e.step];
+ const h=hit('walk35',q.x-46,q.y-64,92,112,()=>{
+  if(e.lit){visit35();return}
+  e.onBeat=true;tickEcho35(1/60)
+ },e.lit?'走进夹层':tasks35[sealIndex35(e)][2],true);
+ const caption=e.lit?'进入 · '+routeNames35[e.k]:e.step?'第 '+(e.step+1)+' 步':tales34[e.k].obj;
+ const x=q.x,y=q.y+57,width=caption.length*16+34;
+ box(x-width/2,y-14,width,29,7,h?'#474535':'#121926ef',e.lit?mint:gold,1.1);
+ text(caption,x,y,16,e.lit?mint:cream)
+}
+function drawAtticPick35(){
+ const e=w.echo35,col=e.d?sky:gold,name=c.used?'回到原处':routeNames35[e.k];
+ light(X,Y,132,col,.38);ellipse(X,Y+6,65,19,'#2c1e29c7',col,2);
+ drawProp35(X,Y,e.k,e.d,true,clock,1.72);
+ drawSeal35(X-88,Y-55,e.k,e.d,clock,1.28);
+ const label=(useTouch()?'点按':'F')+'  ·  '+name;
+ box(X-88,Y+42,176,38,8,'#101820ee',col,1.5);text(label,X,Y+61,18,col);
+ hit('pickup',X-94,Y-120,188,205,c.used?()=>warp(c.origin35):offerRoom,label,true)
+}
+function previousLine35(){
+ const list=g.story.vows35||[],prev=list.at(-1),e=w.echo35;
+ if(!prev){
+  if(g.map[c.origin35].liveSolve35)return '你还在躲闪，他已经从墙后伸出了手。';
+  if(g.story.sign==='here')return '他也听见了你替他答的那声「到」。';
+  if(g.story.sign==='erase')return '点名册上擦掉的名字，出现在门背后。';
+  return '他等到走廊彻底安静，才敢开这扇门。'
+ }
+ if(prev.k===e.k&&prev.f===g.floor-1)return prev.p===1?'上一次他护住了你。这次，他先伸出了手。':'上次停住的那一秒，他一直装在口袋里。';
+ return (prev.p===1?'他带来了':'他还记得')+['那一小块光','那段录音','纸船上的地址','校猫的名字','钥匙的齿痕','墙角的刻度'][prev.k]+'。'+['这次，灯下留着一把椅子。','录音机亮起一盏小红灯。','纸船已经等在脚边。','猫耳朵悄悄竖了起来。','锁舌往里缩了一点。','刻度旁多了个小小的勾。'][e.k]
+}
+function drawAttic35(){
+ const e=w.echo35,{k,d}=e,s=g.story,z=s.traces[c.actor35],co=stock32,a=roomCopy35[k];
+ darkroom32(g.floor,.27);
+ smallCap32('第 0'+(g.floor+1)+' 梦   /   '+chapters32[g.floor]+'   /   墙后的夹层',56,54);
+ filmBtn32('back',1041,27,180,51,'先回去',back,false,'',19);
+ line(56,96,1224,96,co.line,1);
+ const left=62,top=135;
+ ctx.save();ctx.translate(420,369);ctx.rotate(-.016);
+ rect(-357,-226,714,497,'#dbcfb7');rect(-348,-217,696,440,'#2d2318');
+ ctx.save();ctx.beginPath();ctx.rect(-344,-213,688,430);ctx.clip();
+ tracePhoto34(k,-344,-227,688,459);
+ if(d)rect(-344,-227,688,459,'#0b252f56');
+ ctx.restore();
+ text('03:03    /    '+chapters32[z.f]+'  ·  '+z.l,-319,244,18,graphite32,'left',550);
+ text('「'+choiceName34(z)+'」',320,244,18,oldInk32,'right',650);
+ rect(-68,-244,136,32,'#e8d4a9b9');
+ ctx.restore();
+ hit('inspect32',left,top,717,503,()=>openLens32('route/'+k),'查看旧物');
+ box(604,530,146,42,5,'#0b1118da',co.line,1);text('放大照片',677,551,18,co.milk);
+ const h=heard34(k);
+ if(h[1])text('后来   /   '+choiceName34(h[1]),61,671,18,co.mint,'left',550,fontCN,0,675);
+ const x=822;
+ smallCap32('他在这里等你',x,151);
+ serif32(routeNames35[k],x,212,44);
+ const y=269+noteLines32(chamberStory35(e),x,269,397,21,co.milk);
+ noteLines32(previousLine35(),x,y+10,396,19,co.mint);
+ line(x,465,1221,465,co.line,1);
+ text('这一章的梦主战',x,493,18,co.sand,'left',600);
+ filmBtn32('choice0',x,522,400,57,a[2],()=>answer35(1),false,'格挡一次',20);
+ filmBtn32('choice1',x,592,400,57,a[3],()=>answer35(2),false,'六成血时停顿',20)
+}
+function diaryVows35(){
+ const a=g.story.vows35||[],co=stock32;
+ darkroom32(g.floor,.24);
+ serif32('墙后的夹层',57,61,41);
+ const count=new Set(a.map(q=>q.k)).size;
+ text(foundEnd35()?'第七间教室已开门':('作答 '+Math.min(3,a.length)+'/3 章    ·    旧物 '+Math.min(2,count)+'/2 种'),328,64,19,co.mint,'left');
+ filmBtn32('back',1026,32,194,52,'回到手记',back,false,'',19);
+ for(let j=0;j<6;j++){
+  const v=a.find(z=>z.f===j),x=58+596*(j%2),y=121+172*Math.floor(j/2);
+  box(x,y,571,155,6,v?'#152127ef':'#15191e9e',co.line,1);
+  if(!v){
+   text('第 0'+(j+1)+' 梦    /    '+chapters32[j],x+28,y+49,20,co.faint,'left');
+   text(j===g.floor&&!c.clear&&c.kind==='boss'?'门关上了。':j<g.floor?'那一次，墙后静悄悄的。':j>g.floor?'还没走到这里。':'到旧物的金圈里走一走。',x+28,y+99,18,co.faint,'left');
+   continue
+  }
+  const r=roomCopy35[v.k];
+  tracePhoto34(v.k,x+15,y+20,163,108);
+  hit('vowPic'+j,x+15,y+20,163,108,()=>openLens32('route/'+v.k),'查看夹层物件');
+  text(chapters32[j]+'  /  '+routeNames35[v.k]+'  ·  '+(v.early?'战斗中':'清场后'),x+200,y+29,18,co.sand,'left');
+  text(r[v.p+1]+'   ·   '+(v.p===1?'格挡':'停顿'),x+200,y+67,21,co.milk,'left');
+  noteLines32(r[v.p+3],x+200,y+103,343,17,co.mint)
+ }
+ text('每章有一次机会。解开旧物后，清场，再点它走进夹层。',58,671,19,co.faint,'left')
+}
+// Little echoes of the player's second answer. These keep the main aisle
+// traversable and are painted as shadows and marks, never as solid blockers.
+function aftermark35(e){
+ const h=heard34(e.k),mid=h[1];if(!mid)return;
+ const side=e.x<X?1:-1;
+ const x=e.x+side*64,y=e.y-5,k=e.k,t=w.t,col='#ffe3a7',dim='#201921',r=mid.d;
+ ctx.save();ctx.globalAlpha*=.88;
+ if(r===2){
+  const iconName=byId[mid.tool].icon;
+  light(x,y-14,48,mint,.34);icon(iconName,x,y-17,34,mint);
+  star(x+12,y-34+Math.sin(t*3)*3,5,cream)
+ }else if(k===0&&mid.prev===0&&r===1){
+  // The empty seat the player asked for is waiting beside the light.
+  ellipse(x,y+5,25,6,'#14102583');
+  for(const i of [-1,1]){rect(x+i*11-2,y-30,5,34,dim);rect(x+i*11-1,y-28,2,31,'#c38953')}
+  box(x-17,y-37,34,13,2,'#a27043',dim,2);rect(x-15,y-34,29,2,'#efc380');
+  box(x-16,y-15,32,10,1,'#dd9962',dim,2);rect(x-13,y-13,26,3,col)
+ }else if(k===1){
+  for(let j=-4;j<=4;j++){
+   const h=3+8*Math.sin(j+t*4)**2;
+   rect(x+5*j,y-20-h,3,h*(r?1:2),mid.prev?sky:col)
+  }
+  if(r)line(x-20,y-5,x+20,y-36,cream,2)
+ }else if(k===2){
+  for(let j=-3;j<=3;j++)ellipse(x+4*j,y+3,12,3+Math.abs(j),'#5fa5b327');
+  if(!r){
+   for(let j=-3;j<=3;j++)box(x+7*j,y-10+Math.abs(j)*2,6,12,1,'#e2a868',dim,1)
+  }else icon('plane',x,y-14+Math.sin(t)*3,37,col,-.4)
+ }else if(k===3&&mid.prev===1&&r===1){
+  ellipse(x,y+1,20,6,dim);box(x-15,y-11,30,14,6,'#be634d',dim,2);
+  ellipse(x,y-9,16,6,'#552f29',col,2);
+  for(let j=0;j<7;j++)circle(x+4*j-12,y-10-Math.sin(j*3)*3,3,col)
+ }else if(k===4){
+  icon(r?'key':'bell',x,y-19+Math.sin(3*t)*2,32,col);
+  for(let j=0;j<3;j++)arcLine(x,y-19,19+5*j,-.7,.7,col,1)
+ }else if(k===5){
+  for(let j=0;j<5;j++)rect(x-20+j*8,y-6-j*6,8,4+j*6,r?'#80cac0':'#dbb677');
+  icon(r?'pen':'star',x+9,y-40,20,col)
+ }else{
+  for(let j=0;j<4;j++){
+   const xx=x+side*18*j,yy=y+(j%2?5:-6);
+   ellipse(xx,yy,k===3?4:6,3,'#f1d098a6');
+   if(k===3)for(let n=-1;n<=1;n++)circle(xx+side*6,yy+4*n,1.8,col)
+  }
+ }
+ ctx.restore()
+}
+function chamberStory35(e){
+ const h=heard34(e.k),last=h.at(-1),s=g.story;
+ const past=(s.vows35||[]).filter(v=>v.k===e.k&&v.f<g.floor);
+ if(!past.length)return roomCopy35[e.k][e.d];
+ if(last&&last.a>=1&&!past.some(v=>v.f>=last.f)){
+  if(last.d===2)return '那件'+byId[last.tool].name+'还在。他碰了碰它，问我能不能教他用。';
+  return '上次，我决定「'+choiceName34(last)+'」。'+resolution34(last)
+ }
+ return [ ['书桌搬到了门外。灯罩里，贴着一张从我家到他家的路线图。','整条街都熄了灯，只有窗上还印着两个一起写作业的影子。'],
+ ['磁带转到了背面。上次听不见的那个人问，今天还等我吗？','喇叭里传来一串脚步声。这回，我没有按下停止。'],
+ ['纸船又漂回来了。原来的折痕上，多了一道歪歪的返航线。','水退了。石头底下有一封没被沾湿的回信。'],
+ ['三三认得我了。它蹲在那件旧校服上，轻轻摇尾巴。','门口有两只食碗，一只装着从前的弹珠。'],
+ ['门上的锁眼变矮了。从那里望出去，我正站在门的这一边。','门后垂着一根红线。另一头，拴着进来以前的我。'],
+ ['去年和今年的刻度之间，夹着一片压平的秋叶。','这回谁也没踮脚。门框上有两道齐平的新刻痕。']
+ ][e.k][(past.length-1)%2]
+}
+
 function newRun(hero=0,diff=1,seed=keyOf(),weapon=heroes[hero].weapon,cycle=Math.min(3,profile.stats.wins),daily=''){
  let h=heroes[hero],hp=h.hp+[1,0,-1][diff];profile.stats.runs++;
  g={version:1,geometry:2,live:true,hero,diff,seed,daily,loop:0,startGun:weapon,weapon,floor:-1,room:0,map:[],items:[],combos:[],rule:-1,rules:[],notes:[],mirror:false,
@@ -4402,9 +5133,9 @@ function continueRun(daily=false){
  if(g.pending)restorePending();
 }
 function descend(){
- g.floor++;g.map=(g.geometry===2?dreamFloor:makeFloor)(g.seed,g.floor);g.rule=-1;g.rerolls=1;g.shell=g.hero===0;
+ g.floor++;g.ed35=1;g.map=chapter35(g);g.rule=-1;g.rerolls=1;g.shell=g.hero===0;
  let variant=Math.floor(rng('boss/'+g.seed+'/'+g.floor)()*4);
- g.boss=variant;
+ g.boss=conductor35(g,variant);
  if(g.floor){
  grantHeal(combo(37)?p.max:restHearts[g.diff]);if(combo(32))earn(6);
  g.cd=0;g.charge=0;
@@ -4419,6 +5150,7 @@ function give(id,silent=false){
  if(!byId[id]||has(id))return;
  g.items.push(id);remember('items',id);
  if(!silent&&g.story&&['home','echo','frost'].includes(id))storyWrite(({home:'纸飞机  ·  能帮我接住远一点的纸页，也能替我传信。',echo:'床头镜  ·  下次见到镜屋，记得带它去。',frost:'冰贴  ·  光圈里的字会显现得更快。'})[id]);
+ if(w?.echo35)w.echo35.tool=tool34(w.echo35.k);
  if(id==='heart'){extendLife();grantHeal(1)}
  if(id==='blanket')extendLife(2);
  if(id==='crown')p.hp=p.max=1;
@@ -4459,7 +5191,8 @@ function enter(id,from=-1,resume=false){
  intro:danger?(c.kind==='boss'?1.85:1):0,frozen:0,timeStop:0,pulses:0,seq:0,stat:{},drawn:0,roomTitle:1.9};
  bound(p,20,w.blocks);refreshBuild();mist=1;afterBell();terrainInit();
  if(!danger)c.clear=true;
- storyEnter(resume);placeFinds34();
+ storyEnter(resume);placeFinds34();actor35();
+ if(c.kind==='boss'&&danger&&w.echo35?.boon===1)p.shield++;
  w.photoIntro=!resume&&!!c.scene&&c.kind==='start'&&c.visits===1;
  w.photoTime=0;
  screen('play');
@@ -4540,6 +5273,7 @@ function shuffleRelics(){
 function offerRoom(){
  if(c.used){beep('page');return}
  switch(c.kind){
+ case 'attic':screen('attic35');break;
  case 'chest':reward('打开月光宝箱');break;
  case 'heal':screen('heal');break;
  case 'shop':openShop();break;
@@ -4610,7 +5344,7 @@ function victory(){
  }w.shots=[];w.bad=[];w.zones=[];w.queue=[];w.turrets=[];w.orbs=[];w.foes=[];p.dash=0;
  let boss=c.kind==='boss',elite=['elite','mirror','trial'].includes(c.kind);
  let money=(boss?8:elite?7:3+Math.floor(pickR()*3))+(has('coin')?2:0);
- c.perfect34=!w.damageTaken;storyClear();earn(money);g.clears++;profile.stats.rooms++;if(g.charge>0)g.charge--;if(combo(41))g.cd=0;
+ c.perfect34=!w.damageTaken;storyClear();lightAttic35(false);earn(money);g.clears++;profile.stats.rooms++;if(g.charge>0)g.charge--;if(combo(41))g.cd=0;
  if(w.damageTaken===0)profile.stats.perfect++;
  toast(w.missionSolved?'找回了线索':c.kind==='boss'?'梦主让开了门':'房间清空','月牙糖 +'+money+(w.damageTaken?'':'  ·  无伤'),'candy');beep(boss?'win':'clear');
  if(c.kind==='mirror')g.mirror=true;
@@ -5083,13 +5817,17 @@ function makeEnemy(kind,role,pos,rank=0){
 }
 function spawnWave(){
  w.wave++;
- if(c.kind==='boss'||c.kind==='mirror'){makeEnemy(c.kind,0,{x:X,y:Y-95});return}
+ if(c.kind==='boss'||c.kind==='mirror'){
+  let leader=makeEnemy(c.kind,0,{x:X,y:Y-95});
+  if(c.kind==='boss')markWave35(leader);
+  return
+ }
  let floor=g.floor,elite=w.wave===1&&c.kind==='elite';
  let num=Math.min(9,(c.id===1&&floor===0?3:4)+Math.floor(floor*.62)+(c.kind==='gate'?1:0)+(g.rule===7?1:0)+(g.diff===2?1:0));
  if(g.diff===1&&floor>=2)num=Math.min(9,num+1);
  if(elite)num=3+Math.floor(floor/2);
  if(g.diff===2&&!floor&&c.id===1)num=3;
- const roles=shuffle(seq(10),battleR);
+ const roles=shuffle(seq(10),battleR),beforeWave35=w.foes.length;
  for(let j=0;j<num;j++){
  let point,score=-1;
  for(let k=0;k<65;k++){
@@ -5102,6 +5840,7 @@ function spawnWave(){
  makeEnemy('elite',0,point,choose(ranks,battleR));
  }else makeEnemy('normal',c.id===1&&!floor?[0,1,2][j%3]:roles[j],point)
  }
+ if(w.echo35)markWave35(w.foes.slice(beforeWave35).find(t=>!t.big));
  ring({x:X,y:Y},80,lilac)
 }
 function hazard(x,y,r,wait,type,source){w.zones.push({kind:'hazard',x,y,r,t:wait,life:wait,type,source})}
@@ -5138,6 +5877,7 @@ function warning(t,cast,time=.54){
  if(cast==='charge'||cast==='ray'||t.big)beep('warn')
 }
 function normalCast(t){
+ if(t.seal35!=null&&t.attack%2===0){refrain35(t);return}
  let j=t.role,i=t.attack,f=g.floor;
  let types=['fan','charge','leap','spray','mine','ray','chase','spike','orb','nest'];
  let cast=types[j];
@@ -5164,6 +5904,7 @@ const alternateDecks=[
 function bigCast(t){
  let f=g.floor,v=g.boss,phase=t.hp/t.max<.3?2:t.hp/t.max<.65?1:0;
  if(phase>t.phase){t.phase=phase;ring(t,260,coral);spark(t,gold,18);label(t,['','梦境动摇','最后一刻'][phase],gold,true);beep('warn')}
+ if(t.kind==='boss'&&t.seal35!=null&&t.attack%4===0){refrain35(t);return}
  let cast;
  if(t.kind==='mirror')cast=['echo','leap','copy','fan'][t.attack%4];
  else if(t.kind==='elite'){
@@ -5196,6 +5937,7 @@ function castSpell(t){
   if(h===2)for(let i of [-2,-1,1,2])if(y+125*i>T&&y+125*i<B)hazard(x,y+i*125,47,1.33,'fall',t.name)
  }
  switch(t.cast){
+ case 'refrain35':releaseRefrain35(t);break;
  case 'fan':aimed(t,3+h,speed+24,.27);break;
  case 'charge':case 'cart':case 'train':
  t.charge=t.big?.68:.51;t.vx=Math.cos(a)*(t.big?742:610);t.vy=Math.sin(a)*(t.big?742:610);
@@ -5275,6 +6017,9 @@ function moveEnemy(t,dt){
  else if(!c.scene)for(let b of w.blocks){
  let d=dist(t,b);
  if(d<b.r+t.r+30&&Math.cos(dir(t,b)-a)>.55){vx+=Math.sin(dir(t,b))*t.side*1.25;vy-=Math.cos(dir(t,b))*t.side*1.25}
+ }
+ if(t.seal35!=null&&!t.big&&t.age<4.2&&turn==null&&t.warn<=0&&!(t.tired>0)){
+  [vx,vy]=drift35(t,vx,vy)
  }
  t.x+=vx*t.speed*dt;t.y+=vy*t.speed*dt
  }
@@ -5387,6 +6132,7 @@ function tick(dt,input){
  p.x+=Math.cos(p.move)*v;p.y+=Math.sin(p.move)*v;p.walk+=dt*14
  }
  bound(p,p.r,w.blocks);
+ tickEcho35(dt);
  if(w.attacking&&w.mission&&missionTick(dt))return;
  if(!w.attacking&&w.moveLock<=0){
  for(let i=0;i<4;i++){
@@ -5396,6 +6142,8 @@ function tick(dt,input){
  input.interact=false;door(i);return
  }
  }
+ if(input.interact&&c.kind==='attic'&&c.used){input.interact=false;warp(c.origin35);return}
+ if(input.interact&&c.lit35&&w.echo35&&dist(p,w.echo35)<91){input.interact=false;visit35();return}
  if(input.interact&&hasAnchor32()){input.interact=false;openAnchor32();return}
  if(input.interact&&!g.floor&&c.scene){
   if(hasRegister()){input.interact=false;openRegister();return}
@@ -5835,6 +6583,7 @@ function drawFoe(t){
  let size=boss?155:shadow?91:t.r*2.94;
  blit(img,t.x,y,size,Math.cos(t.angle)<0);ctx.globalAlpha=1;
  if(t.guard>0)circle(t.x,y,t.r*1.3,'#89fdec3a',mint);
+ if(t.seal35!=null)drawMarked35(t,y,size);
  if(warning&&t.cast!=='leap'){let yy=y-size*.43;circle(t.x,yy,10,coral,ink);text('!',t.x,yy+1,15,ink,'center',900)}
  if(!boss&&(t.hp<t.max||t.big)){let d=t.big?67:40;box(t.x-d/2,t.y+t.r+2,d,6,2,ink);rect(t.x-d/2+1,t.y+t.r+3,(d-2)*t.hp/t.max,4,t.big?gold:coral)}
  if(t.tired>0)for(let j=0;j<3;j++)star(t.x+Math.cos(t.age*4+j*2.1)*23,y-size*.34+Math.sin(t.age*4+j*2.1)*5,5,gold)
@@ -5871,6 +6620,7 @@ function drawDoors(){
  let n=c.doors[i];if(n<0)continue;
  let pos=doorPos(i),room=g.map[n],locked=w.attacking,[name,symbol,col]=roomData[room.kind],front=room.clear;
  let x=pos.x+DX[i]*(i===0?41:26),y=pos.y+DY[i]*(i===0?43:26);
+ if(room.kind==='attic')name=chamberName35(room);
  if(!canSee(n)){
  if(!locked){
  let a=clock*2;star(pos.x,pos.y,7+Math.sin(a)*2,mint);star(pos.x+12,pos.y-9,4,cream);
@@ -5966,7 +6716,7 @@ function drawRoomBase(){
  for(let j=0;j<12;j++){let a=j*PI/6+clock*.05;star(X+149*Math.cos(a),Y+21+68*Math.sin(a),j%3?4:8,co)}
  }
  drawDoors();
- if(!w.attacking&&c.kind!=='start'&&!c.used)drawPickup()
+ if(!w.attacking&&c.kind!=='start'&&!c.used&&c.kind!=='attic')drawPickup()
 }
 function drawPickup(){
  let [label,ic,col]=roomData[c.kind];
@@ -5978,6 +6728,7 @@ function drawPickup(){
 }
 const attackNotes={rollCall:'点名 · 离开座位这一排',ray:'直线光束',charge:'冲撞',leap:'落地震波',bell:'两次钟声',paper:'飞散试卷',train:'列车进站',cart:'购物车冲刺',whale:'俯冲',time:'停顿后继续',row:'排弹 · 找到空隙',midnight:'三重钟声',laserGrid:'横排落点',rail:'双排来车',station:'站台落点',rain:'阵雨',checkout:'收银通道',mirror:'镜面散射',copy:'模仿射击',spiral:'旋转散射',wind:'回旋风',frozen:'延时弹环',carousel:'旋转木马'};
 function drawTelegraphs(){
+ for(let t of w.foes)if(t.warn>0&&t.cast==='refrain35')telegraph35(t);
  for(let z of w.zones){
  let f=1-z.t/z.life,n=z.kind==='hazard',col=n?coral:z.kind==='mine'?gold:z.type==='poison'?mint:z.type==='fire'?'#ffa575':sky;
  if(z.kind==='field'){
@@ -6044,6 +6795,7 @@ function drawArena(){
  ctx.save();let j=config.shake*w.shake;if(j)ctx.translate((Math.random()-.5)*j,(Math.random()-.5)*j);
  drawRoomBase();fadeDust();surfaceArt();
  for(let b of w.blocks)if(b.soft)obstacle(b);
+ drawTrail35();if(c.kind==='attic')drawAtticPick35();
  if(w.mission)missionDraw();
  ctx.save();ctx.beginPath();ctx.rect(L-10,T-12,R-L+20,B-T+20);ctx.clip();
  drawTelegraphs();
@@ -6281,10 +7033,12 @@ function drawMap(inner=false,x=0,y=0){
  box(u.x-9,u.y-5,18,10,2,here?gold:last?'#645d87':r.visited?'#c5bddb':col,here?cream:ink,here?1.6:1);
  if(here)circle(u.x,u.y,2.3,ink)
  }else{
+ if(r.kind==='attic')label=chamberName35(r);
  if(r.kind==='fight'&&r.scene)label=dreamLabels[r.scene]; let hot=!w.attacking&&r.clear&&!here&&hit('warp'+r.id,u.x-48,u.y-31,96,62,()=>warp(r.id),'前往'+label);
  box(u.x-47,u.y-30,94,60,11,here?'#73536c':last?'#27223d':'#372955',here||hot?gold:col,here?3:1.6);
  icon(k,u.x,u.y-9,30,last?muted:col);
  text(here?'你在这里':label,u.x,u.y+15,15,here?gold:last?muted:cream,'center',600,fontCN,0,87);
+ if(r.actor35!=null){const mark=g.story.traces[r.actor35];drawSeal35(u.x+31,u.y+6,mark.k,mark.d,clock,.68)}
  if(r.visited&&remaining34(r))star(u.x-31,u.y-15,8,gold);
  if(r.pin32&&!r.visited)star(u.x+31,u.y-16,7,gold);
  if(r.clear&&!here)text('✓',u.x+33,u.y-16,15,mint)
@@ -6296,6 +7050,8 @@ function mapScreen(){
  banner(floors[g.floor][0],novelGoal()+'    /    '+(w.attacking?'战斗结束后可以传送':'金色微光表示旧物未查，点房间返回'));
  drawMap(false,X,368);
  let ruleTxt=g.rule>=0?'本层规则 · '+commonRules[g.rule][0]+'   '+commonRules[g.rule][1]:'本层尚未接受梦境规则';
+ const a=annex35();
+ if(a)text(chamberName35(a)+(a.used?'  ·  '+(vow35()?.p===1?'本章梦主战格挡一次':'本章梦主剩六成生命时停顿'):'  ·  去'+dreamLabels[g.map[a.origin35].scene]+'点旧物进入'),X,181,17,gold);
  text(ruleTxt,X,566,18,lilac);
  btn('back',515,596,250,47,'收起地图',back,{main:true})
 }
@@ -6319,6 +7075,7 @@ function hud(){
  if(!boss){
  let name=roomData[c.kind][0];
  let rname=c.scene&&['fight','start','gate','elite','trial','boss'].includes(c.kind)?dreamLabels[c.scene]:c.kind==='start'?floors[g.floor][1]:c.kind==='secret'?floors[g.floor][6]:name;
+ if(c.kind==='attic')rname=chamberName35(c);
  let label=(g.daily?'每日 ':g.loop?'∞ '+(g.loop+1)+' / ':'第 ')+(g.floor+1)+' 梦  ·  '+rname;
  box(X-120,15,240,41,13,'#19102edd','#c4a2bf',1.4);
  text(label,X,36,18,cream,'center',600,fontCN,0,220);
@@ -6329,7 +7086,7 @@ function hud(){
  let xx=X-158,yy=54;box(xx,yy,352,10,6,'#4f2a55');box(xx,yy,352*clamp(boss.hp/boss.max,0,1),10,5,coral);
  for(let j of [.30,.65])rect(xx+352*j,yy,2,10,ink)
  if(boss.warn>0||boss.tired>.3){
- let recovery=boss.warn<=0,tip=recovery?'喘息 · 反击':attackNotes[boss.cast]||'蓄力中';
+ let recovery=boss.warn<=0,tip=recovery?'喘息 · 反击':boss.cast==='refrain35'?bossHint35():attackNotes[boss.cast]||'蓄力中';
  let width=tip.length*16+36;
  box(X-width/2,78,width,27,8,'#17132bf2');text(tip,X,91,16,recovery?mint:gold)
  }
@@ -6350,7 +7107,7 @@ function hud(){
  text(useTouch()?'左侧滑动移动    ·    右侧滑动瞄准    ·    点击闪避':'WASD 移动    ·    鼠标左键瞄准    ·    空格闪避',X,531,18,cream);
  text((useTouch()?'点微光查看旧物':'点微光或按 R 调查')+'    ·    点门牌出发    ·    '+(config.auto?'自动射击已开启':'手动射击'),X,559,17,gold)
  }
- }else if(!w.attacking&&config.guide&&g.floor===0&&g.clears<=1&&profile.stats.rooms<=1){
+ }else if(!w.attacking&&c.kind!=='attic'&&config.guide&&g.floor===0&&g.clears<=1&&profile.stats.rooms<=1){
  box(X-252,584,504,39,12,'#18112edb');text(hasRegister()?'先点右边的点名册，或选择一扇门探索':'选择一扇门探索   ·   点击右上角地图查看路线',X,604,17,cream)
  }
  storyHud();drawSchoolNote();dreamWhisper();
@@ -6372,8 +7129,12 @@ function hud(){
  pool.forEach((id,i)=>icon(byId[id].icon,x+37*i,684,34,tierColor(byId[id].tier)));
  hit('bag',x-23,661,pool.length*37+9,48,pause,'查看道具',true)
  }
- drawFinds34();
- if(w.intro>0&&boss){veil(.41);text('第 '+(g.floor+1)+' 梦    /    '+bossTitles[g.floor],X,277,19,gold);titleText(boss.name,X,351,67,cream);divider(X,415,330);text(novelMotive(),X,465,23,gold,'center',650,fontCN,4,900)}
+ touchTrail35();drawFinds34();
+ if(w.intro>0&&boss){veil(.41);text('第 '+(g.floor+1)+' 梦    /    '+bossTitles[g.floor],X,277,19,gold);titleText(boss.name,X,351,67,cream);divider(X,415,330);text(novelMotive(),X,465,23,gold,'center',650,fontCN,4,900);
+ if(w.echo35){const e=w.echo35;
+  storyStrip('「'+choiceName34(g.story.traces[c.actor35])+'」 · '+bossHint35(),523,mint);
+  if(e.boon)storyStrip(e.boon===1?'他会为你挡下一击':'梦主剩六成生命时，他会按住时间',570,gold,17)
+ }}
  if(mode==='play'&&!useTouch()&&mouseDown&&my>T&&my<B){circle(mx,my,11,null,cream);star(mx,my,3,gold)}
 }
 function drawTouch(){
@@ -6488,6 +7249,8 @@ function prompts(){
  case 'scene34':showScene34();break;
  case 'find34':drawFind34();break;
  case 'cabinet34':drawCabinet34();break;
+ case 'attic35':drawAttic35();break;
+ case 'vows35':diaryVows35();break;
  case 'story32':drawBook32();break;
  case 'anchor32':drawAnchorMenu();break;
  case 'rollCall32':drawRegister();break;
@@ -6653,7 +7416,7 @@ function drawUI(dt){
  else if(mode==='setup')drawSetup();
  else if(mode==='report')report();
  else{
- const board=['scene34','find34','cabinet34','lightbox32','bag32','rollCall32','anchor32','chapter','ending','endChoice','story32','letter'].includes(mode)||mode==='detail'&&diaryDetail?.note32!=null;
+ const board=['attic35','vows35','scene34','find34','cabinet34','lightbox32','bag32','rollCall32','anchor32','chapter','ending','endChoice','story32','letter'].includes(mode)||mode==='detail'&&diaryDetail?.note32!=null;
  if(board)capture=true;
  else if(live){capture=mode==='play';drawArena();hud();capture=true;if(mode!=='play')veil(.71)}
  else if(mode!=='ending'){night();veil()}
@@ -6810,7 +7573,7 @@ function verified(source){
  if(run.daily?run!==source.dailyLast||typeof run.daily!=='string'||!/^\d{8}$/.test(run.daily)||run.seed!=='D'+run.daily||run.loop:run===source.dailyLast)throw Error('day');
  if(run.version!==1||!run.live||!n(run.floor)||run.floor>=6||!n(run.hero)||run.hero>=12||!n(run.weapon)||run.weapon>=25||![0,1,2].includes(run.diff)||!run.player||!Number.isFinite(run.player.hp)||run.player.hp<=0||run.player.hp>16)throw Error('run');
  if(!/^[A-Z0-9_-]{1,12}$/.test(run.seed)||!run.loot||!Array.isArray(run.items)||run.items.length>relics.length||run.items.some(x=>!Object.hasOwn(byId,x))||!Array.isArray(run.combos)||run.combos.some(i=>!n(i)||!combos[i]))throw Error('items');
- let base=(run.geometry===2?dreamFloor:makeFloor)(run.seed,run.floor);if(!Array.isArray(run.map)||run.map.length!==base.length||!n(run.room)||!base[run.room]||!base.every((cell,i)=>(run.geometry!==2||(cell.scene===run.map[i].scene&&cell.deco===run.map[i].deco&&cell.layout===run.map[i].layout&&
+ let base=restoredMap35(run);if(!Array.isArray(run.map)||run.map.length!==base.length||!n(run.room)||!base[run.room]||!base.every((cell,i)=>(run.geometry!==2||(cell.scene===run.map[i].scene&&cell.deco===run.map[i].deco&&cell.layout===run.map[i].layout&&
  (!run.map[i].removed||Array.isArray(run.map[i].removed)&&run.map[i].removed.length<90&&run.map[i].removed.every(n))))&&cell.kind===run.map[i].kind&&cell.id===run.map[i].id&&cell.doors.join()===run.map[i].doors.join()&&cell.x===run.map[i].x&&cell.y===run.map[i].y))throw Error('map');
  if(run.pending){
  let {kind,data}=run.pending;
@@ -6891,6 +7654,8 @@ function back(){
  let m=mode,opt=panel;beep('page');
  if(m==='title')return;
  if(m==='play'){pause();return}
+ if(m==='vows35'){screen('cabinet34',panel.prior);return}
+ if(m==='attic35'){if(dist(p,{x:X,y:Y})<64)p.y=Y+94;releasePanel();return}
  if(m==='map'){screen(opt?.origin||'play');return}
  if(m==='pause'||m==='confirmBoss'){screen('play');return}
  if(m==='settings'){screen(opt.origin);return}
@@ -7033,7 +7798,7 @@ function keyboard(code){
  let a=targets.filter(t=>!t.game);focusId=a[(a.findIndex(t=>t.id===focusId)+1)%a.length]?.id;mx=my=-1;return
  }
  if(['Enter','Space'].includes(code)){
- let def={find34:'back',cabinet34:'back',scene34:'back',bag32:'back',lightbox32:'back',story32:'back',anchor32:'back',endChoice:'yes',shelfCrown:'no',rollCall32:'back',cloud:'back',cloudUp:'no',cloudDown:'no',daily:profile.dailyLast?'resumeDaily':'startDaily',dailyReplace:'no',title:profile.last?'continue':'start',setup:'sleep',pause:'resume',map:'back',shop:'leave',chapter:'next',letter:'read',report:'again',ending:'report',help:'ok',settings:'back',detail:'back',confirmBoss:'yes',loot:'choice0',keepsake:'choice0',active:'choice0',weapon:'choice0'};
+ let def={vows35:'back',attic35:'back',find34:'back',cabinet34:'back',scene34:'back',bag32:'back',lightbox32:'back',story32:'back',anchor32:'back',endChoice:'yes',shelfCrown:'no',rollCall32:'back',cloud:'back',cloudUp:'no',cloudDown:'no',daily:profile.dailyLast?'resumeDaily':'startDaily',dailyReplace:'no',title:profile.last?'continue':'start',setup:'sleep',pause:'resume',map:'back',shop:'leave',chapter:'next',letter:'read',report:'again',ending:'report',help:'ok',settings:'back',detail:'back',confirmBoss:'yes',loot:'choice0',keepsake:'choice0',active:'choice0',weapon:'choice0'};
  let t=targets.find(z=>z.id===(focusId||def[mode]));if(t)runTarget(t);else nav(0,1);return
  }
  if(['ArrowUp','KeyW'].includes(code))nav(0,-1);
@@ -7121,7 +7886,7 @@ function modeSwitch(next){
  if(next!=='play'&&w)w.photoIntro=false;
  if(next==='title'){g=null;c=null;w=null;p=null;mist=0;notifications=[]}
  if(next==='play'&&w&&w.attacking)w.moveLock=.18;
- canvas.setAttribute('aria-label','梦境失控 · '+({title:'标题画面',setup:'选择角色与武器',play:'游戏中，按 Esc 暂停',pause:'暂停菜单',anchor32:'查看本章物证',story32:'本局线索',find34:'调查线索',cabinet34:'探索手记',scene34:'查看现场',bag32:'书包的纸条',lightbox32:'放大查看',chapter:'本章回忆',letter:'隐室的信',rollCall32:'点名册',endChoice:'选择告别方式',ending:'梦境结局',loot:'选择道具',diary:'梦境日记',report:'本局结算'}[next]||'菜单'))
+ canvas.setAttribute('aria-label','梦境失控 · '+({title:'标题画面',setup:'选择角色与武器',play:'游戏中，按 Esc 暂停',pause:'暂停菜单',anchor32:'查看本章物证',story32:'本局线索',find34:'调查线索',cabinet34:'探索手记',attic35:'墙后的夹层',vows35:'夹层手记',scene34:'查看现场',bag32:'书包的纸条',lightbox32:'放大查看',chapter:'本章回忆',letter:'隐室的信',rollCall32:'点名册',endChoice:'选择告别方式',ending:'梦境结局',loot:'选择道具',diary:'梦境日记',report:'本局结算'}[next]||'菜单'))
 }
 hooks={save:storeGame,sound:sfx,music:switchMusic,mode:modeSwitch,toast:announce,end:()=>{}};
 let prior=0,acc=0,stepSize=1/60,nextPaint=0,paintMode='';

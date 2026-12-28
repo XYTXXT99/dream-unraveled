@@ -1,6 +1,7 @@
 // Run from a checkout with Node 22+ using node tests/balance.cjs.
 // Defaults: ORDINARY mode, HERO=0, STYLE=casual, N=400 seeds from OFF=8000,
 // DIFF=0,1,2. Optional VERBOSE=1 prints the chapters cleared per attempt.
+// WALL=1 follows both opening clues per chapter. WALL=2 also solves the wall room.
 // This executes the released game's simulation in memory, with audio, graphics,
 // network and persistence disabled. No game data or player account is accessed.
 // Door traversal and menu choices are scripted. Combat uses normal game inputs.
@@ -14,6 +15,7 @@ const document={querySelector:byId,getElementById:byId,addEventListener:stub,bod
 const test=String.raw`
 // Path planning knows map connections. Movement and combat use only fixed-step normal player inputs.
 const kindBot=process.env.STYLE?.split(',')||['casual'],heroBot=Number(process.env.HERO||0),nBot=Number(process.env.N||400);
+const wall=Number(process.env.WALL||0);
 const race=process.env.ROUTE==='rush';
 function walkBot(i,style){
  let at=nearest(p);if(!at)return idleInput();
@@ -80,6 +82,14 @@ function journey(seed,d,style){
  let stats=[];
  for(let f=0;f<6&&g.live;f++){
   assert.equal(g.floor,f);assert.equal(c.kind,'start')
+  if(wall){
+   w.photoIntro=false;
+   for(let i=0;i<2;i++){
+    openFind34(i);
+    if(askable34(g.story.traces[panel.idx]))chooseFind34((f+i+seedOf(seed))%2);
+    else back()
+   }
+  }
   const row={f:f+1,entry:p.hp,boss:0,battles:0,items:0,damage:0,win:false},startHits=g.hit;stats.push(row)
   for(let goal of race?['boss']:['chest','shop','heal','boss']){
    if(goal==='heal'&&p.hp===p.max)continue;
@@ -94,6 +104,15 @@ function journey(seed,d,style){
     }
     if(mode==='play'&&!c.used&&c.kind!=='start')offerRoom();
     dialogBot();
+    if(wall===2&&mode==='play'&&w.echo35?.can&&!vow35()){
+     const origin=c.id;
+     for(let i=0;i<3&&!c.lit35;i++){
+      w.echo35.onBeat=true;
+      for(let j=0;j<90&&w.echo35.onBeat;j++)tickEcho35(1/60)
+     }
+     assert(c.lit35);visit35();assert.equal(c.kind,'attic');
+     offerRoom();answer35(1+(f+seedOf(seed))%2);warp(origin)
+    }
     if(!g.live||g.floor!==f)break
    }
    if(!g.live||g.floor!==f)break
@@ -110,7 +129,7 @@ for(let style of kindBot)for(let d of (process.env.DIFF||'0,1,2').split(',').map
   if(process.env.VERBOSE)console.log(seed,d,JSON.stringify(r))
  }
  let rows=seq(6).map(i=>runs.map(x=>x.stats[i]).filter(Boolean));
- console.log(JSON.stringify({style,d,race,total:runs.length,won:runs.filter(r=>r.won).length,pass:rows.map(a=>a.filter(x=>x.win).length),lossFloorHP:rows.map(a=>javg(a,'damage')),bossSec:rows.map(a=>javg(a.filter(v=>v.boss),'boss')),avgItems:rows.map(a=>javg(a,'items')),winCombatSec:javg(runs.filter(x=>x.won),'sec'),hit:javg(runs,'hits')}))
+ console.log(JSON.stringify({style,d,race,wall,total:runs.length,won:runs.filter(r=>r.won).length,pass:rows.map(a=>a.filter(x=>x.win).length),lossFloorHP:rows.map(a=>javg(a,'damage')),bossSec:rows.map(a=>javg(a.filter(v=>v.boss),'boss')),avgItems:rows.map(a=>javg(a,'items')),winCombatSec:javg(runs.filter(x=>x.won),'sec'),hit:javg(runs,'hits')}))
 }
 `
 new Function("window","document","location","navigator","localStorage","sessionStorage","assert",code.slice(0,anchor)+'\nhooks={save(){},sound(){},music(){},mode(){},toast(){},end(){}};\n'+test+'\n})();')({addEventListener:stub},document,{protocol:"test:"},{},storage,storage,assert)

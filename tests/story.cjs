@@ -131,7 +131,14 @@ const test=String.raw`
    }
   }
  }
- assert.equal(seen.size,47);assert.equal(acts.size,Object.keys(roomData).length);
+ // The wall room does not exist until the player has solved the object.
+ newRun(0,0,'EXPLORE034');w.photoIntro=false;openFind34(0);chooseFind34(0);
+ enter(1);victory();releasePanel();
+ p.x=w.echo35.x;p.y=w.echo35.y;
+ for(let i=0;i<65;i++)tick(1/60,idleInput());
+ visit35();assert.equal(c.kind,'attic');acts.add(c.kind);
+ check(novelScene(),21);check(novelTask(),18);
+ assert.equal(seen.size,47);assert.deepEqual([...acts].sort(),Object.keys(roomData).sort());
  assert.equal(proofs.size,24);assert.equal(talks.size,24);
  console.log('Novel checks',total,'scenes',seen.size,'activities',acts.size,'bosses',proofs.size)
 }
