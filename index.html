@@ -10,10 +10,10 @@
 <link data-online rel="icon" href="./icon.png">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{position:fixed;inset:0;margin:0;overflow:hidden;background:#0a0717;color:#ffe6bb;font:18px/1.5 "Microsoft YaHei",sans-serif;overscroll-behavior:none}#stage{width:100%;height:100%;display:grid;place-items:center;background:#0c0719;user-select:none;touch-action:none}canvas{outline:none;display:block;width:min(100vw,177.77777778vh);height:min(100vh,56.25vw);aspect-ratio:16/9}#status,#seedForm{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;padding:1em}#status{font-size:min(22px,4vw)}#seedForm{width:min(420px,93vw);background:#302143;border:2px solid #bd95be;box-shadow:0 0 0 110vmax #090623c9;border-radius:22px;padding:1.6em 1.1em;color:#fff7df}button,input{font:inherit;border-radius:10px;padding:.5em 1em;border:1px solid #957baf;color:#fff0cd;background:#382c5a}#seedForm input{display:block;width:95%;margin:16px auto;border:1px solid #ffdb96;background:#170e2a;text-align:center}button{cursor:pointer;margin:0 5px}button[type=submit]{background:#ffcf76;color:#372145}#rotate{display:none}@media(orientation:portrait) and (max-width:1000px){#rotate{display:block;position:absolute;top:10%;width:100%;text-align:center;color:#faddb4;font-size:17px;pointer-events:none}}
-@font-face{font-family:DreamGate;src:url("./assets/dream.woff2?v=0.9.7") format("woff2");font-display:swap}
+@font-face{font-family:DreamGate;src:url("./assets/dream.woff2?v=0.9.8") format("woff2");font-display:swap}
 body.wait #stage,body:not(.wait) #gate{display:none}
 #gate{position:fixed;inset:0;overflow:auto;overscroll-behavior:contain;background:#100826;color:#fff0dc;isolation:isolate;-webkit-overflow-scrolling:touch}
-#gate:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(90deg,#0f072bef 0%,#150a28a8 33%,transparent 63%),url("./assets/title.webp?v=0.9.7") center 47%/cover no-repeat}
+#gate:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(90deg,#0f072bef 0%,#150a28a8 33%,transparent 63%),url("./assets/title.webp?v=0.9.8") center 47%/cover no-repeat}
 #gate .entry{min-height:100%;width:50%;max-width:900px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px max(22px,env(safe-area-inset-left))}
 #gate h1{font:400 clamp(54px,6.6vw,102px)/1.24 DreamGate,"Microsoft YaHei",sans-serif;text-align:center;letter-spacing:.04em;margin:0;transform:rotate(-3deg);text-shadow:0 4px #92466d,0 8px 16px #170929;color:#fff0cd}
 #gate h1 span{color:#ffd476}
@@ -32,7 +32,7 @@ body.wait #stage,body:not(.wait) #gate{display:none}
 #gate .err{color:#ffacbb;font-size:15px}
 #gate .err:empty{display:none}
 @media(max-aspect-ratio: 1/1){
- #gate:before{background:linear-gradient(0deg,#110926 42%,transparent 75%),url("./assets/title.webp?v=0.9.7") 84% top/auto 62% no-repeat}
+ #gate:before{background:linear-gradient(0deg,#110926 42%,transparent 75%),url("./assets/title.webp?v=0.9.8") 84% top/auto 62% no-repeat}
  #gate .entry{width:100%;padding-top:max(168px,30svh);padding-bottom:max(24px,env(safe-area-inset-bottom));justify-content:flex-end}
  #gate h1{font-size:clamp(50px,14vw,76px)}
  #gate form{gap:12px}
@@ -59,7 +59,7 @@ body.wait #stage,body:not(.wait) #gate{display:none}
 <p class="err" role="alert" id="playerError"></p>
 <button id="logIn" type="submit">登录入梦</button>
 <button type="button" id="tryGame">游客试玩</button>
-<p>存档按账号分开，保存在当前浏览器</p>
+<p>本机自动存档 · 登录后可手动备份到云端</p>
 </form></div>
 </section>
 <main id="stage">
@@ -72,7 +72,7 @@ body.wait #stage,body:not(.wait) #gate{display:none}
 <script>
 (()=>{
 "use strict";
-const VERSION="0.9.7";
+const VERSION="0.9.8";
 const embedded=null;
 'use strict';
 // Simulation runs on a fixed 60 Hz clock. Cosmetic randomness never touches a run.
@@ -562,7 +562,7 @@ function beep(key){hooks.sound(key)}
 function toast(title,desc='',icon='star',color=gold){hooks.toast({title,desc,icon,color})}
 function screen(next,data=null){mode=next;panel=data;hooks.mode(next)}
 function saveProfile(){hooks.save(profile)}
-function checkpoint(){if(g&&g.live){profile.last=clone(g);saveProfile()}}
+function checkpoint(){if(g&&g.live){profile[g.daily?'dailyLast':'last']=clone(g);saveProfile()}}
 const keyOf=()=>Math.floor(Math.random()*36**6).toString(36).toUpperCase().padStart(6,'0');
 const has=id=>g.items.includes(id),combo=i=>g.combos.includes(i),alive=()=>w.foes.filter(t=>t.hp>0);
 const pickR=()=>roll(g.loot),battleR=()=>roll(w.random);
@@ -1927,9 +1927,155 @@ function wearRelics(q,id,size){
  end()
 }
 
-function newRun(hero=0,diff=1,seed=keyOf(),weapon=heroes[hero].weapon,cycle=Math.min(3,profile.stats.wins)){
+function dreamDay(){
+ return new Date(Date.now()+28800000).toISOString().slice(0,10).replaceAll('-','')
+}
+function dailyPlan(day){
+ const seed='D'+day,hero=seedOf(seed+'hero')%3;
+ return {seed,hero,weapon:heroes[hero].weapon,cycle:seedOf(seed+'variant')%4}
+}
+function dayLabel(day){day=String(day);return day.slice(0,4)+'.'+day.slice(4,6)+'.'+day.slice(6)}
+function showDaily(){screen('daily',{day:dreamDay(),page:0})}
+function beginDaily(day){
+ let a=dailyPlan(day);
+ newRun(a.hero,1,a.seed,a.weapon,a.cycle,day)
+}
+function saveDailyScore(won){
+ const day=g.daily,log=(profile.dailyLog??=[]);
+ let d=log.find(x=>x.day===day);
+ if(!d){d={day,plays:0,wins:0,floor:0,rooms:0,best:0};log.unshift(d)}
+ d.plays++;
+ if(won){d.wins++;if(!d.best||g.time<d.best)d.best=g.time}
+ if(d.floor<g.floor+1||d.floor===g.floor+1&&d.rooms<g.clears){d.floor=g.floor+1;d.rooms=g.clears}
+ log.sort((a,b)=>b.day.localeCompare(a.day));log.length=Math.min(14,log.length)
+}
+function dailyScore(d){
+ return !d?'尚未结算':d.wins?'通关 '+d.wins+' / '+d.plays+' 场   ·   最快 '+fmt(d.best):
+ '共 '+d.plays+' 场   ·   最远第 '+d.floor+' 梦，清理 '+d.rooms+' 间'
+}
+function dailyScreen(){
+ const day=panel.day,a=dailyPlan(day),saved=profile.dailyLast,log=profile.dailyLog||[];
+ modal('每日挑战','',574,820);
+ text(dayLabel(day)+'    ·    北京时间零点更新',X,204,19,pale);
+ icon('star',X-177,251,32,gold);
+ text(heroes[a.hero].name+'     /     '+weapons[a.weapon].name+'     /     '+difficulty[1][0],X,251,23,cream);
+ text('同日角色、地图与首战奖励一致，单独存档。',X,294,17,pale);
+ divider(X,322,540);
+ text('今日成绩    '+dailyScore(log.find(x=>x.day===day)),X,355,19,gold);
+ let past=log.filter(x=>x.day!==day),old=past.slice(panel.page*2,panel.page*2+2);
+ if(!old.length)text('完成挑战后，这里会保留最近 14 个挑战日的成绩。',X,412,16,muted);
+ old.forEach((d,i)=>text(dayLabel(d.day)+'    '+dailyScore(d),X,399+31*i,16,pale));
+ if(past.length>2){
+  btn('dailyNewer',271,392,92,44,'较新',()=>panel.page--,{disabled:panel.page===0,font:16});
+  btn('dailyOlder',917,392,92,44,'较早',()=>panel.page++,{disabled:(panel.page+1)*2>=past.length,font:16})
+ }
+ text(saved?'未完挑战    '+dayLabel(saved.daily)+'    ·    第 '+(saved.floor+1)+' 梦    ·    '+fmt(saved.time):'随时可重试，不影响普通冒险的进度。',X,485,17,saved?mint:muted);
+ btn('back',299,542,184,53,'返回标题',back);
+ if(saved)btn('resumeDaily',507,542,221,53,'继续挑战',()=>continueRun(true),{main:true});
+ btn('startDaily',saved?752:524,542,saved?229:457,53,saved?.daily===day?'重新挑战':'开始今日挑战',()=>{
+  if(day!==dreamDay()){showDaily();return}
+  if(profile.dailyLast)screen('dailyReplace',{day});else beginDaily(day)
+ },{main:!saved})
+}
+function dreamModeName(run){
+ return run.daily?'每日挑战 · '+dayLabel(run.daily):run.loop?'无尽 · 第 '+(run.loop+1)+' 轮':''
+}
+function repeatDream(){
+ if(g.daily){if(g.daily===dreamDay())beginDaily(g.daily);else showDaily();return}
+ newRun(g.hero,g.diff,g.originSeed||g.seed,g.startGun??heroes[g.hero].weapon,g.originCycle??g.cycle)
+}
+function startLoop(){
+ if(mode!=='report'||!g||g.live||g.daily||!lastReport?.won)return;
+ g.originSeed??=g.seed;g.originCycle??=g.cycle;
+ const loop=(g.loop||0)+1;
+ let seed='L'+seedOf(g.originSeed+'-loop-'+loop).toString(36).toUpperCase();
+ if(seed===g.seed)seed+='X';
+ Object.assign(g,{loop,seed,live:true,geometry:2,floor:-1,cycle:3,rule:-1,rules:[],notes:[],mirror:false,path:[],defeated:[],
+  pending:null,charge:0,cd:0,loot:{n:seedOf(seed+'drops')},source:'',time:0,clears:0,kills:0,damage:{},bestHit:0,hit:0,shots:0,uses:0,coins:0});
+ p.hp=p.max;
+ descend();
+ toast('无尽 · 第 '+(loop+1)+' 轮','保留装备，重新选择本轮规则。','moon',gold)
+}
+
+// Sync happens only on explicit request from the title screen. Guest saves stay local.
+let playerTicket='',cloudRequest=null;
+async function sendCloud(payload){
+ const control=new AbortController(),timer=setTimeout(()=>control.abort(),16000);
+ cloudRequest=control;
+ try{
+  let res=await fetch('https://dream-unraveled-players.silveryboard128.chatgpt.site/v1/save',{
+   method:'POST',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',
+   body:new URLSearchParams({user:playerName,token:playerTicket,...payload}),signal:control.signal});
+  if(!res.ok)throw new Error(String(res.status));
+  return await res.json()
+ }finally{clearTimeout(timer);if(cloudRequest===control)cloudRequest=null}
+}
+function cloudError(e){
+ return ({401:'登录已过期，请回标题退出账号再登录',409:'其他设备更新了存档，请重新查看云端进度',413:'日记过大，请先导出本机存档',422:'日记格式有误，未能上传'})[e.message]||'云端暂时不可用，请稍后重试'
+}
+function closeCloud(){
+ if(mode==='cloudWrite')return;
+ cloudRequest?.abort();settings()
+}
+function progressLine(a){
+ if(!a)return '还没有备份';
+ let run=a.last;
+ return '冒险 '+a.stats.runs+' 场   ·   通关 '+a.stats.wins+' 次   ·   '+(run?'第 '+(run.floor+1)+' 梦':'无未完普通冒险')+(a.dailyLast?'   ·   每日进度':'')
+}
+async function openCloud(){
+ if(!playerName||mode!=='settings'||panel.origin!=='title')return;
+ if(!playerTicket){toast('请退出账号重新登录','旧版会话不能访问云存档','save',gold);return}
+ const data={};screen('cloud',data);
+ try{
+  const record=await sendCloud({action:'load'});
+  if(mode!=='cloud'||panel!==data)return;
+  if(record.file)verified(record.file);
+  data.record=record;
+ }catch(e){if(panel===data)data.error=cloudError(e)}
+}
+async function uploadDiary(){
+ const state=panel;
+ if(mode!=='cloudUp'||!state.record)return;
+ screen('cloudWrite',state);
+ try{
+  verified(profile);
+  let file=JSON.stringify(profile);
+  let r=await sendCloud({action:'save',rev:state.record.rev,file});
+  state.record={rev:r.rev,when:r.when,file:JSON.parse(file)};
+  state.notice='已上传当前进度';screen('cloud',state)
+ }catch(e){screen('cloud',{error:cloudError(e)})}
+}
+function restoreDiary(){
+ if(mode!=='cloudDown'||!panel.record?.file)return;
+ try{
+  const a=verified(clone(panel.record.file)),content=JSON.stringify(a);
+  localStorage.setItem(SLOT+'.beforeCloud',JSON.stringify(profile));
+  localStorage.setItem(SLOT,content);
+  storageOk=true;profile=a;config=a.settings;persisted=content;
+  g=w=c=p=null;soundLevels();home();toast('云存档已载入','可从标题继续游戏','save',mint)
+ }catch(e){screen('cloud',{error:'本机存储不可用或备份格式有误，已取消载入'})}
+}
+function renderCloud(){
+ if(mode==='cloudUp'||mode==='cloudDown'){
+  const upload=mode==='cloudUp';
+  two(upload?'上传本机进度？':'载入云端进度？',upload?'这会将该账号的云端备份替换为本机日记。\n包括普通冒险、每日挑战、图鉴和设置。':'这会替换该账号在本机的进度、图鉴和设置。\n如需保留，请先返回设置导出存档。',upload?'确认上传':'确认载入',upload?uploadDiary:restoreDiary,'取消',()=>screen('cloud',panel));return
+ }
+ const r=panel.record,busy=mode==='cloudWrite',file=r?.file;
+ modal('云存档   ·   '+playerName,'',536,862);
+ text('本机',306,245,19,gold,'left');text(progressLine(profile),386,245,18,cream,'left',500,fontCN,0,615);
+ divider(X,277,672);
+ text('云端',306,311,19,sky,'left');
+ text(panel.error||(!r?'正在读取…':progressLine(file)),386,311,18,cream,'left',500,fontCN,0,615);
+ if(r?.when)text('上次上传   '+new Date(r.when).toLocaleString('zh-CN',{hour12:false}),X,352,17,pale);
+ text(busy?'正在上传，请稍候…':panel.notice||'每个账号保留一份云备份，换设备时请先载入。',X,408,17,mint);
+ btn('back',293,489,166,55,'返回',closeCloud,{disabled:busy});
+ btn('upload',485,489,237,55,'上传本机进度',()=>screen('cloudUp',panel),{disabled:!r||busy,main:!!r&&!file});
+ btn('restore',748,489,237,55,'载入云端进度',()=>screen('cloudDown',panel),{disabled:!file||busy||!storageOk,main:!!file})
+}
+
+function newRun(hero=0,diff=1,seed=keyOf(),weapon=heroes[hero].weapon,cycle=Math.min(3,profile.stats.wins),daily=''){
  let h=heroes[hero],hp=h.hp+[2,0,-1][diff];profile.stats.runs++;
- g={version:1,geometry:2,live:true,hero,diff,seed,startGun:weapon,weapon,floor:-1,room:0,map:[],items:[],combos:[],rule:-1,rules:[],notes:[],mirror:false,
+ g={version:1,geometry:2,live:true,hero,diff,seed,daily,loop:0,startGun:weapon,weapon,floor:-1,room:0,map:[],items:[],combos:[],rule:-1,rules:[],notes:[],mirror:false,
  player:{hp,max:hp,x:X,y:Y,aim:0},active:-1,charge:0,cd:0,sugar:hero===3?6:0,up:0,shots:0,hit:0,time:0,kills:0,
  revives:0,defeated:[],clears:0,coins:0,uses:0,bloom:0,rerolls:1,rerollBonus:false,loot:{n:seedOf(seed+'drops')},source:'',bestHit:0,damage:{},
  cycle,path:[],bonus:0,petBoost:0};
@@ -1942,9 +2088,10 @@ function newRun(hero=0,diff=1,seed=keyOf(),weapon=heroes[hero].weapon,cycle=Math
  profile.stats.bestFloor=Math.max(profile.stats.bestFloor,1);
  descend()
 }
-function continueRun(){
- if(!profile.last)return;
- g=clone(profile.last);p=g.player;
+function continueRun(daily=false){
+ let saved=daily?profile.dailyLast:profile.last;
+ if(!saved)return;
+ g=clone(saved);p=g.player;
  enter(g.room,-1,true);
  if(g.pending)restorePending();
 }
@@ -2056,11 +2203,15 @@ function randomRelics(n,rare=false,pool=null,avoid=[]){
 }
 function reward(reason,next='',rare=false,pool=null){
  let offers=randomRelics(3,rare,pool);
- if(!offers.length){g.up+=.12;finishChoice(next);return}
+ if(!offers.length){
+ if(!g.loop||g.up<5){g.up+=.12;toast('重复的礼物','基础伤害加成 +12%','star',gold)}
+ else {let healed=grantHeal(1);earn(3);toast('重复的礼物',(healed?'回复一心，':'')+'月牙糖 +3','candy',gold)}
+ finishChoice(next);return
+ }
  pending('loot',{reason,offers,next,rare,free:has('key'),pool})
 }
 function activeOffer(){
- let offers=g.floor===0&&g.active<0&&profile.active.length===0?[0,1,2]:shuffle(seq(actives.length).filter(i=>i!==g.active),pickR).slice(0,3);
+ let offers=g.floor===0&&g.active<0&&(g.daily||profile.active.length===0)?[0,1,2]:shuffle(seq(actives.length).filter(i=>i!==g.active),pickR).slice(0,3);
  pending('active',{offers})
 }
 function activateItem(id){g.active=id;g.charge=g.cd=0;remember('active',id);beep('take');toast(actives[id].name,actives[id].desc,actives[id].icon,mint);finishChoice('')}
@@ -2156,6 +2307,7 @@ function victory(){
  if(c.kind==='mirror')g.mirror=true;
  if(boss){
  profile.stats.bosses++;remember('bossIds',g.floor*4+g.boss);g.defeated.push(g.floor*4+g.boss);
+ if(g.loop)profile.endlessBest=Math.max(profile.endlessBest||0,(g.loop-1)*6+g.floor+1);
  if(g.rule>=0)remember('rules',g.rule);
  if(has('bento'))extendLife();
  if(g.floor===5){pending('endChoice');return}
@@ -2175,17 +2327,18 @@ function keepsake(i){
 }
 function finishRun(won,sleep=false){
  if(!g.live)return;
- g.live=false;profile.last=null;
+ g.live=false;profile[g.daily?'dailyLast':'last']=null;
+ if(g.daily)saveDailyScore(won);
  let ending=-1;
  if(won){
- profile.stats.wins++;remember('heroes',g.hero);
+ if(!g.loop)profile.stats.wins++;remember('heroes',g.hero);
  let s=g.notes.length===6,r=g.rules.length===6;
  ending=sleep?1:s&&r&&has('echo')?5:s?2:g.mirror&&has('echo')?4:r?3:0;
  remember('ends',ending);
- if(!profile.stats.best||profile.stats.best>g.time)profile.stats.best=g.time;
+ if(!g.loop&&(!profile.stats.best||profile.stats.best>g.time))profile.stats.best=g.time;
  }
- lastReport={won,ending,hero:g.hero,kills:g.kills,clears:g.clears,seed:g.seed,diff:g.diff,time:g.time,items:g.items.slice(),floor:g.floor,damage:g.damage,source:g.source,best:g.bestHit};
- profile.history.unshift(lastReport);profile.history.length=Math.min(12,profile.history.length);
+ lastReport={won,ending,daily:g.daily,loop:g.loop,hero:g.hero,kills:g.kills,clears:g.clears,seed:g.seed,diff:g.diff,time:g.time,items:g.items.slice(),floor:g.floor,damage:g.damage,source:g.source,best:g.bestHit};
+ if(!g.loop)profile.history.unshift(lastReport);profile.history.length=Math.min(12,profile.history.length);
  saveProfile();hooks.music('title');screen(won?'ending':'report',lastReport);hooks.end(won)
 }
 
@@ -2605,7 +2758,9 @@ const hpCurve=[1.03,1.82,3.10,4.90,7.30,10.30], bossHP=[1050,2080,4340,7680,1250
 function makeEnemy(kind,role,pos,rank=0){
  const big=kind!=='normal',boss=kind==='boss',elite=kind==='elite',floor=g.floor;
  const r=boss?46:big?32:[20,18,22,24,19,19,15,21,23,22][role],id=++w.uid;
- const hp=Math.round((boss?bossHP[floor]:(big?278:[41,34,54,67,43,47,26,51,64,59][role])*hpCurve[floor])*
+ const curve=boss?bossHP:hpCurve;
+ const loopHP=g.loop?curve[5]/curve[floor]*Math.min(6,1+.12*(6*(g.loop-1)+floor+1)):1;
+ const hp=Math.round(loopHP*(boss?bossHP[floor]:(big?278:[41,34,54,67,43,47,26,51,64,59][role])*hpCurve[floor])*
  difficulty[g.diff][3]*(boss&&g.diff===2?1.06:1)*(c.kind==='gate'&&!big?1.1:1)*(g.diff===0&&boss?.88:1));
  let name=boss?bossNames[floor][g.boss]:elite?elites[rank]:kind==='mirror'?'玻璃后的你':enemiesByFloor[floor][role];
  let t={x:pos.x,y:pos.y,id,kind,role,rank,name,r,hp,max:hp,big,flash:0,num:0,angle:0,aim:0,phase:0,attack:0,
@@ -3626,7 +3781,8 @@ function titleScreen(){
  for(let j of [-1,1]){line(x+j*147,275,x+j*180,275,'#d49d80',1.4);star(x+j*187,275,5,gold)}
  let menu=profile.last?[['continue','继续梦境','moon',continueRun],['start','重新入梦','play',()=>setup()],['diary','梦境日记','book',openDiary],['settings','游戏设置','settings',()=>settings()]]:
  [['start','开始入梦','play',()=>setup()],['diary','梦境日记','book',openDiary],['settings','游戏设置','settings',()=>settings()]];
- let ht=profile.last?67:76,y=profile.last?333:348;
+ menu.splice(profile.last?2:1,0,['daily','每日挑战','star',showDaily]);
+ let ht=profile.last?60:70,y=profile.last?309:327;
  menu.forEach(([id,title,ic,fn],j)=>{
  let top=y+j*ht,xx=x-146,ww=292,hh=profile.last?51:58;
  let hot=hit(id,xx,top,ww,hh,fn,title),main=j===0;
@@ -3644,7 +3800,7 @@ function titleScreen(){
  }
  end()
  });
- if(profile.last){let g=profile.last;text('第 '+(g.floor+1)+' 梦  ·  '+floors[g.floor][1]+'  ·  '+fmt(g.time),x,622,16,pale)}
+ if(profile.last){let g=profile.last;text((g.loop?dreamModeName(g)+'  ·  ':'')+'第 '+(g.floor+1)+' 梦  ·  '+floors[g.floor][1]+'  ·  '+fmt(g.time),x,622,16,pale)}
  gem('sound',1164,47,46,mutedAll?'mute':'sound',toggleMute,cream,'静音');
  gem('full',1225,47,46,'zoom',toggleFull,cream,'全屏');
  smallLink('guide',74,670,'操作说明','scroll',()=>help('title'));
@@ -3735,8 +3891,11 @@ function drawSettings(){
  btn('import',435,487,192,46,'导入存档',readFile,{disabled:inGame,font:17});
  btn('fs',648,487,192,46,'切换全屏',toggleFull,{prefix:'zoom',font:17});
  btn('guideBtn',861,487,192,46,'操作说明',()=>{resumeAfter=panel.origin;help('settings')},{font:17});
- text(storageOk?(inGame?'导入存档请先返回标题画面':'进度保存在此设备。清理浏览器数据或更换设备前，请导出存档。'):'此环境无法自动保存，请手动导出。',X,566,16,muted,'center',500);
- btn('back',514,594,252,46,'返回',back,{main:true})
+ text(storageOk?(inGame?'导入存档请先返回标题画面':playerName?'本机自动保存。请在换设备前上传云存档。':'进度保存在此设备。清理浏览器数据或更换设备前，请导出存档。'):'此环境无法自动保存，请手动导出。',X,566,16,muted,'center',500);
+ if(playerName&&!inGame){
+ btn('cloud',374,596,244,48,'云存档',openCloud,{prefix:'cloud',color:sky});
+ btn('back',662,596,244,48,'返回',back,{main:true})
+ }else btn('back',514,594,252,46,'返回',back,{main:true})
 }
 function two(title,desc,yes,yesFn,no='取消',noFn=back){
  modal(title,desc,346,686);
@@ -3794,9 +3953,9 @@ function hud(){
  if(!boss){
  let name=roomData[c.kind][0];
  let rname=c.scene&&['fight','start','gate','elite','trial','boss'].includes(c.kind)?dreamLabels[c.scene]:c.kind==='start'?floors[g.floor][1]:c.kind==='secret'?floors[g.floor][6]:name;
- let label='第 '+(g.floor+1)+' 梦  ·  '+rname;
+ let label=(g.daily?'每日 ':g.loop?'∞ '+(g.loop+1)+' / ':'第 ')+(g.floor+1)+' 梦  ·  '+rname;
  box(X-120,15,240,41,13,'#19102edd','#c4a2bf',1.4);
- text(label,X,36,18,cream);
+ text(label,X,36,18,cream,'center',600,fontCN,0,220);
  if(w.attacking&&w.waves>1)text('第 '+w.wave+' / '+w.waves+' 波',X,76,16,cream,'center',650,fontCN,4);
  }else{
  box(X-228,13,456,62,15,'#1d102cf0','#d57e9d',2);
@@ -3866,7 +4025,7 @@ function drawTouch(){
  if(aimTouch){let q=polar(p,p.aim,106);line(p.x,p.y,q.x,q.y,'#ffe7b4aa');star(q.x,q.y,10,gold)}
 }
 function pauseScreen(){
- windowBox(122,52,1036,616);titleText('梦境暂停',X,104,42);
+ windowBox(122,52,1036,616);titleText(dreamModeName(g)||'梦境暂停',X,104,42);
  let x=193;
  text('第 '+(g.floor+1)+' 梦  ·  '+floors[g.floor][0],x,176,23,gold,'left');
  text(heroes[g.hero].name+'   /   '+weapons[g.weapon].name+'   /   '+difficulty[g.diff][0]+'   /   '+fmt(g.time),x,218,18,cream,'left');
@@ -3944,6 +4103,8 @@ function shopScreen(){
 }
 function prompts(){
  switch(mode){
+ case 'daily':dailyScreen();break;
+ case 'dailyReplace':two('替换未完挑战？','只会替换上一次的每日挑战。\n普通冒险进度和已有成绩会保留。','开始挑战',()=>panel.day===dreamDay()?beginDaily(panel.day):showDaily(),'取消',showDaily);break;
  case 'confirmBoss':two('进入梦主房间？',bossNames[g.floor][g.boss]+'正在门后等你。\n开战后将无法返回本层。','推开门',()=>takeDoor(panel.i),'再逛一会');break;
  case 'loot':drawLoot();break;
  case 'crown':two('只留最后一颗心？','伤害变为 4 倍。此后无法增加生命上限。','戴上王冠',()=>{let old=sub;screen('loot',old);chooseRelic('crown')},'再想想');break;
@@ -3978,7 +4139,7 @@ function prompts(){
  text(first,X,340,24,cream);lines(last,X,400,870,21,pale,35);
  btn('report',495,546,290,56,'翻开梦境日记',()=>screen('report',lastReport),{main:true});break}
  case 'replace':two('开启另一场梦？','上一次冒险的进度将被替换。\n已解锁的角色和图鉴会保留。','重新入梦',startChosen,'先不替换');break;
- case 'retry':two('重新挑战？','从这一局的起点开始，保留图鉴与解锁。','同种子重来',()=>newRun(g.hero,g.diff,g.seed,g.startGun??heroes[g.hero].weapon,g.cycle));break;
+ case 'retry':two('重新挑战？',g.loop?'将退出无尽，回到第一轮，清空本次构筑。':g.daily&&g.daily!==dreamDay()?'今日挑战已更新，可在挑战页继续旧进度。':'从这一局的起点开始，保留图鉴与解锁。',g.loop?'返回第一轮':g.daily&&g.daily!==dreamDay()?'查看挑战':'同种子重来',repeatDream);break;
  case 'importCheck':two('载入备份？','将替换本机的进度、图鉴和设置。\n备份中有 '+sub.stats.runs+' 场冒险。','确认载入',commitImport);break;
  }
 }
@@ -3989,15 +4150,25 @@ function report(){
  banner(r.won?'梦见了 · '+endings[r.ending][0]:'从梦中惊醒',r.won?'你把这个夜晚写进了日记':'第 '+(r.floor+1)+' 梦    /    '+(r.source||'梦境')+'惊醒了你');
  blit(heroArt(r.hero,0,true),329,295,167);
  text(heroes[r.hero].name+'    ·    '+difficulty[r.diff][0],329,405,23,gold);
- text('种子  '+r.seed,329,450,17,pale);
+ text(dreamModeName(r)||'种子  '+r.seed,329,450,17,pale);
+ if(r.loop)text('无尽最高通关 '+(profile.endlessBest||0)+' 层',329,478,16,mint);
+ if(r.daily)text(dailyScore(profile.dailyLog?.find(x=>x.day===r.daily)),329,478,15,mint);
  let stats=[['入梦时间',fmt(r.time)],['房间清理',r.clears],['击败敌人',r.kills],['最高单击',r.best],['收集道具',r.items.length]];
  stats.forEach(([k,v],i)=>{let y=209+45*i;text(k,520,y,18,pale,'left');text(v,969,y,20,cream,'right');line(520,y+19,969,y+19,'#6b568262',1)});
  let main=Object.entries(r.damage).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,n])=>causes[k]+' '+Math.round(n)).join('  ·  ');
  text(main||'尚未造成伤害',745,446,16,gold);
  let its=r.items.slice(-18);its.forEach((x,i)=>icon(byId[x].icon,X+(i-(its.length-1)/2)*42,512,40,tierColor(byId[x].tier)));
  btn('home',239,568,240,54,'返回标题',home);
- btn('same',521,568,240,54,'同种子再来',()=>newRun(r.hero,r.diff,r.seed,g?.startGun??heroes[r.hero].weapon,g?.cycle));
- btn('again',802,568,240,54,'新的梦境',()=>newRun(r.hero,r.diff,keyOf(),g?.startGun??heroes[r.hero].weapon),{main:true})
+ if(r.daily){
+ btn('same',521,568,240,54,'挑战成绩',showDaily);
+ btn('again',802,568,240,54,r.daily===dreamDay()?'再次挑战':'今日挑战',repeatDream,{main:true})
+ }else{
+ btn('same',521,568,240,54,r.loop?'从第一轮重来':'同种子再来',repeatDream);
+ if(r.won){
+ btn('again',802,568,240,54,'继续无尽',startLoop,{main:true});
+ text('保留构筑，回满生命。下一轮地图和规则重置，敌人更强。',X,645,16,pale)
+ }else btn('again',802,568,240,54,'新的梦境',()=>newRun(r.hero,r.diff,keyOf(),g?.startGun??heroes[r.hero].weapon),{main:true})
+ }
 }
 
 let diaryRun=false,diaryDetail=null;
@@ -4018,7 +4189,7 @@ function itemData(index){
  case 5:return records().map(v=>({...v,name:v.title,known:true,color:v.test?gold:muted,more:v.test?'已达成':'尚未达成'}));
  case 6:return floors.map((v,i)=>({name:v[6],icon:'scroll',known:profile.notes.includes(i),desc:v[7],color:mint}));
  case 7:return endings.map(([name,one,two,goal],i)=>({name:profile.ends.includes(i)?name:'结局 '+(i+1),known:true,icon:'moon',desc:profile.ends.includes(i)?one+'\n'+two:goal,more:profile.ends.includes(i)?'已解锁':'解锁线索',color:profile.ends.includes(i)?gold:muted}));
- case 8:return profile.history.map((r,i)=>({name:'第 '+(profile.stats.runs-i)+' 场 · '+r.seed,known:true,icon:r.won?'crown':'feather',color:r.won?gold:pale,desc:(r.won?endings[r.ending][0]:'惊醒于 '+floors[r.floor][1])+'\n'+heroes[r.hero].name+'    击败 '+r.kills+'    '+fmt(r.time),more:r.items.slice(-10).map(k=>byId[k].name).join(' · ')}))
+ case 8:return profile.history.map((r,i)=>({name:r.daily?'每日 · '+dayLabel(r.daily):'第 '+(profile.stats.runs-i)+' 场 · '+r.seed,known:true,icon:r.won?'crown':'feather',color:r.won?gold:pale,desc:(r.won?endings[r.ending][0]:'惊醒于 '+floors[r.floor][1])+'\n'+heroes[r.hero].name+'    击败 '+r.kills+'    '+fmt(r.time),more:r.items.slice(-10).map(k=>byId[k].name).join(' · ')}))
  }
  return []
 }
@@ -4084,7 +4255,7 @@ function notices(dt){
 }
 function drawUI(dt){
  targets=[];hoverId='';tip=null;ctx.globalAlpha=1;ctx.lineCap='round';ctx.lineJoin='round';
- let live=g?.live&&w&&mode!=='title'&&!['setup','replace'].includes(mode);
+ let live=g?.live&&w&&mode!=='title'&&!['setup','replace','daily','dailyReplace'].includes(mode);
  if(mode==='title')titleScreen();
  else if(mode==='setup')drawSetup();
  else if(mode==='report')report();
@@ -4097,6 +4268,7 @@ function drawUI(dt){
  else if(mode==='diary')drawDiary();
  else if(mode==='detail')drawDetail();
  else if(mode==='settings')drawSettings();
+ else if(mode.startsWith('cloud'))renderCloud();
  else if(mode!=='play')prompts()
  }
  if(tip&&mx>=0)tooltip(tip);
@@ -4181,7 +4353,7 @@ function joinGame(info){
  entered=true;
  requestNow?.abort();
  if(info?.player){
-  playerName=info.player;
+  playerName=info.player;playerTicket=info.token||'';
   SLOT+='.'+info.slot;
  }
  passField.value='';
@@ -4219,7 +4391,7 @@ function loginScreen(){
    if(!r.ok)throw Error();
    const data=await r.json();
    if(data.player!==user||!/^[0-9a-f]{64}$/.test(data.slot))throw Error();
-   joinGame({player:user,slot:data.slot,until:Date.now()+43200000});
+   joinGame({player:user,slot:data.slot,token:data.token,until:Date.now()+43200000});
   }catch{if(!entered)err.textContent='暂时连不上账号服务，可以先游客试玩'}
   finally{clearTimeout(timer);requestNow=null;send.disabled=false;send.textContent='登录入梦'}
  };
@@ -4233,8 +4405,12 @@ function verified(source){
  if(k==='items'&&source.items.some(x=>!Object.hasOwn(byId,x)))throw Error('items')
  }
  let n=i=>Number.isSafeInteger(i)&&i>=0&&i<99999999;
- let run=source.last;
- if(run){
+ if(source.dailyLog!==undefined&&(!Array.isArray(source.dailyLog)||source.dailyLog.length>14||
+ source.dailyLog.some(d=>!d||typeof d.day!=='string'||!/^\d{8}$/.test(d.day)||!n(d.plays)||!n(d.wins)||!n(d.floor)||d.floor>6||!n(d.rooms)||!Number.isFinite(d.best)||d.best<0)))throw Error('daily');
+ if(source.endlessBest!==undefined&&!n(source.endlessBest))throw Error('endless');
+ for(let run of [source.last,source.dailyLast])if(run){
+ if(run.loop!==undefined&&!n(run.loop))throw Error('loop');
+ if(run.daily?run!==source.dailyLast||typeof run.daily!=='string'||!/^\d{8}$/.test(run.daily)||run.seed!=='D'+run.daily||run.loop:run===source.dailyLast)throw Error('day');
  if(run.version!==1||!run.live||!n(run.floor)||run.floor>=6||!n(run.hero)||run.hero>=12||!n(run.weapon)||run.weapon>=25||![0,1,2].includes(run.diff)||!run.player||!Number.isFinite(run.player.hp)||run.player.hp<=0||run.player.hp>16)throw Error('run');
  if(!/^[A-Z0-9_-]{1,12}$/.test(run.seed)||!run.loot||!Array.isArray(run.items)||run.items.length>200||run.items.some(x=>!Object.hasOwn(byId,x))||!Array.isArray(run.combos)||run.combos.some(i=>!n(i)||!combos[i]))throw Error('items');
  let base=(run.geometry===2?dreamFloor:makeFloor)(run.seed,run.floor);if(!Array.isArray(run.map)||run.map.length!==base.length||!n(run.room)||!base[run.room]||!base.every((cell,i)=>cell.kind===run.map[i].kind&&cell.id===run.map[i].id&&cell.doors.join()===run.map[i].doors.join()&&cell.x===run.map[i].x&&cell.y===run.map[i].y))throw Error('map');
@@ -4319,11 +4495,15 @@ function back(){
  if(m==='map'){screen(opt?.origin||'play');return}
  if(m==='pause'||m==='confirmBoss'){screen('play');return}
  if(m==='settings'){screen(opt.origin);return}
+ if(m==='cloudUp'||m==='cloudDown'){screen('cloud',opt);return}
+ if(m.startsWith('cloud')){closeCloud();return}
  if(m==='setup'){home();return}
  if(m==='help'||m==='detail'){
  if(opt.origin==='settings')settings(resumeAfter||'title');else screen(opt.origin);
  return
  }
+ if(m==='daily'){home();return}
+ if(m==='dailyReplace'){showDaily();return}
  if(m==='replace'){screen('setup');return}
  if(m==='retry'){screen('pause');return}
  if(m==='importCheck'){settings();return}
@@ -4418,7 +4598,7 @@ function keyboard(code){
  let a=targets.filter(t=>!t.game);focusId=a[(a.findIndex(t=>t.id===focusId)+1)%a.length]?.id;mx=my=-1;return
  }
  if(['Enter','Space'].includes(code)){
- let def={title:profile.last?'continue':'start',setup:'sleep',pause:'resume',map:'back',shop:'leave',chapter:'next',letter:'read',report:'again',ending:'report',help:'ok',settings:'back',detail:'back',confirmBoss:'yes',loot:'choice0',keepsake:'choice0',active:'choice0',weapon:'choice0'};
+ let def={cloud:'back',cloudUp:'no',cloudDown:'no',daily:profile.dailyLast?'resumeDaily':'startDaily',dailyReplace:'no',title:profile.last?'continue':'start',setup:'sleep',pause:'resume',map:'back',shop:'leave',chapter:'next',letter:'read',report:'again',ending:'report',help:'ok',settings:'back',detail:'back',confirmBoss:'yes',loot:'choice0',keepsake:'choice0',active:'choice0',weapon:'choice0'};
  let t=targets.find(z=>z.id===(focusId||def[mode]));if(t)runTarget(t);else nav(0,1);return
  }
  if(['ArrowUp','KeyW'].includes(code))nav(0,-1);
