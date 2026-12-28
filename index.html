@@ -14,10 +14,10 @@
 #rotate{display:none;position:absolute;top:calc(3px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);padding:0 17px;height:38px;margin:0;background:#1f1732;border-color:#77628c;font-size:15px;color:#ffda98;white-space:nowrap;touch-action:manipulation}
 #stage[data-portrait] #rotate{display:block}
 #rotate:active{background:#45305e}
-@font-face{font-family:DreamGate;src:url("./assets/dream.woff2?v=1.1.0") format("woff2");font-display:swap}
+@font-face{font-family:DreamGate;src:url("./assets/dream.woff2?v=1.2.0") format("woff2");font-display:swap}
 body.wait #stage,body:not(.wait) #gate{display:none}
 #gate{position:fixed;inset:0;overflow:auto;overscroll-behavior:contain;background:#100826;color:#fff0dc;isolation:isolate;-webkit-overflow-scrolling:touch}
-#gate:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(90deg,#0f072bef 0%,#150a28a8 33%,transparent 63%),url("./assets/title.webp?v=1.1.0") center 47%/cover no-repeat}
+#gate:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(90deg,#0f072bef 0%,#150a28a8 33%,transparent 63%),url("./assets/title.webp?v=1.2.0") center 47%/cover no-repeat}
 #gate .entry{min-height:100%;width:50%;max-width:900px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px max(22px,env(safe-area-inset-left))}
 #gate h1{font:400 clamp(54px,6.6vw,102px)/1.24 DreamGate,"Microsoft YaHei",sans-serif;text-align:center;letter-spacing:.04em;margin:0;transform:rotate(-3deg);text-shadow:0 4px #92466d,0 8px 16px #170929;color:#fff0cd}
 #gate h1 span{color:#ffd476}
@@ -36,7 +36,7 @@ body.wait #stage,body:not(.wait) #gate{display:none}
 #gate .err{color:#ffacbb;font-size:15px}
 #gate .err:empty{display:none}
 @media(max-aspect-ratio: 1/1){
- #gate:before{background:linear-gradient(0deg,#110926 42%,transparent 75%),url("./assets/title.webp?v=1.1.0") 84% top/auto 62% no-repeat}
+ #gate:before{background:linear-gradient(0deg,#110926 42%,transparent 75%),url("./assets/title.webp?v=1.2.0") 84% top/auto 62% no-repeat}
  #gate .entry{width:100%;padding-top:max(168px,30svh);padding-bottom:max(24px,env(safe-area-inset-bottom));justify-content:flex-end}
  #gate h1{font-size:clamp(50px,14vw,76px)}
  #gate form{gap:12px}
@@ -56,7 +56,7 @@ body.wait #stage,body:not(.wait) #gate{display:none}
 <section id="gate" aria-label="玩家登录">
 <div class="entry">
 <h1>梦境<span>失控</span></h1>
-<div class="subtitle">✦　DREAM UNRAVELED　✦</div>
+<div class="subtitle">✦　第 32 号　·　放学以后　✦</div>
 <form id="playerForm" method="post">
 <label>账号<input id="playerName" name="username" type="text" autocapitalize="characters" spellcheck="false" autocomplete="username" required maxlength="24" placeholder="输入游戏账号"></label>
 <label>密码<input id="playerPass" name="password" type="password" required maxlength="128" autocomplete="current-password" placeholder="输入密码"></label>
@@ -76,7 +76,7 @@ body.wait #stage,body:not(.wait) #gate{display:none}
 <script>
 (()=>{
 "use strict";
-const VERSION="1.1.0";
+const VERSION="1.2.0";
 const embedded=null;
 'use strict';
 // Simulation runs on a fixed 60 Hz clock. Cosmetic randomness never touches a run.
@@ -98,7 +98,7 @@ const floors=[
  ['永远走不完的学校','月光教室','钟老师','黑板上写着：今晚不许做梦。','我把没写完的作业折成了纸飞机。\n它飞出窗子，叼回一张明天的购物单。',gold,'失踪的三班','课桌里有一封信。信上只有一句话，\n「要是天亮之前还没回来，记得叫醒我。」'],
  ['深夜营业的商场','午夜橱窗','千手收银员','价签上的数字全是我的生日。','最后一台收银机吐出一朵云。\n找零刚好够买一张去天空的车票。',mint,'无人认领处','失物架最上层，放着一只落满灰的旧枕头。\n月亮是用金线缝的，针脚和我的一模一样。'],
  ['漂浮在天空的城市','云端邮局','收伞鲸','今天有风，信会飞到昨天。','鲸鱼把最后一把小伞还给我。\n伞骨上挂着两张褪色的门票。',sky,'逆风信箱','退回的信从没有寄出。那一页的背面，\n我们两个人轮流画完了一整片海。'],
- ['没有人的游乐园','无声马戏团','无主木马','请牵好影子的手，别走散了。','木马跑出了旋转的圆圈。\n它沿着铁轨奔跑，留下一串金色火花。',coral,'背面的镜屋','镜子里没有我。另一个小白兔趴在玻璃上说，\n「我不怕黑，我只是还没学会告别。」'],
+ ['没有人的游乐园','无声马戏团','无主木马','请牵好影子的手，别走散了。','木马跑出了旋转的圆圈。\n它沿着铁轨奔跑，留下一串金色火花。',coral,'背面的镜屋','镜子里没有我。另一个我趴在玻璃上说，\n「我不怕黑，我只是还没学会告别。」'],
  ['无限延伸的火车','零点车厢','检票的纸人','下一站还是上一站。','列车停在了凌晨三点零三分。\n站台上，所有的钟同时少了一根指针。','#ffb576','第零节车厢','两张车票上写着同一个名字。\n一张去往明天，另一张永远停在那年夏天。'],
  ['时间停止的钟楼','凝固的星盘','昨晚的自己','这里的每一秒，都有人等过。','窗外传来第一声鸟鸣。',lilac,'钟摆的背面','少掉的指针藏在枕套里。原来那天晚上，\n是我自己拨停了时钟。']
 ];
@@ -447,13 +447,17 @@ const combos=textList(`
 开锁高手|stamp key|每层自动点亮全图与隐室
 `.replace('plane drone','home drone')).map(([name,list,desc],i)=>({id:i,name,needs:list.split(' '),desc}));
 const endings=[
- ['天亮了','窗帘的缝里挤进一束光。','时针走了一格。小眠第一次没有数完天花板上的星星，\n就跳下了床。今天想去很远的地方。','打败钟楼的守梦人'],
- ['再睡五分钟','「说好了，再睡五分钟。」','屋外的鸟儿停止了歌唱。\n小眠偷偷把闹钟往回拨了一圈。','在终点选择留下'],
- ['想起来了','寄给明天的六封信，终于到齐。','小眠把枕头拆开，缝进去一小片旧时光。\n那些年的自己，值得被好好记住。','同一局读完六封信'],
- ['永夜','我也成了一条校规。','一到深夜，所有的孩子都必须做个好梦。\n小眠在黑板上这样写道。','六层都接受梦境规则'],
- ['另一个我','倒影穿过玻璃，牵起我的手。','「明天换你叫我起床。」\n这次，两只小兔子都笑了。','战胜镜屋的倒影并带着床头镜醒来'],
+ ['天亮了','窗帘的缝里挤进一束光。','时针走了一格。我第一次没有数完天花板上的星星，\n就跳下了床。今天想去很远的地方。','打败钟楼的守梦人'],
+ ['再睡五分钟','「说好了，再睡五分钟。」','屋外的鸟儿停止了歌唱。\n我偷偷把闹钟往回拨了一圈。','在终点选择留下'],
+ ['想起来了','寄给明天的六封信，终于到齐。','我把枕头拆开，缝进去一小片旧时光。\n那些年的自己，值得被好好记住。','同一局读完六封信'],
+ ['永夜','我也成了一条校规。','一到深夜，所有的孩子都必须做个好梦。\n我在黑板上这样写道。','六层都接受梦境规则'],
+ ['另一个我','倒影穿过玻璃，牵起我的手。','「明天换你叫我起床。」\n这次，我们俩都笑了。','战胜镜屋的倒影并带着床头镜醒来'],
  ['晚安','最后一颗星星，也有了家。','所有梦境的门都轻轻合上。\n另一个我趴在枕边，说了声晚安。','同一局集齐六封信、六条规则并带着床头镜醒来']
 ];
+endings.push(
+ ['一起放学','「你走里面。我替你关灯。」','两把椅子，一前一后推回了桌下。\n走廊不长。五分钟，刚好够我们一起走完。','替他答到或在车上给他留座，找回两次线索或无伤击败三位梦主。'],
+ ['明天见','门要关了。身后有人轻轻答了一声「到」。','那天我终于没有回头替他说话。\n第二天，信箱里多了一封署着他自己名字的信。','擦去或合上名册，或让他自己检票。再亲手投递一次。']
+);
 const bossNames=[
  ['监考钟老师','缺席的班长','橡皮擦校长','末班校铃'],
  ['千手收银员','特价魔偶','糖果大王','零点店长'],
@@ -489,6 +493,7 @@ function records(){
  row('遗落 · '+floors[i][6],'找到这段记忆',profile.notes.includes(i),'scroll');
  row('结局 · '+endings[i][0],endings[i][3],profile.ends.includes(i),'moon')
  }
+ for(let i=6;i<endings.length;i++)row('结局 · '+endings[i][0],endings[i][3],profile.ends.includes(i),'moon');
  for(let [key,name,unit,threshold,icon] of [
  ['kills','剪断梦线','击败敌人',[10,50,100,200,500,1000,2500,5000],'swords'],['rooms','夜行','清理战斗房',[5,20,50,100,200],'key'],['dashes','轻如鸿毛','闪避',[10,50,250,500],'feather'],['uses','魔术师','使用道具',[5,30,100,300],'hat'],['secrets','好奇心','发现隐室',[1,3,6,12,30],'key'],['perfect','白纸','无伤战斗',[1,5,20,50,100],'shield'],['reflections','原路返回','反射子弹',[1,10,50,200],'umbrella'],['coins','糖果铺','收集糖果',[10,50,100,300,600],'candy'],['bosses','守夜人','击败梦主',[1,3,6,12,24,48],'crown'],['wins','梦醒时分','通关',[1,3,6,12],'star']]){
  threshold.forEach((n,i)=>row(name+' '+(i+1),unit+' × '+n,s[key]>=n,icon))
@@ -1773,7 +1778,7 @@ function dreamWhisper(){
  if(!w.echoText||notifications.length||w.attacking)return;
  let t=w.t-(w.echoAt||0);if(t<.9||t>6)return;
  ctx.save();ctx.globalAlpha=clamp(Math.min(t-.9,6-t)*1.6,0,1);
- let wid=42+w.echoText.length*18;
+ if(p.y<272){ctx.restore();return}if(canSee(c.doors[0]))ctx.translate(0,64);let wid=42+w.echoText.length*18;
  box(X-wid/2,136,wid,39,9,'#161725de');
  text(w.echoText,X,156,17,'#f3e5bd');ctx.restore()
 }
@@ -1993,7 +1998,7 @@ function startLoop(){
  const loop=(g.loop||0)+1;
  let seed='L'+seedOf(g.originSeed+'-loop-'+loop).toString(36).toUpperCase();
  if(seed===g.seed)seed+='X';
- Object.assign(g,{loop,seed,live:true,geometry:2,floor:-1,cycle:3,rule:-1,rules:[],notes:[],mirror:false,path:[],defeated:[],
+ Object.assign(g,{story:null,loop,seed,live:true,geometry:2,floor:-1,cycle:3,rule:-1,rules:[],notes:[],mirror:false,path:[],defeated:[],
   pending:null,charge:0,cd:0,loot:{n:seedOf(seed+'drops')},source:'',time:0,clears:0,kills:0,damage:{},bestHit:0,hit:0,shots:0,uses:0,coins:0});
  p.hp=p.max;
  descend();
@@ -2133,14 +2138,14 @@ function schoolBag(){
 function takeSchoolBag(){
  if(mode!=='play'||!g.live||g.floor||!c.scene||c.kind!=='start'||c.found)return;
  let b=w.blocks.find(v=>v.lost);if(!b)return;
- b.lost=false;c.found=true;earn(1);beep('take');
+ b.lost=false;c.found=true;g.story.found=true;storyWrite('书包上写着我的名字。纸条要我去第一考场。');earn(1);beep('take');
  toast('第 32 号 · 月牙糖 +1','书包上写着「'+heroes[g.hero].name+'」。夹层里有张纸条。','bag');
- toast('纸条背面','第一考场清空后，替我在点名册上做个记号。','scroll',mint);
+ toast('纸条背面','第一考场的橡皮擦在擦名字。快找回点名册。','scroll',mint);
  checkpoint()
 }
 function hasRegister(){
  return !g.floor&&c.id===1&&c.scene==='exam'&&c.clear&&c.used&&!w.attacking&&
-  !g.pending&&g.map[0].found&&!g.map[0].roll32
+  !g.pending&&!g.map[0].roll32
 }
 function openRegister(){
  if(mode!=='play'||!hasRegister())return;
@@ -2149,7 +2154,7 @@ function openRegister(){
 function markRegister(action){
  if(mode!=='rollCall32'||!hasRegister()||!['here','erase'].includes(action))return;
  let root=g.map[0],sign=action==='here';
- root.roll32=action;
+ root.roll32=action;storySigned(action);
  // Show only one reachable route, without unlocking doors or enabling warps.
  const goal=sign?'heal':'chest',prev=new Map([[c.id,-1]]),queue=[c.id];
  for(let id of queue){
@@ -2314,6 +2319,697 @@ function restock(){
  pieces.forEach((v,i)=>v.id=ids[i]);beep('page');openShop();checkpoint()
 }
 
+// Two small details per space. A second look reveals the other detail.
+// Space and activity are deliberately independent in dreamFloor.
+const novelDetails={
+ classroom:['窗外是黄昏。手表上是凌晨三点零三分。','最后一排的椅子，刚刚往后挪了一点。'],
+ music:['钢琴盖锁着，里面有人在练下课铃。','每弹错一个音，走廊里就有人笑。'],
+ art:['这幅自画像，画的是我的后脑勺。','半干的颜料里粘着一小截粉笔。'],
+ library:['借书卡上，明天的我还了一本书。','夹在书里的树叶，还是那年夏天的绿色。'],
+ computer:['屏幕黑着，光标在我的倒影旁闪。','关机前最后一条消息是「到家了吗」。'],
+ gym:['地上一排脚印，到了中线就掉头了。','记分牌两边，都是我的名字。'],
+ infirmary:['隔壁床的被角，叠得和我一模一样。','值班记录写着「叫不醒，先让他睡吧」。'],
+ corridor:['这条走廊，走到哪儿都是三班后门。','门缝底下，有一小块光跟着我走。'],
+ office:['那杯茶还在冒气。杯底压着转学申请。','老师的红笔，把「再见」改成了「明天见」。'],
+ stairs:['下了一层楼，墙上的身高刻度高了一截。','扶手上还有小时候贴的星星。'],
+ abandoned:['桌洞里那张纸，比刚折好时还白。','满屋的灰，只少了一个书包的轮廓。'],
+ exam:['落在卷子上的橡皮屑，正往姓名栏爬。','试卷只有一道题，问我想把谁带回家。'],
+ market:['牛奶盒上印着「保质期至放学前」。','推车里什么都没有，秤上却有一本书的重量。'],
+ toys:['整排玩偶把脸贴在玻璃上，看着出口。','最里面那只玩偶，穿着我们班的校服。'],
+ film:['散场灯亮了。银幕上的我还没走。','片尾字幕里，两个主角共用一个名字。'],
+ arcade:['没人投币，屏幕上却跳出「二号加入」。','最高分停在三十二。按键还热着。'],
+ fashion:['帘下有一双鞋，鞋尖一直朝里。','空衣架晃了晃，校服的影子还挂着。'],
+ canteen:['餐盘收走了，汤里的月亮留在桌上。','叫号机卡在了「请三十二号来取餐」。'],
+ parking:['车位停得满满的，全是购物车。','出口的光，照出了校门口那条斑马线。'],
+ post:['一摞退信，邮票上都是同一扇窗。','邮筒里传来铅笔划过纸面的声音。'],
+ rooftop:['楼下有个小黑点，正抬头朝我挥手。','水箱上写着「放学以后，老地方」。'],
+ bus:['站牌的背面，还贴着那年暑假的课表。','车开走了，报站声还坐在长椅上。'],
+ garden:['花盆里插着铅笔，笔头长出了叶子。','每棵树都朝同一扇教室的窗户倾斜。'],
+ crossing:['桥那头的我，等了两个绿灯。','红灯亮时，云也停下来了。'],
+ terrace:['晾衣绳上，挂着一排刚洗过的信。','风吹过校服，空袖子挥了一下。'],
+ plaza:['钟声落进信箱，响了一声轻轻的「到」。','整座城的钟，都比这口钟快五分钟。'],
+ circus:['灯光追着一块空地，慢慢走向幕布。','谢幕的人都走了，掌声从台上传来。'],
+ ferris:['最顶上那只吊厢，一直没落下来。','转到第七圈时，窗上多了一枚手印。'],
+ mirror:['我眨了一次眼，那边眨了两次。','镜面上起了雾。字是从里面写的。'],
+ bumper:['没人开的两辆车，轻轻碰了碰车头。','安全带自己扣上了。旁边那条还开着。'],
+ ticket:['价目表写着「两人同行，只收一人」。','售票口下面，贴着一张寻人启事的背面。'],
+ horses:['一圈又一圈，只有一匹马背上的漆没掉。','木马停了。地上的影子还绕着圈。'],
+ target:['靶心里的照片，正一点点显影。','奖品架上的小熊，慢慢捂住了耳朵。'],
+ coach:['整节车厢，只有我旁边的窗户起了雾。','车轮每转一圈，座号就往后挪一位。'],
+ sleeper:['上铺传来翻页声。床单平得像张纸。','枕头上那道凹痕，慢慢又深了一点。'],
+ dining:['餐桌是两张旧课桌拼的。','玻璃杯里的水，倒映着教室的日光灯。'],
+ baggage:['行李架最深处，露出一角值日袖章。','每个箱子上都系着同一条红领巾。'],
+ station:['站台一个人也没有。黄线外全是脚印。','广播通知，今天的末班车昨天已经开了。'],
+ tunnel:['窗外一黑，我看见对面还坐着一个人。','又经过那扇亮着灯的教室。第七次了。'],
+ cabin:['乘务日志从放学那天开始，一页也没翻。','对讲机里，有人小声问能不能再等一下。'],
+ dial:['分针空着的位置，留着一小圈指纹。','表盘背后，刻着两条一样高的身高线。'],
+ gears:['齿轮缝里，卡着一小截金线。','有颗齿轮往回转，想把那根线卷好。'],
+ hours:['时针投下的影子，还在走。','所有的钟都少了同样长的一小段。'],
+ archives:['标着「明天」的抽屉，拉开却是夏天。','转学申请上，离校时间一直空着。'],
+ repair:['维修单上写着「钟没坏，等人来取」。','放指针的小格子里，躺着一枚校徽。'],
+ past:['床头那杯水里，还浮着没化完的冰。','书桌上的日历，撕到开学前就停了。'],
+ memory:['教室的灯绳，垂到了我的枕边。','半扇门通向卧室，半扇门通向操场。']
+};
+// On a return, only acknowledge choices the player actually committed.
+const novelRuleMarks=[
+ '归还的失物又弹了回来。收件人不在。','铃停的那一秒，我听见有人跑下楼。',
+ '买一赠一。小票最下面，列着两个我。','清仓喇叭又响了。我也快过期了。',
+ '风又变了。信封背面却多了一句「收到」。','伞都收走了，有人悄悄把书包举过我头顶。',
+ '镜子里有人背对着我，守着我看不到的地方。','巡游的队尾，跟着一双熟悉的帆布鞋。',
+ '报站的声音越来越快，快追上明天了。','玻璃里那节车厢，晚了一步才进站。',
+ '时间停下时，只有那只手还在挥。','每次钟响，都有一行值日名单被擦掉。'
+];
+function novelScene(room=c){
+ const s=g.story||{},f=g.floor,r=room.scene,k=room.kind;
+ if(f===0&&k==='start'&&room.visits>1){
+  if(s.sign==='here')return '黑板上写着「应到32，实到33」。';
+  if(s.sign==='erase')return '书包还在。姓名栏透出一小块窗光。';
+  if(s.sign==='open')return '最后一排的人，还在等我把那一页翻开。';
+  if(s.found)return '之前放书包的地方，留下两圈一样的印子。'
+ }
+ if(f===0&&room.pin32){
+  if(s.sign==='here'&&k==='heal')return '病历上，同一个名字挂了两次号。';
+  if(s.sign==='erase'&&k==='chest')return '箱盖上，贴着我刚擦掉的名字。'
+ }
+ if(f===0&&k==='fight'&&room.id===1&&room.clear){
+  if(s.sign==='here')return '我写的「到」字旁，又多了一个。';
+  if(s.sign==='erase')return '橡皮擦不掉纸背上那一行凹痕。';
+  if(s.sign==='open')return '合上的册子里，传来很轻的清嗓声。';
+  return '点名册在等人翻开。'
+ }
+ if(room.visits>1){
+  if(k==='rule'&&room.used)return novelRuleMarks[g.rule]||'我没签名。纸上有一行浅浅的「也好」。';
+  if(k==='shop'&&room.shop?.some(x=>x.sold))return s.sign==='erase'?'刚才买的东西都记在一张无名小票上。':'收银机还记得我，自己吐出一张存根。';
+  if(k==='heal'&&room.used)return '绷带卷回去了，纸条翻到了「好些了吗」。';
+  if(k==='chest'&&room.used)return '箱底的绒布上，还印着礼物的轮廓。'
+ }
+ if(k==='mirror'&&g.items?.includes('echo'))return room.clear?'倒影空出了双手，等我过去。':'我在看倒影，倒影却在看我的床头镜。';
+ if(f===2&&g.items?.includes('home')&&['post','terrace','plaza'].includes(r))return '纸飞机的折痕里，露出半枚退件戳。';
+ if(f===3&&g.items?.includes('echo')&&r==='mirror')return '床头镜里，两个人都朝门外挥了挥手。';
+ if(f===4&&g.items?.includes('bento')&&r==='dining')return '饭盒里，筷子又悄悄凑齐了两双。';
+ if(f===5&&g.items?.includes('battery')&&r==='repair')return '干电池还满着。钟怎么就是不走呢？';
+ if(k==='secret'&&s.read?.includes(f))return '信纸收好了。桌上还留着一行字的压痕。';
+ const pair=novelDetails[r];
+ if(!pair)return '门的另一边，有人屏住了呼吸。';
+ return pair[((room.deco||0)+(s.thread||0)+(room.visits>1?1:0))&1]
+}
+
+const novelTasks={
+ chest:'打开宝箱，挑一件随身物',shop:'用月牙糖换补给',heal:'受伤后可在这里回复两心',
+ rule:'查看本层规则，可选维持原状',secret:'翻开信，看看谁在等你',
+ forge:'缝合两件被动，换稀有物并增伤',trade:'用一件被动换新道具和三颗糖',
+ wish:'投四颗糖许愿',trial:'撑过三波，拿到险境奖赏',library:'翻禁书，点亮全图与隐室',
+ mirror:'打败倒影，看看谁还留在镜里',armory:'挑选武器，也可保留原武器',
+ arcade:'投两颗糖试试手气',pet:'领养一位同行的伙伴',curse:'用一颗心换稀有被动',
+ repair:'花五颗糖加固武器',lost:'认领一件主动道具',cafe:'喝咖啡，回复一心并重置主动',
+ star:'挑一件星空下的礼物',bank:'用一颗心换七颗月牙糖',elite:'击退精英，拿到险境奖赏'
+};
+const novelNext=['去体育馆找梦主','找梦主要回旧枕头','向梦主追查退信','找梦主取回底片','找梦主查末班车','去见守着钟的梦主'];
+const novelFights=[
+ ['赶走涂改名字的梦影','打散梦影，保住值日表','驱散梦影，找通往体育馆的门'],
+ ['清掉梦影，别让它们重复结账','赶走梦影，护住取件单','冲出梦影，追查失物的去向'],
+ ['驱散梦影，免得旧信又被退回','打散梦影，让信飞出昨天','清掉梦影，追上风里的邮戳'],
+ ['打散梦影，让照片显影','赶走偷换座位的影子','驱散梦影，追上走散的倒影'],
+ ['赶走梦影，保住回家的车票','清掉梦影，打断循环报站','打散梦影，让列车驶出昨天'],
+ ['赶走梦影，找回那五分钟','打散梦影，听清许愿的声音','清掉梦影，去找停钟的人']
+];
+function novelTask(room=c){
+ const f=g.floor,k=room.kind,s=g.story||{},next=novelNext[f];
+ if(!f&&k==='start'&&!g.map?.[1]?.clear)return s.found?'去第一考场找点名册':'看书包，或直接去第一考场';
+ if(!f&&k==='fight'&&room.id===1){
+  if(!room.clear)return '驱散梦影，救下点名册';
+  if(s.sign!=='here'&&s.sign!=='erase')return '可查看点名册，或先去探索'
+ }
+ if(k==='boss')return room.clear?'带上这一章的记忆':'打破'+bossNames[f][g.boss]+'的阻拦';
+ if(k==='gate')return room.clear?'门后是'+bossNames[f][g.boss]:'清掉守卫，去见'+bossNames[f][g.boss];
+ if(room.used||k==='start'||(room.clear&&combatKinds.includes(k)))return next;
+ if(k==='fight')return novelFights[f][((room.deco||0)+(s.thread||0))%3];
+ return novelTasks[k]||next
+}
+
+// Each row owns the reason for fighting, the particular evidence and its
+// onward lead. Never borrow another guardian's proof, even in a replay.
+const novelGuardians=[
+ [
+ ['「你交了卷，那另一份是谁的？」','两张卷子上，连涂错的那一笔都一样。','卷子背面钉着取件单。商场替我保管着什么？'],
+ ['「最后一个人走了，谁来关灯？」','值日表上，从那年夏天到今天，全排着我。','表背面有张商场取件单。有人等我去领失物。'],
+ ['「名字擦干净了，转学就不难过了。」','橡皮屑慢慢聚拢，拼出我的名字。','底下露出一张商场取件单。号码是三十二。'],
+ ['「只要我不响，今天就还没过完。」','一角折得很小的纸，卡住了最后一声放学铃。','铃响了。展开那张纸，是商场的取件单。']
+ ],[
+ ['「同一个人，怎么能来领两次？」','两张一模一样的小票，只换回一只金线枕头。','枕套里藏着一封退信，邮戳来自云端邮局。'],
+ ['「我也在等。你是来接谁的？」','魔偶背后的失物标签，系着那只金线枕头。','沿着金线抽出一封退信。得去云端邮局问问。'],
+ ['「苦的事要包得甜一点，才能还给你。」','金线枕头里，糖纸包着一封旧信。','糖纸粘住了退件戳。迎着光才看清「云端邮局」。'],
+ ['「还有一位顾客。我不能锁门。」','打烊记录的最后一栏，画着一只金线枕头。','从失物柜取出枕头。里面有封云端邮局的退信。']
+ ],[
+ ['「伞要还两把。等雨的人有两个。」','鲸还了伞。伞骨上夹着两张褪色的门票。','退信上画的摩天轮，和票上的一样。去游乐园。'],
+ ['「再下一会儿吧。放晴就得分别了。」','一阵雨落完，两张门票一点都没湿。','票上印着那年夏天的日期。游乐园还没闭园。'],
+ ['「寄件人和收件人，怎么都是你？」','信天翁把信退给我。封口处多了两张门票。','门票拼在一起，是游乐园的合影领取券。'],
+ ['「你写的返航日期，海上从来没有。」','航海日志夹着两张票。返航那页一直空着。','票背面有一行小字「去游乐园找我们的照片」。']
+ ],[
+ ['「这个空位，说好了要给他留着。」','空鞍下面压着一张底片。座位上明明有人。','底片对着灯，能看见末班车和两个座号。'],
+ ['「笑一笑。还有一个人没洗出来呢。」','合照晾到半干，我身边才慢慢显出一个人。','背后是末班车。放大车窗，能看清两个座号。'],
+ ['「票根留着。走散了，还能回来找我。」','兔偶的口袋里，两截票根夹着一张底片。','底片上的两个人，正要搭同一趟末班车。'],
+ ['「我停了，他也会停吗？」','舞者谢了幕。镜子里，那只手还在挥。','镜后藏着一张底片。有人在末班车上朝我挥手。']
+ ],[
+ ['「名单里只有一个你。我该放谁过去？」','纸人把名字剪成两半，分给了两张票。','合上两张票，终点是钟楼。到站时间是03:03。'],
+ ['「校服还有人穿。这一站不能丢下它。」','行李箱里是我的校服，口袋里还装着一张票。','票上印着钟楼。车到站了，窗外是凌晨三点零三分。'],
+ ['「晚点五分钟。你当时就是这样说的。」','时刻表上，每一天都往后顺延了五分钟。','红灯熄了。凌晨三点零三分，列车停在钟楼下。'],
+ ['「钥匙交给你，谁来开明天的车？」','蒸汽散尽。车钥匙的齿，细得像根钟针。','凌晨三点零三分，钟楼的门锁正好少了这一截。']
+ ],[
+ ['「想好了吗？闹钟一响，我们就得转学。」','我听见自己说「再等我五分钟，我舍不得走」。','那年我拨停了钟，让另一个我在学校等到今天。'],
+ ['「别叫醒我。他说，还差五分钟。」','猫挪开爪子。闹钟下是我写的「再等五分钟」。','转学那天，按住闹钟的是我。第32号替我留了下来。'],
+ ['「你让我缝住的那一天，要拆开了吗？」','金线拆开了。指针裹着我那张转学申请。','是我把告别推迟了五分钟，留下另一个我值日。'],
+ ['「借走的五分钟，今天肯还了吗？」','表盘退回放学那一刻。我正伸手去拨停它。','为了晚一点转学，我把自己的五分钟留在了学校。']
+ ]
+];
+function novelMotive(f=g.floor,b=g.boss){return novelGuardians[f][b][0]}
+function novelProof(f=g.floor,b=g.boss){return novelGuardians[f][b][1]}
+function novelBridge(f=g.floor,b=g.boss){return novelGuardians[f][b][2]}
+
+const novelGoals=[
+ ['去第一考场找点名册，查谁还没回家','去第一考场找点名册，听听谁想开口','去第一考场找点名册，核对信上的名字'],
+ ['找商场梦主，查谁一直替我保管失物','找商场梦主，问谁能替我签收失物','找商场梦主，问谁寄来了取件单'],
+ ['找云城梦主，查谁在等这封退信','找云城梦主，弄清收信人为什么没回话','找云城梦主，问给明天的信为何被退回'],
+ ['找游乐园梦主，看看照片里谁先走了','找游乐园梦主，查照片里的人在说什么','找游乐园梦主，找到门票上的合影'],
+ ['找列车梦主，让两个人都能搭上末班车','找列车梦主，听清当年没说完的那句话','找列车梦主，查这趟车能不能开到明天'],
+ ['去钟楼深处，找出让另一个我等下去的人','去钟楼深处，听完那个把时间叫停的愿望','去钟楼深处，查谁把明天留在了昨天']
+];
+function novelGoal(f=g.floor){
+ const s=g.story||{},t=s.thread||0;
+ if(!f){
+  if(s.sign==='here')return '去体育馆找梦主，问谁在替我答到';
+  if(s.sign==='erase')return '去体育馆找梦主，追查被擦掉的名字';
+  if(s.sign==='open')return '去体育馆追问梦主，或回第一考场落笔';
+  if(g.floor===0&&g.map?.[1]?.clear)return '翻看第一考场的点名册，或去体育馆找梦主'
+ }
+ return novelGoals[f][t]
+}
+
+// A missing register is a different fact from seeing it and walking away.
+const novelReceipts={
+ here:['我替他答了到。这里也打出了两张同名的小票。','寄件人填了两次我的名字。第二次的笔迹更小。','两张门票都盖了入园章。有人先替我来过。','我还没掏出车票。有人先替我检过了。','我在考场答的那声「到」，从钟楼里传了回来。'],
+ erase:['小票的姓名栏被擦得透光。和点名册上一样。','信上的名字不见了。邮差凭那道擦痕认出了我。','第二张票上没有名字。检票口却响了两声。','车上找不到三十二座。那块没编号的坐垫还热着。','表盘上空了一小块。像我擦掉的那行名字。'],
+ open:['小票的签名栏空着。旁边放着一支削好的铅笔。','邮筒问我要不要代签。我听见里面有人清了清嗓子。','我还没递票。身后有人小声说「这次我来」。','检票声停了。隔壁座位有人说「让我自己报名字」。','合上的点名册摊在表盘下。有人拿起了笔。'],
+ miss:['一张无人认领的凭条从柜台滑下来。号码是三十二。','邮筒里夹着寻人条。「三十二号，请回信。」','两张票只印了座号。三十一，三十二。','广播在找三十二号。车窗的雾上浮出我的名字。','钟楼里有本点名册。三十一、三十二，都是我的名字。']
+};
+function novelReply(f=g.floor){
+ const s=g.story||{},sign=s.sign||'miss';
+ if(!f)return ['「你说过会回来接我的。」','「我想自己说一次。」','「信别拆，到了明天再还我。」'][s.thread||0];
+ const solved=(chapter,kind)=>s.proofs?.some(x=>x.f===chapter&&x.kind===kind);
+ if(f===1&&sign==='miss'&&solved(0,'pages'))return '接回的纸页沾着复写纸的蓝。取件人那一栏写着我。';
+ if(f===2&&solved(1,'mail'))return '我送走的凭单比我先到。背面贴着一枚邮票。';
+ if(f===2&&s.pins?.[1]===2)return '店长叫我自己签收。邮局的笔上还有我咬过的印子。';
+ if(f===3&&solved(2,'mail'))return '那封亲手送走的信到了。票口有人举着蓝信封等我。';
+ if(f===3&&s.pins?.[2]===2)return '风念过的那个转学日期，就印在两张票的背面。';
+ if(f===4&&s.mirror&&g.mirror&&g.items?.includes('echo'))return '床头镜里，倒影已经坐好了。他把靠窗的位置让给我。';
+ if(f===4&&s.pins?.[3]===2&&sign==='miss')return '售票员说的那张合照，就夹在三十二座的靠背里。';
+ if(f===5&&s.seat==='voice')return sign==='here'?'我没再替他开口。那声「谢谢」一路跟到钟楼。':'检票时那声「谢谢」，穿过钟楼里每一层台阶。';
+ if(f===5&&s.seat==='wait')return sign==='erase'?'我擦过的名字，重新出现在给他留的那张座票上。':'留给他的那个座位空了。钟楼里多了一把旧课椅。';
+ if(f===5&&s.read?.includes(4))return '信里那两张车票，背面的时间连起来正好差五分钟。';
+ return (novelReceipts[sign]||novelReceipts.miss)[f-1]
+}
+
+// The classroom's central aisles remain clear in every furniture layout.
+// A candidate needs a collision-free walk from the centre, straight or with one turn.
+function missionInit(){
+ if(!w.attacking||!c.scene||c.kind!=='fight'||w.mission)return;
+ const rand=rng('mission/'+g.seed+'/'+g.floor+'/'+c.id);
+ if(c.id!==1&&rand()>.63)return;
+ const kind=c.id===1&&!g.floor?'pages':c.id===1&&g.floor===2?'mail':choose(['pages','stay','mail'],rand);
+ const n=kind==='pages'?3:kind==='mail'?2:1,points=[],spots=[];
+ const center={x:X,y:Y},clear=(a,b)=>dreamVisible(a,b,w.blocks,16,true);
+ const r=kind==='stay'?46:34;
+ // Fixed field margins keep the paper and dial clear of the touch buttons and doors.
+ for(let j=-3;j<=4;j++)for(let i=-9;i<=9;i++){
+  let x=X+50*i,y=Y+50*j,q={x,y};
+  if(y>445&&(x<290||x>899)||dist(q,p)<136||dist(q,center)<88)continue;
+  if(Math.hypot(x-X,Math.min(B-y,y-T))<125||Math.hypot(Math.min(x-L,R-x),y-Y)<125)continue;
+  if(w.pool&&dist(q,w.pool)<w.pool.r+r)continue;
+  if(w.blocks.some(b=>b.soft?dist(q,b)<r+15:dreamHits(b,x,y,r+3)))continue;
+  if(!clear(center,q)&&![{x,y:Y},{x:X,y}].some(a=>clear(center,a)&&clear(a,q)))continue;
+  // A nearby tall cabinet can hide an object on the floor behind it.
+  const covered=w.blocks.some(b=>!b.soft&&b.y>y&&b.y-y<b.hh+67&&Math.abs(x-b.x)<b.hw+25);
+  let danger=w.foes.reduce((d,t)=>Math.min(d,dist(q,t)),135);
+  spots.push({q,cost:rand()*95+(covered?180:0)+(135-danger)*1.3})
+ }
+ for(let i=0;i<n;i++){
+  const prev=points[i-1]||p;
+  let best=null,score=Infinity;
+  for(let {q,cost} of spots){
+   if(points.some(b=>dist(q,b)<148))continue;
+   const step=dist(q,prev),goal=kind==='stay'?380:kind==='mail'&&i?485:245;
+   let loss=cost+Math.abs(step-goal)+(clear(prev,q)?0:135);
+   if(i>0&&dist(q,p)<182)loss+=90;
+   if(loss<score){score=loss;best=q}
+  }
+  if(!best)return; // Never leave a partial trail blocking the normal clear.
+  points.push(best)
+ }
+ w.mission={kind,points,step:0,held:0,r};
+}
+const missionThings={
+ pages:['名册','小票','信纸','底片','车票','日历'],
+ stay:['姓名','价签','地址','合影','座号','时刻'],
+ mail:['纸条','凭单','蓝信','合照','车票','回信']
+};
+function missionPrompt(){
+ const m=w.mission;
+ if(!m||!w.attacking||w.missionSolved||w.winDelay>=0)return '';
+ let name=missionThings[m.kind][g.floor];
+ if(m.kind==='pages')return '依次拾'+name+' '+m.step+'/3 或清场';
+ if(m.kind==='stay')return '入光圈显'+name+' '+Math.floor(m.held*100)+'% 或清场';
+ return (m.step?'送'+name+'入邮筒 1/2':'拾'+name+'再投递 0/2')+' 或清场'
+}
+function missionTick(dt){
+ const m=w.mission;
+ if(!m||!w.attacking||w.missionSolved||w.winDelay>=0||!g.live||mode!=='play')return false;
+ const stay=m.kind==='stay',q=m.points[m.step],d=dist(q,p);
+ const assist=stay?'frost':'home',boost=has(assist);
+ if(d>m.r+(!stay&&boost?21:0))return false;
+ if(d>m.r&&!dreamVisible(p,q,w.blocks,2,true))return false;
+ if(boost&&(stay||d>m.r)&&!w.missionItem){
+  w.missionItem=assist;
+  label(q,stay?'冰贴 · 显字加快':'纸飞机 · 接住了',sky)
+ }
+ if(stay){
+  // Progress is retained when stepping out to dodge a bullet.
+  m.held=Math.min(1,m.held+dt/(boost?1.08:1.8));
+  if(m.held<1)return false
+ }
+ ring(q,m.r+13,mint);spark(q,cream,5);beep('page');
+ if(++m.step===m.points.length){
+  w.intro=0;w.nextSpawn=0;w.missionSolved=m.kind;
+  victory();return true
+ }
+ return false
+}
+function missionDraw(){
+ const m=w.mission;
+ if(!m||!w.attacking||w.missionSolved||w.winDelay>=0)return;
+ const stay=m.kind==='stay',mail=m.kind==='mail',t=w.t,blue='#284763',paper='#ffefc6';
+ for(let i=m.points.length-1;i>=m.step;i--){
+  const q=m.points[i],on=i===m.step,hue=on?mint:'#a9b6d9';
+  local(q.x,q.y);
+  if(!on)ctx.globalAlpha*=.72;
+  const pulse=on?Math.sin(4*t)*2:0;
+  if(on&&!stay&&has('home'))circle(0,0,55,'#8fdfff16','#8fdfffa0',1.4);
+  circle(0,0,m.r,'#101e34a8',ink,4);
+  circle(0,0,m.r,null,hue,on?2.8:1.5);
+  if(stay){
+   for(let j=0;j<12;j++){
+    const a=j*PI/6,dx=Math.cos(a),dy=Math.sin(a);
+    line(41*dx,41*dy,dx*(j%3?37:33),dy*(j%3?37:33),cream,2)
+   }
+   circle(0,0,25,has('frost')?'#9ce6ee':paper,blue,2);
+   line(0,0,-11,-6,blue,4);line(0,0,0,-17,blue,3);circle(0,0,3,blue);
+   if(m.held)arcLine(0,0,46,-PI/2,TAU*m.held-PI/2,gold,6);
+   star(-19,-21+pulse,7,cream)
+  }else{
+   local(0,-3+pulse,mail?0:i%2?.1:-.1);
+   if(!mail){
+    poly([-15,-20,9,-20,16,-13,16,21,-15,21],paper,blue,2);
+    poly([9,-20,9,-13,16,-13],'#bfbba4',blue,1);
+    rect(-12,-17,3,35,'#c8857a');
+    text(i+1,2,0,23,blue,'center',800);rect(-6,14,16,2,'#857459')
+   }else if(i===0){
+    box(-21,-14,42,29,2,'#acd5ed',ink,2);
+    poly([-20,13,-1,-2,20,13],'#e9f5fb',blue,1.6);
+    poly([-21,-13,0,3,21,-13],paper,blue,1.8);
+    circle(0,3,4,'#ae4b42')
+   }else{
+    box(-18,-19,36,41,5,'#913f41',ink,2);
+    box(-20,-19,40,14,4,'#e37761',ink,2);
+    rect(-13,-14,26,4,ink);rect(-9,2,18,12,paper);
+    line(-8,3,0,9,blue,1.6);line(0,9,8,3,blue,1.6)
+   }
+   end()
+  }
+  if(on)poly([-9,-m.r-13+pulse,9,-m.r-13+pulse,0,-m.r-3+pulse],mint,ink,2);
+  end()
+ }
+}
+
+// A run owns its evidence. Room revisits, reading and cutscenes never roll combat or loot.
+const threadNames=['等我放学','别替我答到','寄给明天'];
+const whispers32=['「你说过会回来接我的。」','「我想自己说一次。」','「信别拆，到了明天再还我。」'];
+const traces32=['没擦干净的名字','写着明天的购物单','一只蓝色信封','半张游园票','一张旧车票','停在三点的表'];
+const afterLoss32=['下课铃响了一半。最后一排还在等。','柜台上的领取人一栏，迟迟没有落笔。','风把信吹了回来。邮戳还是昨天。','合照洗到一半，另一个人还没显影。','广播叫了两遍你的名字。第二遍没能答上。','指针颤了一下，又退回了三点零三分。'];
+const beats32=['名册','小票','信纸','底片','车票','日历'];
+const anchors32=['书包','取件单','蓝信封','旧底片','空座','旧闹钟'];
+const quietProof32=['两行字迹在散页上重叠了。','找零单背面还有个小小的「等」。','退信地址在那年夏天。','底片里的手在指着车站。','窗玻璃上写着「快到了」。','日历背面贴着一张转学通知。'];
+const roomTitle32=()=>dreamLabels[c.scene]||roomData[c.kind][0];
+function storyEnsure(){
+ if(g.story)return g.story;
+ const root=g.floor===0?g.map[0]:null;
+ // On migration, preserve only facts that can still be substantiated.
+ let previous=!g.daily&&!g.loop?profile.history.find(h=>!h.daily&&!h.loop):null;
+ const old=previous&&!previous.won&&afterLoss32[previous.floor]?previous.floor:-1;
+ return g.story={v:1,thread:Math.floor(rng('32/letter/'+g.seed)()*3),
+  sign:root?.roll32||'miss',found:!!root?.found,visits:Math.max(0,(root?.visits||1)-1),
+  read:g.notes.slice(),proofs:[],book:seq(6).map(()=>[]),pages:[],pins:[],last:old,
+  seat:'',wins:[],migrated:g.floor>0,mirror:false};
+}
+function storyWrite(value,f=g.floor){
+ const page=g.story.book[f];
+ if(!value||page.includes(value))return;
+ if(page.length<72)page.push(value)
+}
+function storyEnter(resume){
+ const s=storyEnsure(),f=g.floor;
+ if(!f&&c.kind==='start')s.visits=Math.max(0,(c.visits||1)-1);
+ // Take a snapshot of the actual premise. Never regenerate old dialogue using newer choices.
+ if(c.kind==='start'&&!s.pages[f]){
+  s.pages[f]=novelReply(f);
+  if(!f){
+   storyWrite('03:03  ·  放学后的教室。最后一排替我答了「到」。');
+   if(s.last>=0)storyWrite('上一次的梦留下了'+traces32[s.last]+'。')
+  }
+  storyWrite(s.pages[f]);storyWrite('去向  ·  '+novelGoal(f));
+ }
+ w.seenDetail=novelScene(c);
+ if(c.kind!=='start'&&c.kind!=='boss'&&(!resume||!g.pending))storyWrite(roomTitle32()+'  ·  '+w.seenDetail);
+ if(c.kind==='start'&&c.visits>1){
+  if(!f)w.echoText=g.map[0].roll32?w.echoText:w.seenDetail;
+  else w.echoText=c.answer||w.seenDetail;
+  if(w.echoText)storyWrite(w.echoText)
+ }
+ if(c.kind==='boss'&&!c.clear)storyWrite(bossNames[f][g.boss]+'  '+novelMotive());
+ if(c.kind==='gate'&&!c.clear)storyWrite('门后的'+bossNames[f][g.boss]+'说  '+novelMotive());
+ if(c.kind==='secret'&&!c.discovered){
+  c.discovered=true;if(!g.notes.includes(f))profile.stats.secrets++
+ }
+ if(c.kind==='mirror'&&has('echo')&&!s.mirror){
+  s.mirror=true;storyWrite('床头镜里，那个人一直背着我的书包。')
+ }
+}
+function storyRead(){
+ if(c.kind!=='secret'||g.notes.includes(g.floor))return;
+ g.notes.push(g.floor);g.story.read.push(g.floor);remember('notes',g.floor);
+ storyWrite('读过《'+floors[g.floor][6]+'》 · '+floors[g.floor][7].split('\n').at(-1))
+}
+function storySigned(act){
+ const s=g.story;s.sign=act;
+ storyWrite(act==='here'?'我替第 32 号答了到。医务室的灯亮了。':act==='erase'?'我擦掉了第 32 行。纸上还有笔尖的凹痕。':'我合上名册，暂时没有落笔。')
+}
+function storySignLine(){
+ const s=g.story;
+ if(s.migrated)return '那一页点名册上，字迹已经模糊了。';
+ return ({here:'那天是我替他答了到。',erase:'我曾经从点名册上擦掉他的名字。',open:'我把点名册合上了，没有签名。',miss:s.found?'我带走了书包，没有翻开点名册。':'那张点名册，我到最后也没翻开。'})[s.sign]
+}
+function storyPerformance(){
+ const s=g.story,f=g.floor;
+ if(w.missionSolved)return quietProof32[f];
+ if(w.damageTaken>0&&p.hp===1)return ['我只剩一颗心，最后一排传来一声加油。','收银机从一数到一，又数了一遍。','只剩一颗心时，风里有人喊我别回头。','快撑不住时，镜子那边有人冲我比了个一。','只剩一颗心。邻座轻轻推来一杯热水。','只剩一颗心时，我听到了另一道心跳。'][f];
+ if(w.damageTaken===0)return ['没碰掉一粒粉笔灰。我听见了第二次点名。','没受伤。小票机里藏着的心跳声好清楚。','风没碰到我。信里有人叫我的小名。','没有受伤。底片里那只手也松开了。','车票完好无损。我听见隔壁座位在哼歌。','我没受伤。静下来才听见两只表在走。'][f];
+ if(w.lastTool!=null)return '我用过的「'+actives[w.lastTool].name+'」，他在小本子上也画了一件。';
+ if(w.dashed)return ['我闪身过去，身后的脚步迟了一拍。','我闪过去时，橱窗里的我没动。','我闪过风口。信封在身后追了一段。','我闪身时，底片只拍到了另一个人。','我闪过过道，座位旁的书包轻轻晃了晃。','我闪向门口，钟摆也跟了一步。'][f];
+ return ['袖口沾了粉笔。有人伸手掸了掸。','小票上印了一行字。慢慢走。','风停了，另一个我还在帮我压着信纸。','照片里，多出一只扶着我的手。','车窗起雾了。有人在上面写了「到」。','钟壳里传出一个很轻的声音。辛苦啦。'][f]
+}
+function storyClear(){
+ const s=g.story,f=g.floor,proof=w.missionSolved;
+ if(proof){
+  s.proofs.push({f,room:c.id,kind:proof,item:w.missionItem||''});
+  const how=({pages:'我拼好了'+beats32[f],stay:'我在光里等到字迹浮现',mail:'我亲手寄出了'+missionThings.mail[f]})[proof];
+  const assist=w.missionItem?' · '+byId[w.missionItem].name+'帮了忙':'';
+  storyWrite(how+assist+'。'+quietProof32[f]);c.answer=quietProof32[f]
+ }else if(c.kind==='boss'){
+  const current={boss:g.boss,perfect:!w.damageTaken,low:p.hp===1&&w.damageTaken>0,line:storyPerformance(),tool:w.lastTool??-1,dash:w.dashed||0};
+  s.wins[f]=current;
+  storyWrite('梦主  ·  '+bossNames[f][g.boss]+'  '+novelProof());
+  storyWrite(current.line);storyWrite(novelBridge());
+  if(!f)storyWrite(storySignLine());if(f===5)storyWrite(storyReturn())
+ }else{
+  c.answer=c.kind==='gate'?bossNames[f][g.boss]+'  '+novelMotive():storyPerformance();
+  if(c.kind==='mirror'&&s.mirror)c.answer='倒影放下书包，在镜子上写了个「等」。';
+  storyWrite(roomTitle32()+'  ·  '+c.answer)
+ }
+ if(c.usedEnv)storyWrite('我碰响了'+roomTitle32()+'里的绿星。');
+ if(w.lastTool!=null)storyWrite(roomTitle32()+'  ·  用过'+actives[w.lastTool].name+'。');
+ if(w.dashed&&c.kind==='boss')storyWrite('躲开梦主时，我闪避了 '+w.dashed+' 次。');
+ if(c.answer){w.echoText=c.answer;w.echoAt=w.t}
+}
+// Each object is a one-time choice. It reveals a path but never opens a locked door.
+function storyRoute(kind){
+ const q=[0],parent=new Map([[0,-1]]);
+ for(const id of q){
+  const r=g.map[id];
+  if(r.kind===kind){
+   for(let at=id;at!==-1;at=parent.get(at))g.map[at].seen=true;
+   r.pin32=true;return true
+  }
+  for(const n of r.doors)if(n>=0&&!parent.has(n)&&!['boss','secret'].includes(g.map[n].kind)){
+   parent.set(n,id);q.push(n)
+  }
+ }
+ return false
+}
+function hasAnchor32(){return !!(g.floor&&c.scene&&c.kind==='start'&&!g.story.pins[g.floor])}
+function anchorOptions32(){
+ const s=g.story,here=s.sign==='here',erase=s.sign==='erase';
+ return [null,
+  [here?'核对两张小票':erase?'找回空白的存根':'认领无主的包裹',here?'heal':erase?'chest':'shop','把凭条交给店长','rule'],
+  ['沿着寄件地址走','chest','听风中的口信','heal'],
+  ['追着倒影走',g.map.some(r=>r.kind==='mirror')?'mirror':'chest','去问售票员','shop'],
+  ['给他留座','heal','让他自己检票','rule'],
+  ['找修钟的工具','shop','照着旧钟上的刻痕走','rule']
+ ][g.floor]
+}
+function openAnchor32(){
+ if(mode!=='play'||!hasAnchor32())return;
+ beep('page');screen('anchor32')
+}
+function chooseAnchor32(i){
+ if(mode!=='anchor32'||!hasAnchor32()||![0,1].includes(i))return;
+ const s=g.story,f=g.floor,a=anchorOptions32(),k=a[i*2+1];
+ if(!storyRoute(k))return;
+ s.pins[f]=i+1;
+ if(f===4)s.seat=i?'voice':'wait';
+ const line=[null,
+  ['存根上压着一枚去云城的邮戳。','店长抬起头。「这次，自己签收吧。」'],
+  ['门牌号写着三十二，信箱开着。','风念出那年转学通知上的日期。'],
+  ['底片上，我的影子在指向火车站。','售票员说，两个孩子只拿走了一张合照。'],
+  ['邻座凹下去一点。车玻璃上多了一团白雾。','检票钳响了第二次。有人小声说了谢谢。'],
+  ['工具箱背面，刻着我的名字。','划痕停在放学前的最后五分钟。']
+ ][f][i];
+ c.answer=line;storyWrite(a[i*2]+'  ·  '+line);
+ w.echoText=line;w.echoAt=w.t;
+ toast('地图已标出'+roomData[k][0],line,'map',mint);releasePanel()
+}
+// Distinct evidence paths are offered together. A final decision is never rolled.
+function storyChoices(){
+ const s=g.story,choices=[0,1],all=g.notes.length===6,r=g.rules.length===6;
+ if(all)choices.push(2);
+ if(r)choices.push(3);
+ if(g.mirror&&has('echo'))choices.push(4);
+ if(all&&r&&has('echo'))choices.push(5);
+ const together=s.seat==='wait'||!s.seat&&s.sign==='here';
+ const voice=s.seat==='voice'||!s.seat&&['open','erase'].includes(s.sign);
+ const found=s.wins.filter(e=>e?.perfect).length>=3||s.proofs.length>=2||s.proofs.length>=1&&(s.mirror&&g.mirror||s.visits>0)||s.visits>0&&s.read.length>=2;
+ const mailed=s.proofs.some(e=>e.kind==='mail')||s.read.includes(2)&&has('home')||s.read.includes(2)&&s.read.includes(4);
+ if(together&&(found||s.thread===0&&s.sign==='here'&&s.visits>0))choices.push(6);
+ if(voice&&(mailed||s.thread===1&&s.visits>0&&s.read.length>0))choices.push(7);
+ return choices
+}
+function storyReturn(){
+ const s=g.story;
+ if(s.seat==='voice'&&s.sign==='here')return '我曾替他答到。这次在车上，我等他自己开口。';
+ if(s.seat==='wait'&&s.sign==='erase')return '我擦掉过他的名字，却还是替他留了座。';
+ if(s.seat==='voice')return '车上的第二声检票响，是他自己争取来的。';
+ if(s.seat==='wait')return '我在火车上留的空座，终于有人坐下了。';
+ return storySignLine()
+}
+function storyInsight(){
+ const s=g.story;
+ if(s.proofs.some(e=>e.item))return '桌角画着帮我找回线索的'+byId[s.proofs.find(e=>e.item).item].name+'。';
+ if(s.mirror&&g.mirror)return '床头镜里，背着我书包的那个人把包放下了。';
+ if(s.proofs.some(e=>e.kind==='mail'))return '我寄出的'+missionThings.mail[s.proofs.find(e=>e.kind==='mail').f]+'有了回音。「收到了。明天见。」';
+ if(s.proofs.length){
+  const a=s.proofs[0];
+  return a.kind==='stay'?'我在光里等到的那行字，留在了毕业照背面。':'亲手找回的'+beats32[a.f]+'，夹在了毕业照的背面。'
+ }
+ const i=s.wins.findIndex(x=>x?.low);
+ if(i>=0)return s.wins[i].line;
+ if(s.wins.filter(v=>v?.perfect).length>=3)return '几次毫发无损地走过，我听清了另一双脚步。';
+ if(s.wins[5])return ['放学时，我会在门口等最后一个人。','窗玻璃上，我把那个名字又写了一遍。','窗台上躺着一封信。邮戳终于是今天。'][s.thread];
+ return whispers32[s.thread]
+}
+function storyHint(){
+ const s=g.story,choices=storyChoices();
+ if(choices.includes(6))return '放学后可以接他了。到钟楼，记得回一次头。';
+ if(choices.includes(7))return '消息已经送达。到钟楼，留一点时间让他自己开口。';
+ if(s.seat==='wait'||!s.seat&&s.sign==='here')return '一起走的证据  ·  找回线索 '+s.proofs.length+'/2  或  无伤击败梦主 '+s.wins.filter(v=>v?.perfect).length+'/3';
+ if(s.seat==='voice'||!s.seat&&['open','erase'].includes(s.sign))return '想听到他的回答，可以亲自送一次东西，也可以读云城和列车的两封信。';
+ if(g.floor===0)return '第一考场  ·  走近散页或清场，领完道具后翻开点名册。';
+ if(g.floor<=4)return '错过点名册也没关系。列车上还有一个空座，到了那里再决定。';
+ return '这趟旅程里，你找回了 '+s.proofs.length+' 次线索，读过 '+s.read.length+' 封信。'
+}
+function validStory32(s){
+ const strings=a=>Array.isArray(a)&&a.length<=72&&a.every(t=>typeof t==='string'&&t.length<=180);
+ const chapter=f=>Number.isInteger(f)&&f>=0&&f<6;
+ return s&&s.v===1&&[0,1,2].includes(s.thread)&&['here','erase','open','miss'].includes(s.sign)&&
+  ['','voice','wait'].includes(s.seat)&&Array.isArray(s.book)&&s.book.length===6&&s.book.every(strings)&&
+  Array.isArray(s.read)&&s.read.length<=6&&s.read.every(chapter)&&Array.isArray(s.pins)&&s.pins.length<=6&&
+  Array.isArray(s.pages)&&s.pages.length<=6&&s.pages.every(t=>!t||typeof t==='string'&&t.length<=100)&&
+  Array.isArray(s.wins)&&s.wins.length<=6&&s.wins.every(v=>!v||typeof v.line==='string'&&v.line.length<=120)&&
+  Array.isArray(s.proofs)&&s.proofs.length<=96&&s.proofs.every(a=>a&&chapter(a.f)&&['pages','stay','mail'].includes(a.kind)&&(!a.item||Object.hasOwn(byId,a.item)))
+}
+// An optional promise runs across all six chapters. Only the previous game's
+// keepsake, never its completed conditions, is visible in a new ordinary run.
+function storyPromise(){
+ const s=g.story;
+ const met=[s.seat==='wait'||!s.seat&&s.sign==='here'&&s.visits>0,
+  s.seat==='voice'||!s.seat&&s.sign==='open',
+  s.proofs.some(e=>e.kind==='mail'&&e.f===2)||s.read.includes(2)&&has('home')][s.thread];
+ return {met,goal:['替他答到再回教室，也可以在列车上留座','把名册合上不代签，或让他自己检票','在云城送出蓝信，或带着纸飞机读那里的信'][s.thread],
+  reply:(met?['我来接你了。桌下的两双鞋尖，轻轻碰了碰。','唱名停了。我第一次听清那是他自己的声音。','蓝信封上多了一行字。「已于明天送达。」']:
+  ['放学铃响了。还有一盏灯，留给迟到的人。','门缝里夹着一页空白。下一句话，留给他写。','抽屉里留着那只信封。明天，记得回信。'])[s.thread]}
+}
+
+// Re-use the safe HUD strip above the playfield. Dialogue never blocks movement.
+function storyStrip(str,y=84,col=cream,size=18){
+ if(!str)return;
+ const width=Math.min(534,Math.max(202,str.length*size+42));
+ box(X-width/2,y-17,width,34,8,'#100f20e8','#ad9c925e',1);
+ text(str,X,y,size,col,'center',600,fontCN,0,width-18)
+}
+function storyHud(){
+ const f=g.floor,s=g.story;
+ if(c.kind==='boss'&&w.attacking)return;
+ let t=w.t;
+ if(c.kind==='start'){
+  if(c.visits<=1&&t<7&&!p.moving&&!c.found&&!c.answer&&Math.abs(p.y-Y)<55&&Math.abs(p.x-X)<79){
+   const first=!f;
+   let subtitle=first?'03:03    /    放学后的教室    ·    '+threadNames[s.thread]:'第 '+(f+1)+' 梦    /    '+floors[f][0];
+   const ghost=first&&s.last>=0;
+   ctx.save();ctx.translate(0,canSee(c.doors[0])?55:0);ctx.globalAlpha=clamp((7-t)*2,0,1);
+   box(337,139,606,ghost?145:117,7,'#121b2be8','#c2b899ae',1.6);
+   rect(348,152,3,ghost?117:91,'#dcb575');
+   text(subtitle,X,163,17,gold,'center',650,fontCN,0,535);
+   text(first?'教室里只剩我。最后一排却替我答了「到」。':s.pages[f],X,200,21,cream,'center',650,fontCN,0,558);
+   text(first?whispers32[s.thread]:('查看'+anchors32[f]+'选择路线，或直接前往下一间'),X,232,19,mint,'center',600,fontCN,0,550);
+   if(ghost)text('上一次的梦留下了'+traces32[s.last]+'。',X,264,17,pale);
+   ctx.restore()
+  }
+  if(!f)storyStrip(novelGoal(),84,mint);
+  else storyStrip(novelGoal(),84,mint);
+  if(hasAnchor32())drawAnchor32();
+  return
+ }
+ let mission=missionPrompt(),task=mission||novelTask(c);
+ if(hasRegister())task='点名册上有两个我  ·  看看第 32 行';
+ if(c.id===1&&!g.floor&&c.clear&&s.sign==='here')task='医务室已标星  ·  也可以回教室看黑板';
+ if(c.id===1&&!g.floor&&c.clear&&s.sign==='erase')task='宝箱已标星  ·  也可以回教室看书包';
+ if(w.attacking&&w.waves>1)task+='   ·   '+w.wave+'/'+w.waves+' 波';
+ storyStrip(task,83,mission||hasRegister()?mint:cream);
+ if(mission&&config.auto){
+  let hot=hit('holdFire',914,52,105,49,toggleQuiet32,'切换本房自动射击',true);
+  box(916,59,101,37,9,hot?'#574357':'#171427ed',w.holdFire?gold:corner,1.4);
+  text((useTouch()?'':'Q  ')+(w.holdFire?'恢复射击':'停火'),966,78,16,w.holdFire?gold:pale,'center',600,fontCN,0,95)
+ }
+ if(!w.attacking&&!w.echoText&&t<6&&w.seenDetail&&!notifications.length&&p.y>282)storyStrip(w.seenDetail,canSee(c.doors[0])?215:147,gold,17);
+ if(w.attacking&&w.wave===1&&w.seenDetail&&p.y>240&&w.t<(!f&&c.id===1?2.9:1)&&!w.bad.some(z=>z.y<180&&Math.abs(z.x-X)<260))
+  storyStrip(!f&&c.id===1?'橡皮擦正在抹掉我们的名字。':w.seenDetail,144,gold,17)
+}
+function toggleQuiet32(){if(mode==='play'&&w.attacking&&w.mission&&config.auto){w.holdFire=!w.holdFire;beep('page')}}
+function drawAnchor32(){
+ const f=g.floor,x=X-190,y=Y,col=f===2?sky:gold;
+ const hot=hit('anchor32',x-78,y-65,156,143,openAnchor32,anchors32[f],true);
+ local(x,y-16+3*Math.sin(w.t*2),-.08);
+ ellipse(0,35,28,6,'#13112487');
+ if(f===4){
+  box(-26,-29,52,47,8,'#487471',ink,3);rect(-20,-22,40,7,'#f2dbaf');
+  box(-30,9,60,17,4,'#64928b',ink,3);rect(-25,25,5,11,ink);rect(20,25,5,11,ink);
+  text(g.story.sign==='erase'?'—':'32',0,-3,17,cream)
+ }else if(f===5){
+  circle(0,0,29,'#d4935c',ink,3);circle(0,0,23,'#fff2cd',ink,2);
+  line(0,0,7,-16,ink,3);line(0,0,14,0,ink,3);circle(0,0,3,coral)
+ }else if(f===3){
+  box(-31,-26,62,56,1,'#f5e0b2',ink,3);rect(-25,-21,50,37,'#303d4a');
+  for(let dx of [-11,11]){circle(dx,-7,6,dx<0?cream:'#6b7b86');ellipse(dx,11,9,12,dx<0?cream:'#6b7b86')}
+  rect(-24,15,49,6,'#f5e0b2')
+ }else if(f===2){
+  box(-31,-19,62,41,3,'#76b3ca',ink,3);poly([-31,-18,0,6,31,-18],sky,ink,2);circle(0,5,5,'#b13a42')
+ }else{
+  box(-20,-34,40,67,1,'#f5e9bf',ink,2);for(let i=0;i<4;i++)rect(-14,-26+i*6,i%2?19:26,2,'#7b7264');
+  text(g.story.sign==='here'?'× 2':g.story.sign==='erase'?'—':'?',0,13,20,'#914347')
+ }
+ end();box(x-77,y+15,154,37,9,hot?'#453446':'#17152be8',col,1.5);
+ text((useTouch()?'点按':gamepadLast?'A':'F')+' · '+anchors32[f],x,y+34,18,col)
+}
+function drawAnchorMenu(){
+ const f=g.floor,a=anchorOptions32();
+ modal(anchors32[f]+'  ·  '+threadNames[g.story.thread],'',448,832);
+ text(g.story.pages[f],X,279,21,cream,'center',600,fontCN,0,754);
+ text([null,'取件人姓名下还压着第二层纸。','信封里有一张画着海的纸。','举起底片，窗外的灯一盏一盏地亮了。','有人把一张车票放在空座的边缘。','背盖上的螺丝是我亲手拧紧的。'][f],X,321,18,pale);
+ for(let i=0;i<2;i++){
+  const x=333+316*i;btn('choice'+i,x,368,298,54,a[2*i],()=>chooseAnchor32(i));
+  text('标出'+roomData[a[2*i+1]][0]+'路线',x+149,450,17,mint)
+ }
+ btn('back',530,488,220,50,'先不动它',back,{font:18})
+}
+function openStory32(f=g.floor,offset=-1){
+ const page=g.story.book[f];if(!page||f>g.floor)return;
+ screen('story32',{f,offset:offset<0?Math.max(0,Math.floor((page.length-1)/7)*7):offset})
+}
+function drawBook32(){
+ const s=g.story,{f,offset}=panel,page=s.book[f];
+ windowBox(124,38,1032,644);titleText('第 32 号  ·  '+threadNames[s.thread],X,95,37,gold);
+ let message=storyPromise();
+ text((message.met?'约定已有回音  ·  ':'最初的约定  ·  ')+message.goal,X,142,18,message.met?mint:cream);
+ for(let i=0;i<6;i++)btn('storyTab'+i,184+i*154,172,142,43,['学校','商场','云城','游乐园','火车','钟楼'][i],()=>openStory32(i),{main:i===f,disabled:i>g.floor,font:17});
+ box(189,239,900,303,7,'#19182abb','#796085aa',1);
+ for(let i=0;i<7;i++){
+  const t=page[offset+i],y=267+i*40;
+  if(i<6)line(212,y+20,1066,y+20,'#e4cd9619',1);
+  if(t){text(String(offset+i+1).padStart(2,'0'),219,y,15,muted,'left');
+   text(t,265,y,18,t.startsWith('梦主')?gold:t.startsWith('去向')?mint:cream,'left',550,fontCN,0,795)}
+ }
+ const hint=storyHint();
+ text(hint,X,567,17,mint,'center',550,fontCN,0,866);
+ btn('storyPrev',195,600,138,44,'上一页',()=>openStory32(f,offset-7),{disabled:!offset,font:17});
+ text((1+offset/7)+' / '+Math.max(1,Math.ceil(page.length/7)),395,625,16,pale);
+ btn('storyNext',452,600,138,44,'下一页',()=>openStory32(f,offset+7),{disabled:offset+7>=page.length,font:17});
+ btn('back',800,598,280,46,'收起线索',back,{main:true})
+}
+function drawChapter32(){
+ let s=g.story,f=g.floor,win=s.wins[f];
+ windowBox(191,65,898,592);
+ text('第 '+(f+1)+' 梦   /   '+threadNames[s.thread],X,112,18,gold);
+ titleText(bossNames[f][g.boss],X,164,40,cream);divider(X,204,348);
+ text(novelProof(),X,251,23,cream,'center',600,fontCN,0,805);
+ text(novelBridge(),X,293,22,cream,'center',600,fontCN,0,804);
+ text(win?.line||s.pages[f],X,352,19,mint,'center',500,fontCN,0,800);
+ if(!f)text(storySignLine(),X,389,18,pale);
+ else if(f===4)text(storyReturn(),X,389,18,pale);
+ else if(s.proofs.some(e=>e.f===f))text(quietProof32[f],X,389,18,pale);
+ else if(g.rule>=0)text('「'+commonRules[g.rule][0]+'」被抄进了值日簿。',X,389,18,pale);
+ else text([null,'枕套里还有一颗没吃完的糖。','票上印的是转学那天的日期。','我捏着底片，听见了报站声。'][f],X,389,18,pale);
+ const heal=combo(37)?p.max:restHearts[g.diff];
+ text('下一站    ·    生命 '+p.hp+' → '+Math.min(p.max,p.hp+heal)+' / '+p.max,X,463,17,pale);
+ titleText(floors[f+1][0],X,503,28,gold);
+ btn('next',X-146,558,292,57,'继续下潜',descend,{main:true,prefix:'moon'})
+}
+const endActions32=['推门醒来','留下五分钟','读完最后一页','替他守夜','牵起倒影的手','把指针缝回去','回教室接他','等他自己开口'];
+const endReasons32=['走过了六场梦','决定把今天拉长','读过六封信','遵守六条规则','床头镜与倒影','信、规则与镜子','他等到了你','这一次，由他回答'];
+function drawEnd32(){
+ const choices=storyChoices();
+ windowBox(124,42,1032,636);titleText('五分钟到了',X,100,42,gold);
+ text(bossNames[5][g.boss]+'  ·  '+novelProof(),X,156,20,cream,'center',600,fontCN,0,923);
+ text('转学前的最后一天，我把钟拨停在 17:32，许愿再晚五分钟放学。',X,210,21,pale);
+ text('每晚 03:03，梦都回去替我值日。留下等我的那个我，就是第 32 号。',X,249,21,pale);
+ text(storyReturn(),X,292,19,mint);
+ text(g.story.wins[5]?.line||whispers32[g.story.thread],X,323,17,pale);
+ divider(X,344,596);
+ text('这一次，要怎么告别？',X,376,20,cream);
+ const rows=Math.ceil(choices.length/4),top=rows===1?462:413;
+ choices.forEach((id,j)=>{
+  const n=Math.min(4,choices.length-Math.floor(j/4)*4);
+  const x=X-116*n+232*(j%4)+7,y=top+Math.floor(j/4)*111;
+  btn(id===0?'yes':id===1?'no':'end'+id,x,y,218,54,endActions32[id],()=>finishRun(true,id===1,id),{font:19,main:id>=6||id===5});
+  text(endReasons32[id],x+109,y+83,16,id>5?mint:pale,'center',550,fontCN,0,214)
+ })
+}
+
 function newRun(hero=0,diff=1,seed=keyOf(),weapon=heroes[hero].weapon,cycle=Math.min(3,profile.stats.wins),daily=''){
  let h=heroes[hero],hp=h.hp+[1,0,-1][diff];profile.stats.runs++;
  g={version:1,geometry:2,live:true,hero,diff,seed,daily,loop:0,startGun:weapon,weapon,floor:-1,room:0,map:[],items:[],combos:[],rule:-1,rules:[],notes:[],mirror:false,
@@ -2338,8 +3034,7 @@ function continueRun(daily=false){
 }
 function descend(){
  g.floor++;g.map=(g.geometry===2?dreamFloor:makeFloor)(g.seed,g.floor);g.rule=-1;g.rerolls=1;g.shell=g.hero===0;
- let variant=g.cycle===0?0:1+seedOf(g.seed+g.floor+'boss')%Math.min(3,g.cycle);
- if(g.diff===2)variant=seedOf('dark'+g.seed+g.floor)%4;
+ let variant=Math.floor(rng('boss/'+g.seed+'/'+g.floor)()*4);
  g.boss=variant;
  if(g.floor){
  grantHeal(combo(37)?p.max:restHearts[g.diff]);if(combo(32))earn(6);
@@ -2354,6 +3049,7 @@ function earn(n){g.sugar+=n;g.coins+=n;profile.stats.coins+=n}
 function give(id,silent=false){
  if(!byId[id]||has(id))return;
  g.items.push(id);remember('items',id);
+ if(!silent&&g.story&&['home','echo','frost'].includes(id))storyWrite(({home:'纸飞机  ·  能帮我接住远一点的纸页，也能替我传信。',echo:'床头镜  ·  下次见到镜屋，记得带它去。',frost:'冰贴  ·  光圈里的字会显现得更快。'})[id]);
  if(id==='heart'){extendLife();grantHeal(1)}
  if(id==='blanket')extendLife(2);
  if(id==='crown')p.hp=p.max=1;
@@ -2394,14 +3090,12 @@ function enter(id,from=-1,resume=false){
  intro:danger?(c.kind==='boss'?1.85:1):0,frozen:0,timeStop:0,pulses:0,seq:0,stat:{},drawn:0,roomTitle:1.9};
  bound(p,20,w.blocks);refreshBuild();mist=1;afterBell();terrainInit();
  if(!danger)c.clear=true;
- if(c.kind==='secret'&&!g.notes.includes(g.floor)){
- g.notes.push(g.floor);remember('notes',g.floor);profile.stats.secrets++;
- }
+ storyEnter(resume);
  screen('play');
  if(danger){
  let start=c.kind==='boss'||c.kind==='mirror';
  w.waves=start?1:c.kind==='trial'?3:c.kind==='gate'||c.kind==='elite'?(g.floor>=3?3:2):c.id===1&&g.floor===0?1:(g.floor>=1||c.layout%3===1?2:1);
- spawnWave();
+ spawnWave();missionInit();
  }else if(!resume&&!c.used&&c.kind!=='start'&&!c.scene)offerRoom();
  if(!resume)checkpoint();
  hooks.music(c.kind==='boss'&&danger?'boss':g.floor===0||g.floor===3?'class':'city');
@@ -2457,6 +3151,7 @@ function activeOffer(){
 }
 function activateItem(id){g.active=id;g.charge=g.cd=0;remember('active',id);beep('take');toast(actives[id].name,actives[id].desc,actives[id].icon,mint);finishChoice('')}
 function finishChoice(next){
+ if(c.kind==='heal'&&mode==='heal')storyWrite('医务室  ·  药柜里，第二卷绷带还没有拆。');
  if(next==='active'){activeOffer();return}
  if(next==='floor'){pending('chapter');return}
  if(next==='bossBonus'){reward('遵守梦境规则','floor',true);return}
@@ -2477,7 +3172,7 @@ function offerRoom(){
  case 'chest':reward('打开月光宝箱');break;
  case 'heal':screen('heal');break;
  case 'shop':openShop();break;
- case 'secret':pending('letter');break;
+ case 'secret':storyRead();pending('letter');break;
  case 'rule':screen('rule');break;
  case 'pet':reward('领养一位小伙伴','',false,['chick','drone','wolf','ghost','dragon']);break;
  case 'lost':activeOffer();break;
@@ -2496,7 +3191,8 @@ function closedShelf(b){return byId[b.id]&&c.shop.some(other=>other.sold&&byId[o
 function buy(b){
  let n=Math.max(1,b.price-(has('stamp')?2:0));
  if(b.sold||closedShelf(b)||g.sugar<n||has(b.id)||(b.id==='heal'&&p.hp>=p.max))return;
- b.sold=true;g.sugar-=n;beep('buy');
+ b.sold=true;g.sugar-=n;
+ storyWrite('小卖部  ·  收据上写着「'+(b.id==='heal'?'草莓牛奶':b.id==='active'?actives[b.a].name:byId[b.id].name)+'」。');beep('buy');
  if(b.id==='heal')grantHeal(1);
  else if(b.id==='active'){g.active=b.a;g.charge=g.cd=0;remember('active',b.a)}
  else give(b.id);
@@ -2504,7 +3200,7 @@ function buy(b){
 }
 function weaponOffer(){pending('weapon',{offers:shuffle(seq(weapons.length).filter(v=>v!==g.weapon),pickR).slice(0,3)})}
 function equipGun(id){g.weapon=id;remember('weapons',id);beep('take');toast(weapons[id].name,weapons[id].desc,weapons[id].icon);finishChoice('')}
-function rule(id){g.rule=id;if(id>=0){g.rules.push(id);toast(commonRules[id][0],commonRules[id][1],commonRules[id][2],mint)}beep('take');finishChoice('')}
+function rule(id){storyWrite(id<0?'我没有接受这层的规则。':'我答应遵守「'+commonRules[id][0]+'」。');g.rule=id;if(id>=0){g.rules.push(id);toast(commonRules[id][0],commonRules[id][1],commonRules[id][2],mint)}beep('take');finishChoice('')}
 const events={
  forge:['合成台','交出最近拾取的两件被动，\n挑选一件稀有被动，永久获得 35% 额外基础伤害。','缝在一起'],
  trade:['交换所','交出最近拾取的一件被动，\n换成一件新道具，再获得三颗糖。','交换'],
@@ -2543,9 +3239,9 @@ function victory(){
  }w.shots=[];w.bad=[];w.zones=[];w.queue=[];w.turrets=[];w.orbs=[];w.foes=[];p.dash=0;
  let boss=c.kind==='boss',elite=['elite','mirror','trial'].includes(c.kind);
  let money=(boss?8:elite?7:3+Math.floor(pickR()*3))+(has('coin')?2:0);
- earn(money);g.clears++;profile.stats.rooms++;if(g.charge>0)g.charge--;if(combo(41))g.cd=0;
+ storyClear();earn(money);g.clears++;profile.stats.rooms++;if(g.charge>0)g.charge--;if(combo(41))g.cd=0;
  if(w.damageTaken===0)profile.stats.perfect++;
- toast('房间清空','月牙糖 +'+money+(w.damageTaken?'':'  ·  无伤'),'candy');beep(boss?'win':'clear');
+ toast(w.missionSolved?'找回了线索':c.kind==='boss'?'梦主让开了门':'房间清空','月牙糖 +'+money+(w.damageTaken?'':'  ·  无伤'),'candy');beep(boss?'win':'clear');
  if(c.kind==='mirror')g.mirror=true;
  if(boss){
  profile.stats.bosses++;remember('bossIds',g.floor*4+g.boss);g.defeated.push(g.floor*4+g.boss);
@@ -2556,7 +3252,7 @@ function victory(){
  pending('keepsake');return
  }
  let follow=c.id===1&&g.active<0?'active':'';
- if(!!follow||c.kind==='gate'||elite||c.id===1)reward(elite?'险境的奖赏':'梦里拾到的东西',follow,elite);
+ if(!!follow||c.kind==='gate'||elite||c.id===1)reward(w.missionSolved?quietProof32[g.floor]:elite?'险境的奖赏':!g.floor&&c.id===1?'名册上，露出两行一模一样的名字':'梦里拾到的东西',follow,elite);
  else releasePanel()
 }
 function keepsake(i){
@@ -2567,7 +3263,7 @@ function keepsake(i){
  if(g.rule>=0)reward('遵守梦境规则','floor',true);
  else pending('chapter')
 }
-function finishRun(won,sleep=false){
+function finishRun(won,sleep=false,selected=undefined){
  if(!g.live)return;
  g.live=false;profile[g.daily?'dailyLast':'last']=null;
  if(g.daily)saveDailyScore(won);
@@ -2576,10 +3272,11 @@ function finishRun(won,sleep=false){
  if(!g.loop)profile.stats.wins++;remember('heroes',g.hero);
  let s=g.notes.length===6,r=g.rules.length===6;
  ending=sleep?1:s&&r&&has('echo')?5:s?2:g.mirror&&has('echo')?4:r?3:0;
+ if(selected!==undefined&&storyChoices().includes(selected))ending=selected;
  remember('ends',ending);
  if(!g.loop&&(!profile.stats.best||profile.stats.best>g.time))profile.stats.best=g.time;
  }
- lastReport={won,ending,daily:g.daily,loop:g.loop,hero:g.hero,kills:g.kills,clears:g.clears,seed:g.seed,diff:g.diff,time:g.time,items:g.items.slice(),floor:g.floor,damage:g.damage,source:g.source,best:g.bestHit};
+ lastReport={won,ending,postscript:won?storyPromise().reply:'',storyName:threadNames[g.story.thread],recollection:won?storyInsight():afterLoss32[g.floor],reply:storyReturn(),daily:g.daily,loop:g.loop,hero:g.hero,kills:g.kills,clears:g.clears,seed:g.seed,diff:g.diff,time:g.time,items:g.items.slice(),floor:g.floor,damage:g.damage,source:g.source,best:g.bestHit};
  recordLedger(ledgerOf(profile).normal,lastReport);
  if(!g.loop)profile.history.unshift(lastReport);profile.history.length=Math.min(12,profile.history.length);
  saveProfile();hooks.music('title');screen(won?'ending':'report',lastReport);hooks.end(won)
@@ -2830,7 +3527,7 @@ function useActive(){
  if(id===2&&p.hp>=p.max){toast('已经满血','热可可还在保温','mug');return}
  if(id===36&&p.hp<=1){toast('留住最后一颗心');return}
  if(!q)q=polar(p,a,200);
- g.uses++;profile.stats.uses++;g.cd=m.cd*(has('hat')?.7:1);if(!m.cd)g.charge=id===2?3:4;
+ w.lastTool=id;g.uses++;profile.stats.uses++;g.cd=m.cd*(has('hat')?.7:1);if(!m.cd)g.charge=id===2?3:4;
  if(combo(44)&&battleR()<.25)g.cd=0;
  beep('active');ring(p,88,mint);label(p,m.name,mint,true);
  switch(id){
@@ -2911,7 +3608,7 @@ function removeBullet(b,reflect=false){
 function dash(){
  if(p.dashCD>0||p.dash>0||mode!=='play'||w.winDelay>=0)return;
  p.dash=.18;p.dashDir=p.moving?p.move:p.aim;p.dashCD=dashTime();p.inv=Math.max(p.inv,combo(28)?.49:.23);
- profile.stats.dashes++;beep('dash');ring(p,46,cream);spark(p,cream);
+ w.dashed=(w.dashed||0)+1;profile.stats.dashes++;beep('dash');ring(p,46,cream);spark(p,cream);
 }
 function dashTime(){return 1.38*(has('spring')?.55:1)*(has('boots')?.82:1)*(g.rule===5?.5:1)*(p.rush>0?.2:1)}
 function finishDash(){
@@ -3004,7 +3701,7 @@ function makeEnemy(kind,role,pos,rank=0){
  const curve=boss?bossHP:hpCurve;
  const loopHP=g.loop?curve[5]/curve[floor]*Math.min(6,1+.12*(6*(g.loop-1)+floor+1)):1;
  const hp=Math.round(loopHP*(boss?bossHP[floor]:(big?278:[41,34,54,67,43,47,26,51,64,59][role])*hpCurve[floor])*
- difficulty[g.diff][3]*(boss&&g.diff===2?1.06:1)*(c.kind==='gate'&&!big?1.1:1));
+ difficulty[g.diff][3]*(boss?(g.diff===2?1.06:1)+[.045,.04,.105][g.diff]*Math.max(0,floor-2):1)*(c.kind==='gate'&&!big?1.1:1));
  let name=boss?bossNames[floor][g.boss]:elite?elites[rank]:kind==='mirror'?'玻璃后的你':enemiesByFloor[floor][role];
  let t={x:pos.x,y:pos.y,id,kind,role,rank,name,r,hp,max:hp,big,flash:0,num:0,angle:0,aim:0,phase:0,attack:0,
  cool:(boss?.59:c.id===1&&!floor?.9:.48-.043*floor)+battleR()*(big?.55:1.34-.11*floor),warn:0,cast:'',tick:0,cold:0,frozen:0,slow:0,burn:0,guard:0,poison:0,vx:0,vy:0,charge:0,
@@ -3314,6 +4011,7 @@ function tick(dt,input){
  p.x+=Math.cos(p.move)*v;p.y+=Math.sin(p.move)*v;p.walk+=dt*14
  }
  bound(p,p.r,w.blocks);
+ if(w.attacking&&w.mission&&missionTick(dt))return;
  if(!w.attacking&&w.moveLock<=0){
  for(let i=0;i<4;i++){
  if(!canSee(c.doors[i]))continue;
@@ -3322,6 +4020,7 @@ function tick(dt,input){
  input.interact=false;door(i);return
  }
  }
+ if(input.interact&&hasAnchor32()){input.interact=false;openAnchor32();return}
  if(input.interact&&!g.floor&&c.scene){
   if(hasRegister()){input.interact=false;openRegister();return}
   if(!c.found&&c.kind==='start'){input.interact=false;takeSchoolBag();return}
@@ -3329,7 +4028,7 @@ function tick(dt,input){
  if(!c.used&&c.kind!=='start'&&w.t>.32&&(input.interact||dist(p,{x:X,y:Y})<56)){input.interact=false;offerRoom();return}
  }
  input.interact=false;
- if(w.intro<=0&&p.fire<=0&&p.dash<=0&&(input.shoot||config.auto&&target))attack();
+ if(w.intro<=0&&p.fire<=0&&p.dash<=0&&(input.shoot||config.auto&&!w.holdFire&&target))attack();
  while(w.history.length&&w.t-w.history[0].at>3)w.history.shift();
  if(w.attacking&&w.intro<=0){
  roomEcho(dt);if(w.step%420===0)proc(7);
@@ -3969,6 +4668,7 @@ function drawArena(){
  ctx.save();let j=config.shake*w.shake;if(j)ctx.translate((Math.random()-.5)*j,(Math.random()-.5)*j);
  drawRoomBase();fadeDust();surfaceArt();
  for(let b of w.blocks)if(b.soft)obstacle(b);
+ if(w.mission)missionDraw();
  ctx.save();ctx.beginPath();ctx.rect(L-10,T-12,R-L+20,B-T+20);ctx.clip();
  drawTelegraphs();
  for(let s of w.shots)drawBullet(s);ctx.restore();
@@ -4065,8 +4765,7 @@ function logo(x,y,size=1){
 function titleScreen(){
  night();let x=291;
  logo(x,178);
- let english='D R E A M    U N R A V E L E D';
- text(english,x,275,16,'#efc89e','center',700,'Georgia,serif');
+ text('第 32 号    ·    放学以后',x,275,19,'#efc89e','center',650,fontCN);
  for(let j of [-1,1]){line(x+j*147,275,x+j*180,275,'#d49d80',1.4);star(x+j*187,275,5,gold)}
  let menu=profile.last?[['continue','继续梦境','moon',continueRun],['start','重新入梦','play',()=>setup()],['diary','梦境日记','book',openDiary],['settings','游戏设置','settings',()=>settings()]]:
  [['start','开始入梦','play',()=>setup()],['diary','梦境日记','book',openDiary],['settings','游戏设置','settings',()=>settings()]];
@@ -4146,12 +4845,12 @@ function home(){hooks.music('title');screen('title')}
 function help(origin){screen('help',{origin})}
 function settings(origin='title'){screen('settings',{origin})}
 function drawHelp(){
- windowBox(116,54,1048,610);banner('操作说明','瞄准黑板上的星星，带着你的枕头走向天亮');
+ windowBox(116,54,1048,610);banner('操作说明','看上方目标，捡纸页、送信、站入光圈都能开门  ·  Q 或点「停火」暂停本房自动射击');
  let list=[
  ['移动','W A S D  /  方向键','左半屏拖动摇杆'],['射击','自动开火  ·  按住左键手动瞄准','右半屏拖动瞄准'],
  ['闪避','空格  ·  沿移动方向翻滚','点按闪避'],['主动道具','E  ·  获取道具后使用','点按道具'],
  ['查看地图','Tab  /  M  ·  安全时可快速返回','点按右上角地图'],['开门 / 交互','靠近门口或点门  ·  F 互动','触碰门牌或物品'],
- ['暂停','Esc  ·  设置、存档与退出','右上角暂停键']
+ ['暂停','Esc  ·  线索、设置、存档与退出','右上角暂停键']
  ];
  list.forEach(([k,d,t],i)=>{
  let y=193+44*i;if(i%2===0)box(183,y-19,914,38,6,'#170f3077');
@@ -4217,7 +4916,7 @@ function drawMap(inner=false,x=0,y=0){
 }
 function mapScreen(){
  windowBox(117,51,1046,618);
- banner(floors[g.floor][0],w.attacking?'战斗结束后可以传送':'点选已清理的房间快速返回   ·   亮色房间仍有发现');
+ banner(floors[g.floor][0],novelGoal()+'    /    '+(w.attacking?'战斗结束后可以传送':'点选已清理的房间返回'));
  drawMap(false,X,368);
  let ruleTxt=g.rule>=0?'本层规则 · '+commonRules[g.rule][0]+'   '+commonRules[g.rule][1]:'本层尚未接受梦境规则';
  text(ruleTxt,X,566,18,lilac);
@@ -4246,7 +4945,7 @@ function hud(){
  let label=(g.daily?'每日 ':g.loop?'∞ '+(g.loop+1)+' / ':'第 ')+(g.floor+1)+' 梦  ·  '+rname;
  box(X-120,15,240,41,13,'#19102edd','#c4a2bf',1.4);
  text(label,X,36,18,cream,'center',600,fontCN,0,220);
- if(w.attacking&&w.waves>1)text('第 '+w.wave+' / '+w.waves+' 波',X,76,16,cream,'center',650,fontCN,4);
+ 
  }else{
  box(X-228,13,456,62,15,'#1d102cf0','#d57e9d',2);
  icon('crown',X-194,44,41,gold);titleText(boss.name,X+9,35,25);
@@ -4268,20 +4967,16 @@ function hud(){
  }
  if(!w.attacking&&c.kind==='start'){
  let first=g.floor===0&&config.guide&&profile.stats.rooms===0;
- if(!c.scene||w.t<4&&!w.echoText)text(floors[g.floor][3],X,240,22,cream,'center',650,fontCN,5);
+ 
  if(first){
  box(X-298,509,596,71,16,'#19132fe0','#a488b6',1.2);
  text(useTouch()?'左侧滑动移动    ·    右侧滑动瞄准    ·    点击闪避':'WASD 移动    ·    鼠标左键瞄准    ·    空格闪避',X,531,18,cream);
  text((config.auto?'自动射击已开启':'手动射击')+'    ·    走向发光的门，或点门牌出发',X,559,17,gold)
  }
  }else if(!w.attacking&&config.guide&&g.floor===0&&g.clears<=1&&profile.stats.rooms<=1){
- box(X-252,584,504,39,12,'#18112edb');text('选择一扇门探索   ·   点击右上角地图查看路线',X,604,17,cream)
+ box(X-252,584,504,39,12,'#18112edb');text(hasRegister()?'先点右边的点名册，或选择一扇门探索':'选择一扇门探索   ·   点击右上角地图查看路线',X,604,17,cream)
  }
- drawSchoolNote();dreamWhisper();
- if(config.guide&&c.scene&&!g.floor&&c.id===1&&w.wave===1&&w.t<4&&w.attacking&&w.blocks.some(b=>b.resonant)&&!profile.stats.rooms){
- let txt='击中绿星标记，让敌人定住一会儿';
- box(X-161,86,322,32,9,'#1c1830eb');text(txt,X,102,17,mint)
- }
+ storyHud();drawSchoolNote();dreamWhisper();
  if(w.nextSpawn)titleText('下一波即将出现',X,315,32,gold);
  if(!useTouch()){
  let a=actives[g.active];
@@ -4300,12 +4995,7 @@ function hud(){
  pool.forEach((id,i)=>icon(byId[id].icon,x+37*i,684,34,tierColor(byId[id].tier)));
  hit('bag',x-23,661,pool.length*37+9,48,pause,'查看道具',true)
  }
- if(w.intro>0&&boss){veil(.41);text('第 '+(g.floor+1)+' 梦    /    '+bossTitles[g.floor],X,277,19,gold);titleText(boss.name,X,351,67,cream);divider(X,415,330)}
- else if(w.roomTitle>0&&c.kind==='start'&&!w.echoText){
- ctx.globalAlpha=clamp(w.roomTitle*2,0,1);
- text(floors[g.floor][0],X,175,35,cream,'center',700,serif,6);
- ctx.globalAlpha=1
- }
+ if(w.intro>0&&boss){veil(.41);text('第 '+(g.floor+1)+' 梦    /    '+bossTitles[g.floor],X,277,19,gold);titleText(boss.name,X,351,67,cream);divider(X,415,330);text(novelMotive(),X,465,23,gold,'center',650,fontCN,4,900)}
  if(mode==='play'&&!useTouch()&&mouseDown&&my>T&&my<B){circle(mx,my,11,null,cream);star(mx,my,3,gold)}
 }
 function drawTouch(){
@@ -4349,7 +5039,8 @@ function pauseScreen(){
  btn('settings',758,377,325,52,'游戏设置',()=>settings('pause'),{prefix:'settings'});
  btn('save',758,448,325,52,'保存并返回标题',()=>{if(!w.attacking)checkpoint();else saveProfile();home()},{prefix:'moon'});
  text(w.attacking?'重返时从本房开战前恢复':'已保存当前房间进度',920,537,15,pale);
- text('Esc  返回    ·    R  同种子重试',918,595,16,muted)
+ btn('book32',758,563,325,52,'本局线索 · 第 32 号',()=>openStory32(),{prefix:'scroll',color:mint});
+ text('Esc  返回    ·    R  同种子重试',918,641,15,muted)
 }
 
 const tierColor=n=>[cream,sky,lilac,gold][n||0];
@@ -4411,10 +5102,12 @@ function shopScreen(){
 function prompts(){
  switch(mode){
  case 'shelfCrown':two('买下薄纸王冠？','伤害变为 4 倍，生命上限永久锁定为一心。','确认购买',()=>{let item=c.shop[panel.i];openShop();buy(item)},'先不买',openShop);break;
+ case 'story32':drawBook32();break;
+ case 'anchor32':drawAnchorMenu();break;
  case 'rollCall32':drawRegister();break;
  case 'daily':dailyScreen();break;
  case 'dailyReplace':two('替换未完挑战？','只会替换上一次的每日挑战。\n普通冒险进度和已有成绩会保留。','开始挑战',()=>panel.day===dreamDay()?beginDaily(panel.day):showDaily(),'取消',showDaily);break;
- case 'confirmBoss':two('进入梦主房间？',bossNames[g.floor][g.boss]+'正在门后等你。\n开战后将无法返回本层。','推开门',()=>takeDoor(panel.i),'再逛一会');break;
+ case 'confirmBoss':two('进入梦主房间？',bossNames[g.floor][g.boss]+'  '+novelMotive()+'\n开战后将无法返回本层。','推开门',()=>takeDoor(panel.i),'再逛一会');break;
  case 'loot':drawLoot();break;
  case 'crown':two('只留最后一颗心？','伤害变为 4 倍。此后无法增加生命上限。','戴上王冠',()=>{let old=sub;screen('loot',old);chooseRelic('crown')},'再想想');break;
  case 'shop':shopScreen();break;
@@ -4432,21 +5125,18 @@ function prompts(){
  btn('leave',392,470,228,50,'稍后再来',back);btn('buy',660,470,228,50,canEvent(k)?action:'条件不足',()=>doEvent(k),{main:true,disabled:!canEvent(k)});break}
  case 'letter':modal(floors[g.floor][6],floors[g.floor][7],448,853);
  icon('scroll',X,412,84,gold);btn('read',497,490,286,49,'收下回忆  '+g.notes.length+' / 6',()=>reward('信封里的礼物','',true),{main:true});break;
- case 'keepsake':cards('梦主的纪念品','选择一项长效强化  ·  下一个梦仍然生效',[
+ case 'keepsake':cards('梦主的纪念品','选择一项长效强化  ·  '+novelProof(),[
  {icon:'swords',color:gold,name:'缝金线',desc:'基础伤害加成增加 20%',tag:'攻击'},
  {icon:'heart',color:coral,name:'草莓抱枕',desc:has('crown')?'薄纸王冠限制生命上限':'增加一颗生命上限并回复一心',tag:'生存',disabled:has('crown')||p.max>=16},
  {icon:'chick',color:mint,name:'零食大礼包',desc:'获得六颗月牙糖，随从伤害加成增加 33%',tag:'随从'}],(v,i)=>keepsake(i));break;
- case 'chapter':{
- modal('第 '+(g.floor+1)+' 梦  ·  完成',floors[g.floor][4],476,817);
- const heal=combo(37)?p.max:restHearts[g.diff];
- text('下一个梦    ·    生命 '+p.hp+' → '+Math.min(p.max,p.hp+heal)+' / '+p.max,X,403,18,mint);titleText(floors[g.floor+1][0],X,450,30,gold);
- btn('next',X-142,504,284,56,'继续下潜',descend,{main:true,prefix:'moon'});break}
- case 'endChoice':two('时钟终于走动了','「房门就在眼前，要回家吗？」\n找回 '+g.notes.length+' 段记忆   ·   遵守 '+g.rules.length+' 条规则','醒过来',()=>finishRun(true),'再睡五分钟',()=>finishRun(true,true));break;
+ case 'chapter':drawChapter32();break;
+ case 'endChoice':drawEnd32();break;
  case 'ending':{
  let [title,first,last]=endings[panel.ending];night();veil(.78);
  for(let i=0;i<40;i++)star((i*213.63+82)%W,(i*67+clock*4)%H,2+i%6,i%2?gold:cream);
- titleText(title,X,200,70,gold);divider(X,275,430);
- text(first,X,340,24,cream);lines(last,X,400,870,21,pale,35);
+ titleText(title,X,151,65,gold);divider(X,210,430);
+ text(first,X,268,24,cream);lines(last,X,324,870,21,pale,35);
+ text(panel.reply||'',X,422,18,mint);text(panel.recollection||'',X,457,18,pale,'center',550,fontCN,0,970);text(panel.postscript||'',X,499,20,gold);
  btn('report',495,546,290,56,'翻开梦境日记',()=>screen('report',lastReport),{main:true});break}
  case 'replace':two('开启另一场梦？','上一次冒险的进度将被替换。\n已解锁的角色和图鉴会保留。','重新入梦',startChosen,'先不替换');break;
  case 'retry':two('重新挑战？',g.loop?'将退出无尽，回到第一轮，清空本次构筑。':g.daily&&g.daily!==dreamDay()?'今日挑战已更新，可在挑战页继续旧进度。':'从这一局的起点开始，保留图鉴与解锁。',g.loop?'返回第一轮':g.daily&&g.daily!==dreamDay()?'查看挑战':'同种子重来',repeatDream);break;
@@ -4457,7 +5147,7 @@ const causes={terrain:'场景',shot:'主弹',pet:'随从',echo:'影子',shock:'�
 function report(){
  let r=panel;
  night();veil(.82);windowBox(133,55,1014,614);
- banner(r.won?'梦见了 · '+endings[r.ending][0]:'从梦中惊醒',r.won?'你把这个夜晚写进了日记':'第 '+(r.floor+1)+' 梦    /    '+(r.source||'梦境')+'惊醒了你');
+ banner(r.won?'梦见了 · '+endings[r.ending][0]:'从梦中惊醒',r.won?r.storyName+'   ·   '+heroes[r.hero].name+'的梦':'第 '+(r.floor+1)+' 梦  ·  '+(r.source||'梦境')+'  /  '+(r.recollection||''));
  blit(heroArt(r.hero,0,true),329,295,167);
  text(heroes[r.hero].name+'    ·    '+difficulty[r.diff][0],329,405,23,gold);
  text(dreamModeName(r)||'种子  '+r.seed,329,450,17,pale);
@@ -4506,7 +5196,7 @@ function itemData(index){
  case 5:return records().map(v=>({...v,name:v.title,known:true,color:v.test?gold:muted,more:v.test?'已达成':'尚未达成'}));
  case 6:return floors.map((v,i)=>({name:v[6],icon:'scroll',known:profile.notes.includes(i),desc:v[7],color:mint}));
  case 7:return endings.map(([name,one,two,goal],i)=>({name:profile.ends.includes(i)?name:'结局 '+(i+1),known:true,icon:'moon',desc:profile.ends.includes(i)?one+'\n'+two:goal,more:profile.ends.includes(i)?'已解锁':'解锁线索',color:profile.ends.includes(i)?gold:muted}));
- case 8:return profile.history.map((r,i)=>({name:r.daily?'每日 · '+dayLabel(r.daily):'第 '+(profile.stats.runs-i)+' 场 · '+r.seed,known:true,icon:r.won?'crown':'feather',color:r.won?gold:pale,desc:(r.won?endings[r.ending][0]:'惊醒于 '+floors[r.floor][1])+'\n'+heroes[r.hero].name+'    击败 '+r.kills+'    '+fmt(r.time),more:r.items.slice(-10).map(k=>byId[k].name).join(' · ')}))
+ case 8:return profile.history.map((r,i)=>({name:r.daily?'每日 · '+dayLabel(r.daily):'第 '+(profile.stats.runs-i)+' 场 · '+r.seed,known:true,icon:r.won?'crown':'feather',color:r.won?gold:pale,desc:(r.won?endings[r.ending][0]:'惊醒于 '+floors[r.floor][1])+'\n'+heroes[r.hero].name+'    击败 '+r.kills+'    '+fmt(r.time),more:r.storyName?[r.storyName+'  ·  '+r.recollection,r.reply].join('\n'):r.items.slice(-10).map(k=>byId[k].name).join(' · ')}))
  }
  return []
 }
@@ -4560,10 +5250,13 @@ function notices(dt){
  if(!notifications.length||!['play','title','settings','setup','pause','shop'].includes(mode))return;
  let z=notifications[0];z.t-=dt;
  let x=mode==='play'?X:mode==='shop'?1042:925,y=mode==='play'?105:mode==='shop'?100:110;
- if(w?.attacking&&mode==='play')y=124;
+ if(mode==='play'&&g?.story){
+  if(w.attacking){if(w.intro>0||w.t<2.6||c.kind==='boss')return;y=30;x=897}
+  else{y=canSee(c.doors[0])?216:150;if(p.y<284||c.kind==='start'&&!p.moving&&!c.found&&!c.answer&&w.t<7)return}
+ }
  ctx.globalAlpha=Math.min(1,z.t*3);
  let ww=Math.min(650,Math.max(297,z.desc.length*16+94));
- if(mode==='play'&&w?.attacking&&w.t>2)ww=Math.min(ww,380);if(mode==='shop')ww=Math.min(ww,295);
+ if(mode==='play'&&w?.attacking){ww=Math.min(ww,246);x=895}if(mode==='shop')ww=Math.min(ww,295);
  box(x-ww/2,y-26,ww,58,13,'#1a122fec',z.color,1.6);
  icon(z.icon,x-ww/2+34,y+3,41,z.color);
  text(z.title,x+18,y+(z.desc?-8:2),18,z.color,'center',750,fontCN,0,ww-76);
@@ -4728,6 +5421,7 @@ function verified(source){
  source.dailyLog.some(d=>!d||typeof d.day!=='string'||!/^\d{8}$/.test(d.day)||!n(d.plays)||!n(d.wins)||!n(d.floor)||d.floor>6||!n(d.rooms)||!Number.isFinite(d.best)||d.best<0)))throw Error('daily');
  if(source.endlessBest!==undefined&&!n(source.endlessBest))throw Error('endless');
  for(let run of [source.last,source.dailyLast])if(run){
+ if(run.story!=null&&!validStory32(run.story))throw Error('story');
  if(run.loop!==undefined&&!n(run.loop))throw Error('loop');
  if(run.daily?run!==source.dailyLast||typeof run.daily!=='string'||!/^\d{8}$/.test(run.daily)||run.seed!=='D'+run.daily||run.loop:run===source.dailyLast)throw Error('day');
  if(run.version!==1||!run.live||!n(run.floor)||run.floor>=6||!n(run.hero)||run.hero>=12||!n(run.weapon)||run.weapon>=25||![0,1,2].includes(run.diff)||!run.player||!Number.isFinite(run.player.hp)||run.player.hp<=0||run.player.hp>16)throw Error('run');
@@ -4823,7 +5517,8 @@ function back(){
  return
  }
  if(m==='shelfCrown'){openShop();return}
- if(m==='rollCall32'){releasePanel();return}
+ if(m==='story32'){screen('pause');return}
+ if(m==='rollCall32'||m==='anchor32'){if(m==='rollCall32'&&g.story.sign==='miss')storySigned('open');releasePanel();return}
  if(m==='daily'){home();return}
  if(m==='dailyReplace'){showDaily();return}
  if(m==='replace'){screen('setup');return}
@@ -4918,6 +5613,7 @@ function keyboard(code){
  if(mode==='play'){
  if(code==='Space'||code==='ShiftLeft')input.dash=true;
  if(code==='KeyE')input.use=true;
+ if(code==='KeyQ')toggleQuiet32();
  if(code==='KeyF')input.interact=true;
  if(code==='KeyP')pause();
  return
@@ -4929,7 +5625,7 @@ function keyboard(code){
  let a=targets.filter(t=>!t.game);focusId=a[(a.findIndex(t=>t.id===focusId)+1)%a.length]?.id;mx=my=-1;return
  }
  if(['Enter','Space'].includes(code)){
- let def={shelfCrown:'no',rollCall32:'back',cloud:'back',cloudUp:'no',cloudDown:'no',daily:profile.dailyLast?'resumeDaily':'startDaily',dailyReplace:'no',title:profile.last?'continue':'start',setup:'sleep',pause:'resume',map:'back',shop:'leave',chapter:'next',letter:'read',report:'again',ending:'report',help:'ok',settings:'back',detail:'back',confirmBoss:'yes',loot:'choice0',keepsake:'choice0',active:'choice0',weapon:'choice0'};
+ let def={story32:'back',anchor32:'back',endChoice:'yes',shelfCrown:'no',rollCall32:'back',cloud:'back',cloudUp:'no',cloudDown:'no',daily:profile.dailyLast?'resumeDaily':'startDaily',dailyReplace:'no',title:profile.last?'continue':'start',setup:'sleep',pause:'resume',map:'back',shop:'leave',chapter:'next',letter:'read',report:'again',ending:'report',help:'ok',settings:'back',detail:'back',confirmBoss:'yes',loot:'choice0',keepsake:'choice0',active:'choice0',weapon:'choice0'};
  let t=targets.find(z=>z.id===(focusId||def[mode]));if(t)runTarget(t);else nav(0,1);return
  }
  if(['ArrowUp','KeyW'].includes(code))nav(0,-1);
@@ -4973,7 +5669,8 @@ function pollInput(){
  if(axis(0)||axis(1)){input.x=axis(0);input.y=axis(1)}
  if(axis(2)||axis(3)){input.a=Math.atan2(axis(3),axis(2));input.shoot=true;padInput=true}
  else if(padInput){input.a=null;input.shoot=false;padInput=null}
- if(pressed(0)&&hasRegister()&&dist(p,{x:X+190,y:Y})<93)input.interact=true;
+ if(pressed(0)&&hasAnchor32())input.interact=true;
+ else if(pressed(0)&&hasRegister()&&dist(p,{x:X+190,y:Y})<93)input.interact=true;
  else if(pressed(0)||pressed(5))input.dash=true;if(pressed(2))input.use=true;if(pressed(3))openMap()
  }else if(pressed(0))keyboard('Enter');
  else if(clock>padThreshold){
@@ -4992,7 +5689,7 @@ function modeSwitch(next){
  clearInput();focusId='';hoverId='';targets=[];uiTime=0;diaryCache=null;
  if(next==='title'){g=null;c=null;w=null;p=null;mist=0;notifications=[]}
  if(next==='play'&&w&&w.attacking)w.moveLock=.18;
- canvas.setAttribute('aria-label','梦境失控 · '+({title:'标题画面',setup:'选择角色与武器',play:'游戏中，按 Esc 暂停',pause:'暂停菜单',loot:'选择道具',diary:'梦境日记',report:'本局结算'}[next]||'菜单'))
+ canvas.setAttribute('aria-label','梦境失控 · '+({title:'标题画面',setup:'选择角色与武器',play:'游戏中，按 Esc 暂停',pause:'暂停菜单',anchor32:'查看本章物证',story32:'本局线索',rollCall32:'点名册',endChoice:'选择告别方式',ending:'梦境结局',loot:'选择道具',diary:'梦境日记',report:'本局结算'}[next]||'菜单'))
 }
 hooks={save:storeGame,sound:sfx,music:switchMusic,mode:modeSwitch,toast:announce,end:()=>{}};
 let prior=0,acc=0,stepSize=1/60,nextPaint=0,paintMode='';
