@@ -12,7 +12,8 @@ import mobile36
 mobile36.PROBE += """
 const snapshot39 = phoneQA.state;
 phoneQA.state = () => ({...snapshot39(), h:ph39, upright:upright39,
-    wide:fullRoom39, ceasefire:w?.holdFire, secret:w?.secretHits,
+    wide:!!w&&overview391(), solo:solo391(), sheet:tray391, left:frame39?.left, zoomRoom:frame39?.scale,
+    gameX:p?.x, uses:g?.uses, orig:orig39.map(t=>t.id), ceasefire:w?.holdFire, secret:w?.secretHits,
     active:g?.active, floor:g?.floor, cleared:c?.clear, goal:w?.way37?walkGoal37(w.way37):null,
     controls:targets.map(t=>[t.id,t.x,t.y,t.width,t.height])});
 phoneQA.chapter=f=>{
@@ -20,7 +21,7 @@ phoneQA.chapter=f=>{
     for(let i=0;i<f;i++){descend();leaveFrame32()}
     g.active=2;mist=0
 };
-phoneQA.fight=()=>{enter(1);w.intro=0;w.foes.forEach(m=>m.stun=200)};
+phoneQA.fight=()=>{enter(1);g.active=0;p.inv=100;w.intro=0;w.foes.forEach(m=>{m.stun=200;m.hp=m.max=1e6})};
 phoneQA.quiet=()=>{start37();solved37();answer37(1);enter(1);w.moveLock=0};
 phoneQA.secret=()=>{
     newRun(0,0,'FIND6');leaveFrame32();storySigned('here');
@@ -61,19 +62,49 @@ class Upright(mobile36.Phone):
 
     def clear_controls(self):
         s = self.state()
-        lower = min(t[2] for t in s['controls'] if t[0] in ('dash39','active39'))
-        for key, x, y, width, height in s['controls']:
+        assert s['zoomRoom'] > 1 and s['solo']
+        assert sum(k.startswith('quick39_') for k in s['ids']) == 1
+        self.tap('more391')
+        self.wait('s.sheet && s.ids.includes("close391")')
+        expanded = self.state()
+        assert sorted(s['orig']) == sorted(key[8:] for key in expanded['ids'] if key.startswith('quick39_'))
+        for key, x, y, width, height in expanded['controls']:
             if key.startswith('quick39_'):
-                assert 0 <= x < x+width <= 721 and 0 <= y < y+height < lower, (key, s)
+                assert 0 <= x < x+width <= 721 and 0 <= y < y+height <= expanded['h'], (key, expanded)
                 self.gamepoint(key)
+        self.tap('close391')
+        self.wait('!s.sheet && s.ids.includes("more391")')
+
+    def choose(self, key, mode=None):
+        if key not in self.state()['ids']:
+            self.tap('more391')
+            self.wait('s.sheet && s.ids.includes("close391")')
+        self.tap(key, mode)
 
     def run(self):
         tap, wait, event, page = self.tap, self.wait, self.event, self.page
         h = self.state()['h']
         tap('start','setup')
         tap('sleep','play')
-        self.arrive()
+        tap('confirmIntro32')
+        wait('!s.intro && s.unlocked && s.fade<=0 && s.ids.includes("more391")')
         self.clear_controls()
+        tap('zoom39')
+        wait('s.wide && s.zoomRoom<.6')
+        tap('zoom39')
+        wait('!s.wide && s.zoomRoom>1')
+        # A right thumb can explore without holding a second contact.
+        center = self.state()['left']
+        event('touchStart',1,389,h-130)
+        event('touchMove',1,458,h-130)
+        wait('s.move[0]>.75 && !s.fire && s.left>'+str(center+15))
+        page.wait_for_timeout(520)
+        assert not self.state()['sheet']
+        event('touchEnd',1)
+        self.neutral()
+        event('touchStart',1,360,h-130)
+        wait('s.sheet && s.ids.includes("close391")')
+        event('touchEnd',1)
         tap('quick39_seatBag','bag32')
         tap('inspect32','lightbox32')
         event('touchStart',1,250,410)
@@ -86,19 +117,29 @@ class Upright(mobile36.Phone):
         wait('s.zoom===1')
         tap('back','bag32')
         tap('back','play')
-        tap('map','map')
+        tap('more391')
+        tap('trayMap391','map')
         tap('back','play')
         page.evaluate('phoneQA.fight()')
-        wait('s.ids.includes("zoom39") && s.unlocked')
+        wait('s.ids.includes("dash39") && s.unlocked')
         assert self.state()['ids'].count('holdFire') == 1
         tap('zoom39')
         wait('s.wide')
         tap('zoom39')
         wait('!s.wide')
-        event('touchStart',1,148,h-176)
-        event('touchMove',1,223,h-176)
-        event('touchStart',2,477,h-294)
-        event('touchMove',2,524,h-289)
+        event('touchStart',1,360,h-130)
+        wait('s.uses===1')
+        page.wait_for_timeout(260)
+        event('touchEnd',1)
+        assert self.state()['uses']==1 and not self.state()['dashLeft']
+        event('touchStart',1,360,h-130)
+        event('touchEnd',1)
+        wait('s.dashLeft>0')
+        wait('!s.dashLeft')
+        event('touchStart',1,360,h-130)
+        event('touchMove',1,440,h-130)
+        event('touchStart',2,477,h-520)
+        event('touchMove',2,524,h-515)
         wait('s.move[0]>.8 && s.fire && s.aiming')
         event('touchStart',3,*self.gamepoint('dash39'))
         wait('s.dashLeft>0')
@@ -117,20 +158,21 @@ class Upright(mobile36.Phone):
         wait('s.cleared && !s.ceasefire && s.secret>=3')
         for floor in range(6):
             page.evaluate('phoneQA.chapter('+str(floor)+')')
-            wait('s.ids.includes("quick39_find34_0") && s.floor==='+str(floor))
+            wait('s.ids.includes("more391") && s.floor==='+str(floor))
             self.clear_controls()
-            tap('quick39_find34_0','find34')
+            self.choose('quick39_find34_0','find34')
             tap('back','play')
             if floor == 2:
                 page.evaluate('phoneQA.quiet()')
-                wait('s.ids.includes("quick39_way37_0")')
-                a = self.state()['controls']
-                assert [t[0] for t in sorted(a,key=lambda t:t[1]) if t[0].startswith('way37_')] == [
-                    t[0][8:] for t in a if t[0].startswith('quick39_way37_')]
+                wait('s.goal===0 && s.ids.includes("more391")')
+                tap('more391')
+                wait('s.sheet && s.ids.includes("quick39_way37_0")')
+                s = self.state()
+                assert len([k for k in s['ids'] if k.startswith('quick39_way37_')]) == 3
                 for i in range(3):
                     wait('s.goal==='+str(i))
                     page.wait_for_timeout(240)
-                    tap('quick39_way37_'+str(i))
+                    self.choose('quick39_way37_'+str(i))
                 wait('s.cleared')
                 continue
             page.evaluate('phoneQA.boss()')
