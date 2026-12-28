@@ -14,10 +14,10 @@
 #rotate{display:none;position:absolute;top:calc(3px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);padding:0 17px;height:38px;margin:0;background:#1f1732;border-color:#77628c;font-size:15px;color:#ffda98;white-space:nowrap;touch-action:manipulation}
 #stage[data-portrait] #rotate{display:block}
 #rotate:active{background:#45305e}
-@font-face{font-family:DreamGate;src:url("./assets/dream.woff2?v=1.5.0") format("woff2");font-display:swap}
+@font-face{font-family:DreamGate;src:url("./assets/dream.woff2?v=1.6.0") format("woff2");font-display:swap}
 body.wait #stage,body:not(.wait) #gate{display:none}
 #gate{position:fixed;inset:0;overflow:auto;overscroll-behavior:contain;background:#100826;color:#fff0dc;isolation:isolate;-webkit-overflow-scrolling:touch}
-#gate:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(90deg,#0f072bef 0%,#150a28a8 33%,transparent 63%),url("./assets/title.webp?v=1.5.0") center 47%/cover no-repeat}
+#gate:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(90deg,#0f072bef 0%,#150a28a8 33%,transparent 63%),url("./assets/title.webp?v=1.6.0") center 47%/cover no-repeat}
 #gate .entry{min-height:100%;width:50%;max-width:900px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px max(22px,env(safe-area-inset-left))}
 #gate h1{font:400 clamp(54px,6.6vw,102px)/1.24 DreamGate,"Microsoft YaHei",sans-serif;text-align:center;letter-spacing:.04em;margin:0;transform:rotate(-3deg);text-shadow:0 4px #92466d,0 8px 16px #170929;color:#fff0cd}
 #gate h1 span{color:#ffd476}
@@ -36,7 +36,7 @@ body.wait #stage,body:not(.wait) #gate{display:none}
 #gate .err{color:#ffacbb;font-size:15px}
 #gate .err:empty{display:none}
 @media(max-aspect-ratio: 1/1){
- #gate:before{background:linear-gradient(0deg,#110926 42%,transparent 75%),url("./assets/title.webp?v=1.5.0") 84% top/auto 62% no-repeat}
+ #gate:before{background:linear-gradient(0deg,#110926 42%,transparent 75%),url("./assets/title.webp?v=1.6.0") 84% top/auto 62% no-repeat}
  #gate .entry{width:100%;padding-top:max(168px,30svh);padding-bottom:max(24px,env(safe-area-inset-bottom));justify-content:flex-end}
  #gate h1{font-size:clamp(50px,14vw,76px)}
  #gate form{gap:12px}
@@ -76,7 +76,7 @@ body.wait #stage,body:not(.wait) #gate{display:none}
 <script>
 (()=>{
 "use strict";
-const VERSION="1.5.0";
+const VERSION="1.6.0";
 const embedded=null;
 'use strict';
 // Simulation runs on a fixed 60 Hz clock. Cosmetic randomness never touches a run.
@@ -448,16 +448,16 @@ const combos=textList(`
 开锁高手|stamp key|每层自动点亮全图与隐室
 `.replace('plane drone','home drone')).map(([name,list,desc],i)=>({id:i,name,needs:list.split(' '),desc}));
 const endings=[
- ['天亮了','窗帘的缝里挤进一束光。','时针走了一格。我第一次没有数完天花板上的星星，\n就跳下了床。今天想去很远的地方。','打败钟楼的守梦人'],
- ['再睡五分钟','「说好了，再睡五分钟。」','屋外的鸟儿停止了歌唱。\n我偷偷把闹钟往回拨了一圈。','在终点选择留下'],
- ['想起来了','寄给明天的六封信，终于到齐。','我把枕头拆开，缝进去一小片旧时光。\n那些年的自己，值得被好好记住。','同一局读完六封信'],
- ['永夜','我也成了一条校规。','一到深夜，所有的孩子都必须做个好梦。\n我在黑板上这样写道。','六层都接受梦境规则'],
+ ['天亮了','窗帘的缝里挤进一束光。','分针走了一格。楼底下有人喊我的小名。\n我背上书包，朝窗外答了一声「到」。','打败钟楼的守梦人'],
+ ['再睡五分钟','「说好了，再睡五分钟。」','屋外的鸟儿停止了歌唱。\n只拨回五格，钟却退到两点整。','在终点选择留下'],
+ ['想起来了','寄给明天的六封信，终于到齐。','我拆开月亮上缝歪的那一针，把六封信放进去。\n缝回去的时候，我故意也缝歪了一针。','同一局读完六封信'],
+ ['永夜','我也成了一条校规。','「最后离开教室的人，要给迟到的同学留门。」\n黑板擦经过那一行，自己跳了过去。','六层都接受梦境规则'],
  ['另一个我','倒影穿过玻璃，牵起我的手。','「明天换你叫我起床。」\n这次，我们俩都笑了。','战胜镜屋的倒影并带着床头镜醒来'],
  ['晚安','最后一颗星星，也有了家。','所有梦境的门都轻轻合上。\n另一个我趴在枕边，说了声晚安。','同一局集齐六封信、六条规则并带着床头镜醒来']
 ];
 endings.push(
  ['一起放学','「你走里面。我替你关灯。」','两把椅子，一前一后推回了桌下。\n走廊不长。五分钟，刚好够我们一起走完。','替他答到或在车上给他留座，找回两次线索或无伤击败三位梦主。'],
- ['明天见','门要关了。身后有人轻轻答了一声「到」。','那天我终于没有回头替他说话。\n第二天，信箱里多了一封署着他自己名字的信。','擦去或合上名册，或让他自己检票。再亲手投递一次。']
+ ['明天见','门要关了。身后有人轻轻答了一声「到」。','这回，我没替他回答。\n第二天，信箱里多了一封署着他自己名字的信。','擦去或合上名册，或让他自己检票。再亲手投递一次。']
 );
 const bossNames=[
  ['监考钟老师','缺席的班长','橡皮擦校长','末班校铃'],
@@ -478,7 +478,7 @@ const enemiesByFloor=[
 const elites='值日生 夜班经理 雷暴邮差 驯兽师 巡逻列车长 守钟人 敲钟兔 标签裁缝 北风信使 发条舞姬 铁轨卫兵 丢失的秒针 留级生 夜巡玩具 云海船长 幕后操偶师 车厢守夜人 造梦师 影子校长 最初的梦'.split(' ');
 const bossTitles=['期末考试','欢迎光临','风的尽头','最后一圈','无人下车','凌晨三点'];
 const stats0=()=>({wins:0,runs:0,kills:0,uses:0,secrets:0,bestFloor:0,bosses:0,rooms:0,dashes:0,reflections:0,perfect:0,coins:0,best:0});
-const profile0=()=>({version:1,items:[],active:[],weapons:[0,1,2],heroes:[],foes:[],bossIds:[],eliteIds:[],combo:[],badges:[],ends:[],notes:[],rules:[],history:[],stats:stats0(),last:null,settings:{music:.5,volume:.6,shake:1,flash:1,auto:true,numbers:true,touch:0,guide:true,contrast:false}});
+const profile0=()=>({version:1,items:[],active:[],weapons:[0,1,2],heroes:[],foes:[],bossIds:[],eliteIds:[],combo:[],badges:[],ends:[],notes:[],rules:[],history:[],stats:stats0(),last:null,settings:{music:.5,volume:.6,shake:1,flash:1,auto:true,numbers:true,touch:0,throw36:0,leftHand36:false,guide:true,contrast:false}});
 let profile=profile0(),config=profile.settings;
 function unlocked(id){
  const s=profile.stats;
@@ -572,7 +572,7 @@ let g=null,p=null,w=null,c=null,mode='title',panel=null,mist=0,simClock=0,lastRe
 let hooks={sound:()=>{},music:()=>{},save:()=>{},mode:()=>{},toast:()=>{},end:()=>{}};
 function beep(key){hooks.sound(key)}
 function toast(title,desc='',icon='star',color=gold){hooks.toast({title,desc,icon,color})}
-function screen(next,data=null){mode=next;panel=data;hooks.mode(next)}
+function screen(next,data=null){const old=mode;mode=next;panel=data;hooks.mode(next,old)}
 function saveProfile(){hooks.save(profile)}
 function checkpoint(){if(g&&g.live){profile[g.daily?'dailyLast':'last']=clone(g);saveProfile()}}
 const keyOf=()=>Math.floor(Math.random()*36**6).toString(36).toUpperCase().padStart(6,'0');
@@ -2672,7 +2672,7 @@ function storyEnter(resume){
  if(!f&&c.kind==='start')s.visits=Math.max(0,(c.visits||1)-1);
  // Take a snapshot of the actual premise. Never regenerate old dialogue using newer choices.
  if(c.kind==='start'&&!s.pages[f]){
-  s.pages[f]=novelReply(f);
+  s.pages[f]=carried36(f)||novelReply(f);
   if(!f){
    storyWrite('03:03  ·  放学后的教室。最后一排替我答了「到」。');
    if(s.last>=0)storyWrite('上一次的梦留下了'+traces32[s.last]+'。')
@@ -2861,6 +2861,7 @@ function storyPromise(){
 // Re-use the safe HUD strip above the playfield. Dialogue never blocks movement.
 function storyStrip(str,y=84,col=cream,size=18){
  if(!str)return;
+ if(useTouch())size=Math.max(size,20);
  const width=Math.min(534,Math.max(202,str.length*size+42));
  box(X-width/2,y-17,width,34,8,'#100f20e8','#ad9c925e',1);
  text(str,X,y,size,col,'center',600,fontCN,0,width-18)
@@ -2889,8 +2890,8 @@ function storyHud(){
  if(w.attacking&&result&&p.y>200&&w.t<5)storyStrip(result,127,gold,17);
  if(mission&&config.auto){
   let hot=hit('holdFire',914,52,105,49,toggleQuiet32,'切换本房自动射击',true);
-  box(916,59,101,37,9,hot?'#574357':'#171427ed',w.holdFire?gold:corner,1.4);
-  text((useTouch()?'':'Q  ')+(w.holdFire?'恢复射击':'停火'),966,78,16,w.holdFire?gold:pale,'center',600,fontCN,0,95)
+  box(916,53,101,47,9,hot?'#574357':'#171427ed',w.holdFire?gold:corner,1.4);
+  text((useTouch()?'':'Q  ')+(w.holdFire?'恢复射击':'停火'),966,78,useTouch()?19:16,w.holdFire?gold:pale,'center',600,fontCN,0,95)
  }
  if(!w.attacking&&!w.echoText&&!w.echo35&&t<6&&w.seenDetail&&!notifications.length&&p.y>282)storyStrip(w.seenDetail,canSee(c.doors[0])?215:147,gold,17);
  if(!w.echo35&&w.attacking&&w.wave===1&&w.seenDetail&&p.y>240&&w.t<(!f&&c.id===1?2.9:1)&&!w.bad.some(z=>z.y<180&&Math.abs(z.x-X)<260))
@@ -2997,6 +2998,7 @@ const plateNames32=['放学后的教室','无人认领处','云端邮局','闭�
 const plateIds32=['room0','receipt','post','photo','tickets','room5'];
 const oldInk32='#253e50',crimson32='#953827',graphite32='#403833';
 function printTitle32(key){
+ if(key.startsWith('still/'))return captions36[+key.slice(6)];
  if(key.startsWith('find/')||key.startsWith('route/'))return traceTitle34(key);
  if(key.startsWith('room'))return plateNames32[+key.at(-1)];
  if(key.startsWith('note'))return floors[+key.at(-1)][6];
@@ -3186,7 +3188,8 @@ function stubs32(run){
 function plate32(key,x,y,width,opts={}){
  ctx.save();ctx.translate(x,y);ctx.scale(width/768,width/768);
  const run=opts.archive?null:g;
- if(key.startsWith('find/')||key.startsWith('route/'))tracePrint34(key,opts);
+ if(key.startsWith('still/'))still36(+key.slice(6),0,0,768,512);
+ else if(key.startsWith('find/')||key.startsWith('route/'))tracePrint34(key,opts);
  else if(key==='photo'&&opts.flip)letterArt32(7,run);
  else if(key==='photo')filmScene32(3,0,0,768,512,!!opts.closer);
  else if(key.startsWith('room'))filmScene32(+key.at(-1),0,0,768,512);
@@ -3288,12 +3291,12 @@ function drawLens32(){
 }
 function focusShot32(key,x,y,width,opts={}){
  const height=width*2/3;
- const isPhoto=key==='photo'||key.startsWith('room');
+ const isPhoto=key==='photo'||key.startsWith('room')||key.startsWith('still/');
  ctx.save();ctx.shadowColor='#000a';ctx.shadowBlur=34;ctx.shadowOffsetY=13;
  let d=isPhoto?9:1;
  rect(x-d,y-d,width+d*2,height+d*2,isPhoto?'#e7dbc4':'#746655');ctx.restore();
  plate32(key,x,y,width,opts);
- const hot=hit('inspect32',x,y,width,height,()=>openLens32(key,!!opts.archive),'放大'+printTitle32(key));
+ const hot=hit('inspect32',x,y,width,height,()=>{openLens32(key,!!opts.archive);if(opts.closer)panel.closer=true},'放大'+printTitle32(key));
  if(hot)box(x-d,y-d,width+2*d,height+2*d,1,null,stock32.sand,2);
  const co=hot?'#fff2cf':'#d3d1c8',sy=y+height+41;
  const hint=key.startsWith('find/')&&g.story.traces[+key.slice(5)].a>=0?'放大查看   ·   可翻面':key==='photo'?'放大合照  ·  对照两次冲印、翻面':key==='note2'?'放大信纸  ·  翻看背面':key==='tickets'?'放大车票  ·  翻看背面':'放大查看';
@@ -3308,7 +3311,7 @@ function focusShot32(key,x,y,width,opts={}){
  const cx=X-ofs-hint.length*9.5-18;
  circle(cx,sy-1,8,null,co,2);line(cx+6,sy+5,cx+13,sy+12,co,2.6);
  text(hint,cx+27,sy,19,co,'left');
- hit('enlarge32',x,sy-28,width,56,()=>openLens32(key,!!opts.archive),hint)
+ hit('enlarge32',x,sy-28,width,56,()=>{openLens32(key,!!opts.archive);if(opts.closer)panel.closer=true},hint)
 }
 function noteLines32(s,x,y,width,size=22,co=stock32.faint){
  // Keep Chinese closing punctuation with its preceding character.
@@ -3419,15 +3422,15 @@ function chapterShot32(f,key){
 }
 function drawChapter32(){
  const f=g.floor,s=g.story,co=stock32,win=s.wins[f];
- chapterShot32(f,f===3?'photo':'room'+f);
+ chapterShot32(f,f===0?corridor36():f===3?'photo':'room'+f);
  const x=867;
- smallCap32('梦主留下的东西',x,140);
+ smallCap32(!f&&lamp36()!=null?(lamp36()?'关灯后，玻璃里多了一个人':'你留的灯，照出了两个人'):'梦主留下的东西',x,140);
  serif32(bossNames[f][g.boss],x,197,38,co.milk,360);
  let y=265;
  y+=noteLines32(novelProof(),x,y,355,23,co.milk)+13;
  y+=noteLines32(novelBridge(),x,y,355,22,co.milk)+16;
  const v=vow35();
- const reply=v?roomCopy35[v.k][3+v.p]:win?.line||s.pages[f]||novelGoal();
+ const reply=chapterCoda36(v,win);
  noteLines32(reply,x,y,353,19,co.mint);
  const heal=combo(37)?p.max:restHearts[g.diff];
  line(x,518,1223,518,co.line,1);
@@ -3481,6 +3484,7 @@ function drawBook32(){
 }
 function drawEnd32(){
  const co=stock32,choices=storyChoices(),f=5;
+ memoryImg('morning');
  filmScene32(f,0,0,W,H);
  rect(0,0,W,H,filmFade32(0,0,W,0,[[0,'#090e10f9'],[.45,'#0a1015cd'],[1,'#0f0c130d']]));
  rect(0,0,W,H,filmFade32(0,210,0,H,[[0,'#10121912'],[.54,'#101213b0'],[1,'#080b0efd']]));
@@ -3489,7 +3493,7 @@ function drawEnd32(){
  serif32('五分钟到了',62,127,51);
  text(novelProof(),66,192,23,co.milk,'left',550,fontCN,0,900);
  text('转学前的最后一天，我拨停了钟，想再晚五分钟放学。',66,239,22,co.faint,'left');
- text('每晚 03:03，梦都回去替我值日。留下的那个我，就是第 32 号。',66,278,22,co.faint,'left');
+ text('从那以后，每晚 03:03，教室里都会再点一次名。第 32 号，是留在那天的我。',66,278,22,co.faint,'left');
  text(storyReturn(),66,323,21,co.mint,'left');
  smallCap32('这一次，要怎么告别？',65,389);
  const y0=choices.length>8?426:choices.length>4?445:481,wide=choices.length>12,cols=wide?5:4;
@@ -3502,7 +3506,9 @@ function drawEnd32(){
 function endingShot32(r){
  const id=r.ending,f=[0,5,2,0,3,5,3,4,0,0,2,0,0,0,1,3,2,0][id],co=stock32;
  const [caption,first,last]=endings[id];
- if(id>=8&&id<14)tracePhoto34(id-8,0,0,W,H);else filmScene32(f,0,0,W,H,id===6);
+ const still=id===17&&profile.dusk36===true?3:finale36(id);
+ if(still!=null)still36(still,0,0,W,H);
+ else if(id>=8&&id<14)tracePhoto34(id-8,0,0,W,H);else filmScene32(f,0,0,W,H,id===6);
  rect(0,0,W,H,filmFade32(0,0,W,0,[[0,'#0a0f13fa'],[.41,'#0b1318d2'],[.83,'#10101016']]));
  smallCap32('第 32 号    /    '+r.storyName,62,82);serif32(caption,60,167,62);
  text(first,64,262,25,co.milk,'left',550,fontCN,0,747);
@@ -3517,7 +3523,7 @@ function endingShot32(r){
   a.forEach((v,j)=>drawProp35(839+j*66,540,v.k,v.d,true,clock,.79))
  }
  filmBtn32('report',62,588,265,62,'翻开梦境日记',()=>screen('report',lastReport),true);
- filmBtn32('inspect32',350,588,191,62,'查看照片',()=>{openLens32(id===17?'route/'+g.story.vows35.at(-1).k:id>=15?'find/'+g.story.traces.findIndex(q=>q.pick===id-15&&q.pair):id>=8&&id<14?'route/'+(id-8):f===3?'photo':'room'+f);panel.closer=id===6},false,'',20)
+ filmBtn32('inspect32',350,588,191,62,'查看照片',()=>{openLens32(still!=null?artwork36(still):id>=15?'find/'+g.story.traces.findIndex(q=>q.pick===id-15&&q.pair):id>=8&&id<14?'route/'+(id-8):f===3?'photo':'room'+f);panel.closer=id===6},false,'',20)
 }
 
 // Object hotspots use the *pristine* prop generator, not the mutable w.blocks.
@@ -3899,7 +3905,7 @@ const tales34=[
  last:[
  ['脚印停在三十二号的书包前。拉链从里面慢慢拉开了一小截。','把书包摊开','伸手接住它'],
  ['铃声越来越近。空椅子上压出一个小窝，旁边还有人坐过的余温。','挨着它坐下','把门再开大些']],
- use:'叫它过来',extra:'一只胖橘猫从照片外钻进来。项圈的另一半写着「我们班养的」。',
+ use:'叫它过来',extra:'一只黑猫从照片外钻进来。项圈的另一半写着「我们班养的」。',
  outcomes:['我把那张名牌缝完整。背面歪歪扭扭地写着全班的名字。','他把猫抱起来，我才发现，原来他也一直在等它。'],
  end:['第 33 位同学','校门关上以前，一只猫从我们中间挤了过去。','第二天，值日表多了一项新任务。\n我和最后一排轮流负责，别让它又睡进书包。','带校猫回家']},
  {name:'红绳钥匙',obj:'旧钥匙',tools:['key','cut','stamp','hammer','pierce','lucky','rose'],
@@ -3987,6 +3993,9 @@ function askable34(z){
 function prompt34(z){
  const t=tales34[z.k];
  if(!t||z.a<0)return [];
+ if(z.a===2){
+  const line=thirdScene36(z);if(line)return line.slice(0,3)
+ }
  return z.a===0?t.start:(z.a===1?t.middle:t.last)[z.prev]
 }
 function choiceName34(z){
@@ -3995,7 +4004,9 @@ function choiceName34(z){
 function resolution34(z){
  const t=tales34[z.k];
  if(z.d<0)return '';
- if(z.d===2)return t.extra;
+ if(z.d===2)return z.continuity36===1?toolScenes36[z.k][z.prev]:t.extra;
+ const scene=thirdScene36(z);
+ if(scene)return z.a===1?scene[0]:scene[3+z.d];
  return z.a===2?t.outcomes[z.d]:(z.a===0?t.middle:t.last)[z.d][0]
 }
 function recentAnswer34(){
@@ -4074,6 +4085,7 @@ function chooseFind34(i){
  if(!z||!askable34(z))return;
  const item=z.a===1?tool34(z.k):'';
  if(i===2&&!item)return;
+ if(z.a===1)z.continuity36=1;
  g.story.lastTrace34=panel.idx;z.d=i;if(i===2)z.tool=item;
  const t=tales34[z.k],done=closed34(heard34(z.k));
  storyWrite(t.name+'  ·  '+choiceName34(z));
@@ -4081,7 +4093,7 @@ function chooseFind34(i){
  w.echoText=done?resolution34(z):'「'+choiceName34(z)+'」  ·  '+(g.floor<5?'下一场梦里，再找找'+t.obj+'。':'钟楼记下了这句话。');
  w.echoAt=w.t;
  checkpoint();backFind34();beep('take');
- if(mode==='play'&&z.a===0&&!done){
+ if(mode==='play'&&z.a===0&&!done&&!annex35()&&c.kind!=='boss'){
   w.echoText=choiceName34(z)+'。'+tasks35[2*z.k+z.d][2]+'，试试墙后有没有门。'
  }
  if(mode==='play'&&done)toast('钟楼多了一种告别','「'+t.end[0]+'」已解锁。','star',mint)
@@ -4103,7 +4115,10 @@ function binding34(ending){
  if(closed34(heard34(z.k)))return resolution34(z);
  return '临走前，我又想起'+chapters32[z.f]+'的'+z.l+'。那一次，我决定'+choiceName34(z)+'。'
 }
-function findName34(z){return placeTales34[z.sc][z.t][0]}
+function findName34(z){
+ if(z.pair)return '两张底片';
+ return z.a>=0?tales34[z.k].obj:placeTales34[z.sc][z.t][0]
+}
 function validFinds34(run){
  const list=run.story?.traces;
  if(list!=null){
@@ -4227,7 +4242,7 @@ function drawFind34(){
   line(x,454,1222,454,co.line,1);
   const [n,out]=breadth34();
   noteLines32('失物归还日',x,508,tw,21,co.sand);
-  noteLines32('到访 '+n+' / 6 章，已在其中 '+Math.min(3,out)+' / 3 章\n调查过起点以外的房间。'.replace('\n',''),x,565,tw,19,co.faint);
+  noteLines32('调查过 '+n+' / 6 章，已在其中 '+Math.min(3,out)+' / 3 章\n调查过起点以外的房间。'.replace('\n',''),x,565,tw,19,co.faint);
   text('已收进探索手记',411,672,19,co.mint)
  }
 }
@@ -4344,7 +4359,7 @@ endActions32.push('冲印我们的合照','拆开迟到的信');
 endReasons32.push('把两段记忆印在一起','我们各自留了一张');
 const pairStories34={
  '01':'灯丝闪了三下。磁带里那个孩子，在用灯光回答点名。',
- '02':'那盏值日灯一直没熄。纸船靠了岸，才看清那是他的灯塔。',
+ '02':'纸船拐了个弯，停在值日灯下。原来他一直把这里当作灯塔。',
  '03':'灯下多了个圆圆的影子。铃铛一响，影子就跳上他的膝盖。',
  '04':'钥匙开不了校门。对准灯光，木牌的影子却开了一扇小门。',
  '05':'身高线往上长了一格。原来他每晚都在灯底下踮一次脚。',
@@ -4356,7 +4371,7 @@ const pairStories34={
  '24':'纸船运来一把旧钥匙。对岸那扇门后，是搬家前的客厅。',
  '25':'卷尺量不出河的宽度。纸船倒是只漂了一节课就到他家了。',
  '34':'校猫的项圈上拴着那把钥匙。后来它每天都来替我们开门。',
- '35':'最底下那条身高线只到脚踝。旁边歪歪扭扭地印着猫爪。',
+ '35':'最底下那条身高线只到脚踝。旁边印着一只歪歪扭扭的猫爪。',
  '45':'钥匙的红绳刚好够拴住卷尺。我们把零点钉在了新家的门框。'
 };
 function pairNow34(){
@@ -4776,10 +4791,10 @@ function visit35(){
  beep('door');enter(a.id,a.doors.findIndex(n=>n>=0))
 }
 const roomCopy35=[
- ['窗帘上有两个人的影子。你关了门，另一个影子还在温习。','灯芯已经凉了。墙上却有一小块光，形状正好是你的手。','把光分给他','请他拉一次灯绳','他把灯移到走廊。我再也不用摸黑下楼。','整层楼的灯一起暗了一下。他趁机跑到我身边。'],
+ ['飞蛾绕了两圈，停在空白的作业本上。另一支笔还在沙沙地响。','灯罩早就凉了。你攥起手，月光里的飞蛾也合上了翅膀。','把光分给他','请他拉一次灯绳','他把灯移到走廊。我再也不用摸黑下楼。','整层楼的灯一起暗了一下。他趁机跑到我身边。'],
  ['录音机里传来你刚才的声音。比原来多了一声很轻的笑。','那三下敲击有了下文。有人隔着桌板，一笔一画写你的姓。','给他留一面磁带','一起按下暂停','后来每次有人点名，我都听得见他先吸一口气。','我把最吵的那一秒剪了下来，夹进课本里。'],
  ['纸船靠岸了。岸上有两串湿脚印，都穿着我今天的鞋。','你画的路通向一扇厨房的窗。两个饭盒，饭都还是热的。','把伞撑到他那边','把船系在岸边','伞太小了。我们又像小时候那样，一人淋湿一边肩膀。','迟到的河水停在脚边，给我们让出一条路。'],
- ['「三三」在等你。它从校服里扒拉出一颗掉了很久的纽扣。','铃铛落在地上，自己往前滚了一小截。再往前，是他的一双鞋。','让三三钻进书包','让铃铛响一次','回到家，书包里多了一团暖烘烘的呼噜声。','铃一响，那双鞋终于肯从桌子底下走出来了。'],
+ ['「三三」在等你。它从校服里扒拉出一颗掉了很久的纽扣。','铃铛落在地上，自己往前滚了一小截。再往前，是他的一双鞋。','让猫钻进书包','让铃铛响一次','回到家，书包里多了一团暖烘烘的呼噜声。','铃一响，那双鞋终于肯从桌子底下走出来了。'],
  ['教室的后门开着。值日表是反的，最后一排却刚好能读清。','钉子上挂着两把一样的钥匙，磨损的地方刚好相反。','把备用钥匙给他','一起反锁那扇门','以后哪怕晚一班车，也有人给我留门。','我们把追上来的脚步锁在门外，慢慢走了回去。'],
  ['去年刻下的线忽然伸出墙面，成了一格刚好够他踩的台阶。','最矮的刻度后，藏着一张凳子。他说，坐下就不用仰着头了。','把台阶推给他','一起坐一会儿','我长高了。他踩上那一级，刚好够得到我的肩。','长大这件事，原来也可以停下来等一等。']
 ];
@@ -4893,9 +4908,9 @@ function telegraph35(t){
   const n=z.n+(g.rule===2&&z.gap!==0?1:0);
   for(let j=0;j<n;j++){
    const a=z.angle+z.gap*(j-(n-1)/2),u=polar(t,a,near),v=polar(t,a,far);
-   line(u.x,u.y,v.x,v.y,z.wait?'#ffc3aa52':'#ff718c9a',2);
+   line(u.x,u.y,v.x,v.y,z.wait?'#ffc3aa77':'#ff839bab',t.big?3:2.5);
    let m=polar(t,a,near+(far-near)*rise);
-   circle(m.x,m.y,3,z.wait?'#ffb99a':coral,ink)
+   circle(m.x,m.y,t.big?4.3:3.5,z.wait?'#ffb99a':coral,ink,1.8)
   }
  }
 }
@@ -5001,24 +5016,24 @@ function drawAttic35(){
  ctx.save();ctx.translate(420,369);ctx.rotate(-.016);
  rect(-357,-226,714,497,'#dbcfb7');rect(-348,-217,696,440,'#2d2318');
  ctx.save();ctx.beginPath();ctx.rect(-344,-213,688,430);ctx.clip();
- tracePhoto34(k,-344,-227,688,459);
- if(d)rect(-344,-227,688,459,'#0b252f56');
+ if(k===0)still36(2+d,-344,-227,688,459);
+ else tracePhoto34(k,-344,-227,688,459);
  ctx.restore();
  text('03:03    /    '+chapters32[z.f]+'  ·  '+z.l,-319,244,18,graphite32,'left',550);
  text('「'+choiceName34(z)+'」',320,244,18,oldInk32,'right',650);
  rect(-68,-244,136,32,'#e8d4a9b9');
  ctx.restore();
- hit('inspect32',left,top,717,503,()=>openLens32('route/'+k),'查看旧物');
+ hit('inspect32',left,top,717,503,()=>openLens32(roomStill36(e)),'查看旧物');
  box(604,530,146,42,5,'#0b1118da',co.line,1);text('放大照片',677,551,18,co.milk);
  const h=heard34(k);
  if(h[1])text('后来   /   '+choiceName34(h[1]),61,671,18,co.mint,'left',550,fontCN,0,675);
  const x=822;
- smallCap32('他在这里等你',x,151);
+ smallCap32(k===0?(d?'月光停在他那一边':'他给你留下了靠窗的位子'):'他在这里等你',x,151);
  serif32(routeNames35[k],x,212,44);
  const y=269+noteLines32(chamberStory35(e),x,269,397,21,co.milk);
  noteLines32(previousLine35(),x,y+10,396,19,co.mint);
  line(x,465,1221,465,co.line,1);
- text('这一章的梦主战',x,493,18,co.sand,'left',600);
+ text('这次约定将带进梦主战',x,493,19,co.sand,'left',600);
  filmBtn32('choice0',x,522,400,57,a[2],()=>answer35(1),false,'格挡一次',20);
  filmBtn32('choice1',x,592,400,57,a[3],()=>answer35(2),false,'六成血时停顿',20)
 }
@@ -5038,8 +5053,8 @@ function diaryVows35(){
    continue
   }
   const r=roomCopy35[v.k];
-  tracePhoto34(v.k,x+15,y+20,163,108);
-  hit('vowPic'+j,x+15,y+20,163,108,()=>openLens32('route/'+v.k),'查看夹层物件');
+  if(!v.k)still36(2+v.d,x+15,y+20,163,108);else tracePhoto34(v.k,x+15,y+20,163,108);
+  hit('vowPic'+j,x+15,y+20,163,108,()=>openLens32(roomStill36(v)),'查看夹层物件');
   text(chapters32[j]+'  /  '+routeNames35[v.k]+'  ·  '+(v.early?'战斗中':'清场后'),x+200,y+29,18,co.sand,'left');
   text(r[v.p+1]+'   ·   '+(v.p===1?'格挡':'停顿'),x+200,y+67,21,co.milk,'left');
   noteLines32(r[v.p+3],x+200,y+103,343,17,co.mint)
@@ -5098,16 +5113,441 @@ function chamberStory35(e){
  const past=(s.vows35||[]).filter(v=>v.k===e.k&&v.f<g.floor);
  if(!past.length)return roomCopy35[e.k][e.d];
  if(last&&last.a>=1&&!past.some(v=>v.f>=last.f)){
-  if(last.d===2)return '那件'+byId[last.tool].name+'还在。他碰了碰它，问我能不能教他用。';
-  return '上次，我决定「'+choiceName34(last)+'」。'+resolution34(last)
+  return chamberClue36(last)
  }
  return [ ['书桌搬到了门外。灯罩里，贴着一张从我家到他家的路线图。','整条街都熄了灯，只有窗上还印着两个一起写作业的影子。'],
  ['磁带转到了背面。上次听不见的那个人问，今天还等我吗？','喇叭里传来一串脚步声。这回，我没有按下停止。'],
  ['纸船又漂回来了。原来的折痕上，多了一道歪歪的返航线。','水退了。石头底下有一封没被沾湿的回信。'],
- ['三三认得我了。它蹲在那件旧校服上，轻轻摇尾巴。','门口有两只食碗，一只装着从前的弹珠。'],
+ ['校猫认得我了。它蹲在那件旧校服上，轻轻摇尾巴。','门口有两只食碗，一只装着从前的弹珠。'],
  ['门上的锁眼变矮了。从那里望出去，我正站在门的这一边。','门后垂着一根红线。另一头，拴着进来以前的我。'],
  ['去年和今年的刻度之间，夹着一片压平的秋叶。','这回谁也没踮脚。门框上有两道齐平的新刻痕。']
  ][e.k][(past.length-1)%2]
+}
+
+// The room, its close-up and its journal thumbnail refer to the same negative.
+// The light switch belongs to the photographed room, never to a global flag.
+const captions36=['放学以后 · 两道影子','值日结束 · 没锁的门','夜读室 · 两本作业','夜读室 · 月光下的飞蛾',
+ '天亮了 · 楼下的声音','再睡五分钟 · 不肯走的钟','想起来了 · 缝歪的那一针','晚安 · 星星回家'];
+const artwork36=i=>'still/'+i;
+const roomStill36=v=>v.k===0?artwork36(2+v.d):'route/'+v.k;
+const finale36=id=>({0:4,1:5,2:6,3:1,5:7,6:0,8:0,17:2})[id];
+function still36(i,x,y,width,height){
+ if(lens32(i<4?'evening':'morning',x,y,width,height,i%4))return;
+ rect(x,y,width,height,gradient(y,height,'#172336','#282838','#111622'));
+ if(width>240)text(captions36[i],x+width/2,y+height*.5,20,stock32.milk)
+}
+function lamp36(){
+ const z=g.story?.traces?.find(a=>a.k===0&&a.a===0&&a.d>=0);
+ return z?.d
+}
+function corridor36(){
+ const n=lamp36();
+ return n==null?'room0':artwork36(n)
+}
+function memory36(id){
+ const i=id===17&&profile.dusk36===true?3:finale36(id);
+ const key=i!=null?artwork36(i):id>=9&&id<=13?'route/'+(id-8):({4:'photo',7:'room4',14:'room1',15:'photo',16:'room2'})[id];
+ const [title,one,two]=endings[id],co=stock32;
+ if(i!=null)still36(i,0,0,W,H);
+ else plate32(key,0,-66,W,{archive:true,closer:id===15});
+ rect(0,0,W,H,'#070e13d8');
+ smallCap32('梦境日记     /     已解锁的结局',58,57);
+ filmBtn32('back',1032,27,185,54,'回到日记',back,false,'',20);
+ line(56,94,1224,94,co.line,1);
+ focusShot32(key,59,138,742,{archive:true,closer:id===15});
+ const x=857;
+ serif32(title,x,200,44,co.milk,363);
+ line(x,252,x+48,252,co.sand,2);
+ let y=302;
+ for(let t of [one,...two.split('\n')])y+=noteLines32(t,x,y,355,23,co.milk)+8
+}
+// Sparse light through the window slats. Once the class empties, the second
+// shadow in the glass disappears when you go over to check the pane.
+function windowLight36(){
+ if(g.floor||!c.scene||c.kind==='attic')return;
+ const lamp=lamp36(),late=lamp===1||lamp==null&&['rain','night','fog'].includes(c.weather);
+ const hue=late?'#82caf0':'#ffc16b';
+ const level=w.attacking?.52:1;
+ ctx.save();ctx.globalAlpha=level*(config.contrast?.59:1);
+ light(49,218,290,hue,late?.22:.34);light(50,527,233,hue,.2);
+ light(404,70,158,hue,.24);
+ const t=w.t+(c.deco||0)%300;
+ if(lamp!=null){
+  rect(800,6,140,5,late?'#566176':'#fff4b0');
+  if(!late)light(867,15,156,hue,.34)
+ }
+ ctx.beginPath();ctx.rect(80,120,1119,526);ctx.clip();
+ const shade=ctx.createLinearGradient(80,0,722,0);
+ shade.addColorStop(0,hue+'49');shade.addColorStop(.56,hue+'16');shade.addColorStop(1,hue+'00');
+ for(let y of [163,465]){
+  for(let j=0;j<3;j++){
+   let sy=y+j*44,dy=sy+109;
+   poly([80,sy,722,dy,722,dy+34,80,sy+36],shade)
+  }
+  for(let i=0;i<13;i++){
+   const dx=5+((i*37+Math.sin(t*.27+i)*16+511)%496);
+   const dy=y+dx/6+10+(i*47)%104+Math.sin(i+t*.6)*9;
+   rect(80+Math.floor(dx),Math.floor(dy),i%2+2,2,late?'#bcf0ff82':'#fff3be9e')
+  }
+ }
+ ctx.restore();
+ if(w.attacking||lamp==null||!(c.visits>1||c.kind!=='start'))return;
+ const alpha=clamp((dist(p,{x:423,y:75})-120)/170,0,1);
+ if(!alpha)return;
+ ctx.save();ctx.globalAlpha=alpha*.65;
+ ctx.beginPath();ctx.rect(402,42,35,44);ctx.clip();
+ const x=418+Math.round(3*Math.sin(t*.28));
+ ellipse(x,65,8,9,'#242239');
+ rect(x-6,69,12,5,'#242239');rect(x-10,74,20,15,'#242239');
+ rect(x-12,78,24,10,'#242239');
+ rect(401,56,36,1,'#fce6c848');
+ ctx.restore()
+}
+
+// Combat readability. All timers below use the room clock. No effect changes
+// a hit test, the fixed update rate or either seeded random stream.
+function damageNumber36(t,source){
+ const critical=!!t.strong;
+ // Reuse one slot per target. In a barrage, updates replace the preceding
+ // group, so the new number doesn't cover a second copy of itself.
+ let q=t.number36;
+ if(!q||q.t<=0||!w.text.includes(q)){
+  if(w.text.length>=40)return;
+  q=t.number36={};w.text.push(q)
+ }
+ const side=t.x>R-104?-1:1;
+ q.x=clamp(t.x+(t.big?81:t.r+16)*side,L+30,R-30);
+ q.y=clamp(t.y-(t.big?68:38),T+38,B-24);
+ q.t=q.life=critical?.49:.41;
+ q.value=Math.max(1,Math.round(t.accum))+(critical?'!':'');
+ q.big=critical;q.hit36=true;
+ q.color=critical?'#ffda67':source==='pet'?mint:'#fff9e8'
+}
+function hitStamp36(t,source,crit){
+ if(!config.flash||source==='burn'||t.pulse36>w.t&&!crit)return;
+ t.pulse36=w.t+(crit?.14:.09);
+ if(w.fx.length>(activeTouch?130:320))return;
+ const a=dir(t,p);
+ w.fx.push({x:t.x+Math.cos(a)*t.r*.72,y:t.y+Math.sin(a)*t.r*.72,
+  a:a-.35,t:crit?.18:.125,life:crit?.18:.125,crit,type:'contact36'})
+}
+function contact36(e,f){
+ const d=e.crit?26:15,x=e.x,y=e.y;
+ const col=e.crit?'#ffca57':'#fef7c9';
+ local(x,y,e.a);
+ if(e.crit)star(0,0,d*(.4+.66*f),col,4,.24,.2,ink,2);
+ star(0,0,d*f*(e.crit?.7:1),'#fffef2',4,.26,.24);
+ const n=e.crit?5:3;
+ for(let i=0;i<n;i++){
+  const a=i*TAU/n,u=Math.cos(a),v=Math.sin(a),r=d*(1.72-f);
+  line(r*u,r*v,(r+f*11)*u,(r+f*11)*v,col,e.crit?3:2)
+ }
+ end()
+}
+function playerTrace36(){
+ // Sample real positions, including slides along desks. Limit tail length in
+ // seconds, not in frames, to avoid a longer smear on slower displays.
+ if(!p.dash&&!w.ribbon36)return;
+ const a=w.ribbon36??=[];
+ while(a.length&&w.t-a[0].t>.145)a.shift();
+ if(p.dash&&(!a.length||w.t>a.at(-1).t&&dist(p,a.at(-1))>5)){
+  if(a.length&&dist(p,a.at(-1))>115)a.length=0;
+  a.push({x:p.x,y:p.y,t:w.t})
+ }
+ if(!a.length){w.ribbon36=null;return}
+ for(let i=0;i<a.length;i++){
+  const q=a[i],v=a[i+1]||p,k=1-(w.t-q.t)/.145;
+  ctx.globalAlpha=.62*k;
+  line(q.x,q.y,v.x,v.y,'#459cdb',k*28);
+  line(q.x,q.y,v.x,v.y,'#b4f6ff',k*11);
+  if(!(i%3))star(q.x,q.y-9,k*10,cream,4,.3)
+ }
+ ctx.globalAlpha=1
+}
+function heroCue36(){
+ if(!w.attacking||w.winDelay>=0||w.intro>0&&c.kind==='boss')return;
+ const x=p.x,y=p.y;
+ if(config.flash&&p.recoil>.56&&p.dash<=0&&weapons[g.weapon].type!=='swing'){
+  const q=polar(p,p.aim,37),r=11*(p.recoil-.35);
+  star(q.x,q.y-3,r,'#fff4b5',4,.34,p.aim)
+ }
+ // A small arc points back at a closing threat. It is centred on the
+ // player's actual collision circle, not the centre of the taller sprite.
+ if(p.dash>0)return;
+ if(p.inv>0){
+  if(p.hurt>0||p.inv<.32){
+   const col=w.flash>0?'#ffa4a1':'#96f8ff';
+   const a=clamp(p.inv/.32,0,1)*PI;
+   arcLine(x,y,p.r+3,PI/2-a,PI/2+a,ink,5);
+   arcLine(x,y,p.r+3,PI/2-a,PI/2+a,col,2.8)
+  }
+  return
+ }
+ let threat=null,d2=118*118;
+ if(!holdTime())for(const b of w.bad){
+  if(b.dead||b.delay>0||b.type==='tick'&&b.age>.54&&b.age<1.3)continue;
+  const dx=x-b.x,dy=y-b.y,sq=dx*dx+dy*dy;
+  if(sq>=d2)continue;
+  const u=Math.cos(b.a),v=Math.sin(b.a);
+  if(dx*u+dy*v<=0||Math.abs(dx*v-dy*u)>p.r+b.r+9)continue;
+  threat=b;d2=sq
+ }
+ for(const m of w.foes){
+  if(m.hp<=0||m.age<.48||m.cast==='leap'||m.frozen>0)continue;
+  const dx=m.x-x,dy=m.y-y,sq=dx*dx+dy*dy;
+  if(sq<d2&&sq<(m.r+42)**2){threat=m;d2=sq}
+ }
+ if(threat){
+  const a=dir(p,threat);
+  arcLine(x,y,p.r,a-.97,a+.97,ink,6);
+  arcLine(x,y,p.r,a-.97,a+.97,'#ffefac',3.1);
+  circle(x,y,2.8,cream,ink,1.3)
+ }
+}
+// Rush previews stop at solid furniture and use the actual move's travel
+// budget. Recompute only if separation nudges the enemy or a prop breaks.
+function rushLength36(t){
+ const x=t.x,y=t.y,a=t.aim,b=w.blocks;
+ const prev=t.track36;
+ if(prev&&prev.x===x&&prev.y===y&&prev.a===a&&prev.b===b&&prev.cast===t.cast)return prev.d;
+ const u=Math.cos(a),v=Math.sin(a);
+ const limit=t.cast==='whale'?719*.56:t.big?742*.68:610*.51;
+ let d=0;
+ for(let step=6;step<limit+6;step+=6){
+  const n=Math.min(step,limit),xx=x+u*n,yy=y+v*n;
+  if(xx<L+t.r||xx>R-t.r||yy<T+t.r||yy>B-t.r||b.some(z=>dreamHits(z,xx,yy,t.r)))break;
+  d=n
+ }
+ t.track36={x,y,a,b,cast:t.cast,d};return d
+}
+function warnMark36(t,x,y){
+ const r=t.big?15:12,f=clamp(1-t.warn/t.warnMax,0,1);
+ y=Math.max(T+4,y);
+ circle(x,y,r,'#531f39',ink,3);
+ arcLine(x,y,r,-PI/2,-PI/2+TAU*f,f>.74?'#ffec8d':'#ff7e8d',3.6);
+ text('!',x,y+1,t.big?22:18,cream,'center',900)
+}
+// Small cached enemy projectiles have a dark silhouette, warm rim and
+// distinct core even on a pale floor or when the contrast setting is on.
+function hostile36(b,hold){
+ const x=b.x,y=b.y,r=b.r;
+ const pause=b.type==='tick'&&b.age>.54&&b.age<1.3;
+ const col=hold?'#448fc6':pause?'#8666df':config.contrast?'#ef0056':'#ef345d';
+ if(b.delay>0){
+  const u=Math.cos(b.a),v=Math.sin(b.a);
+  const dx=x+u*10,dy=y+v*10;
+  poly([dx-u*7-v*8,dy-v*7+u*8,dx+u*6,dy+v*6,dx-u*7+v*8,dy-v*7-u*8],null,ink,7,false);
+  poly([dx-u*7-v*8,dy-v*7+u*8,dx+u*6,dy+v*6,dx-u*7+v*8,dy-v*7-u*8],null,'#ffab94',3.4,false);
+  return
+ }
+ if(!pause&&!hold){
+  const u=Math.cos(b.a),v=Math.sin(b.a),len=r+clamp(b.v*.05,6,16);
+  line(x-u*len,y-v*len,x-u*r,y-v*r,'#ff849abe',4.7)
+ }
+ const leaf=b.type==='leaf',key='h36'+col+Number(leaf);
+ let chip=cache.get(key);
+ if(!chip)chip=sprite(key,40,()=>{
+  const sx=leaf?15:11;
+  ellipse(0,0,sx+1,12,'#41132d');
+  ellipse(0,0,sx-1,10,hold||pause?'#d6fbff':'#ffe6cd');
+  ellipse(0,0,sx-3,8,col);
+  ellipse(-.7,-.9,leaf?5:3.3,3.4,'#fff8df')
+ },false);
+ const size=Math.max(10,r+3.7)*40/12;
+ if(leaf){local(x,y,b.a);ctx.drawImage(chip,-size/2,-size/2,size,size);end()}
+ else ctx.drawImage(chip,x-size/2,y-size/2,size,size);
+ if(pause||hold){
+  const q=polar(b,b.a,21);
+  line(x,y,q.x,q.y,cream,1.7)
+ }
+}
+function wound36(){
+ // Keep the centre readable. Never flash behind the bullets.
+ const intensity=Math.min(1,w.flash/.24);
+ ctx.globalAlpha=intensity*.7;
+ const color='#dc2747a0',none='#dc274700';
+ rect(0,0,W,95,gradient(0,95,color,none));
+ rect(0,H-95,W,95,gradient(H-95,95,none,color));
+ ctx.globalAlpha=1
+}
+
+// The third scene remembers BOTH answers. Four possible scenes per object,
+// each with two replies. The closing sentence belongs to that exact scene.
+const lastScenes36=[
+ [
+  ['灯挪到了门口。地上的光像条黄线，刚好够两个人并排走。','踩着光一起走','让他在前面带路',
+   '我们走到家，鞋底还粘着两小块光。','拐弯时，他把台灯举高了一点，等我跟上。'],
+  ['添的那把椅子朝着我。椅背上搭了件校服，袖口还热着。','挨着他坐下','替他把袖口卷好',
+   '灯下只有一支笔，作业却一行行写了两份。','他抬起手腕。那道被墨水染蓝的折痕，我也有。'],
+  ['我牵着他的手走到楼梯口。他捏了我一下。我们小时候这样数台阶。','捏两下回他','闭眼，跟他下楼',
+   '他笑了。原来他也记得，第七级总要跳过去。','走到最后一级，牵我的手才慢慢松开。'],
+  ['他学会按开关了。每天三点零三分，对面那扇窗都朝我眨两下眼。','用床头灯回应','去对面敲门',
+   '那晚，两扇窗一直聊到天亮。','门开了。他举着一盏灯，穿着和我一样的拖鞋。']
+ ],[
+  ['两段声音接好了。我们同时答到，接缝里却漏出一句悄悄话。','贴近听','把音量调到全班都能听见',
+   '他说「搬到新家，记得告诉我地址」。','全班都笑了。他说要把靠窗的位置留给我。'],
+  ['我的答到声剪掉了。空出来的那一小截，他试了三次才敢开口。','安静地等','按下录音键',
+   '我等到第四次。那一声「到」比铃声还响。','录音里先是一口深呼吸，接着是他自己的名字。'],
+  ['我敲了三下。桌下递来一张纸条，上面画着两只共用一根线的耳机。','画上两个人','把暗号录到磁带背面',
+   '笔尖停下来时，纸上的两个人正凑在一起听。','以后每次倒带，他都知道该把纸条递给谁。'],
+  ['我把耳机递给他，里面传出我收拾书包的声音。他问，今天就走吗？','说还有五分钟','陪他听完这一面',
+   '他按下暂停。那五分钟在磁带上只占了一小格。','磁带转空了，我们还坐在原地，一人戴着一只耳机。']
+ ],[
+  ['橡皮小人走上了我搭的桥。走到一半，两个都伸出手来。','让他们牵手','把桥往新家接一段',
+   '桥很窄。他们侧过身，谁也没先松手。','放学以后，他沿着一条橡皮屑铺的路找到了我。'],
+  ['纸船回到操场。跑道边站着两个湿漉漉的小人，等我发令。','喊预备，跑','叫他们一起上船',
+   '第一圈还分着跑道，第二圈他们就肩并肩了。','他们朝船头挪了挪，给我的书包也腾了个位置。'],
+  ['三班的门折成了小码头。一艘船在等，黑板擦做的汽笛响了一声。','上船去看他','把码头的灯点亮',
+   '靠岸时，他把一截晒干的粉笔递给我当船票。','他从水面那头挥手。今天他认得回来的路了。'],
+  ['寄回去的地图又漂来了。两家之间多了一条蓝线，正中画着一颗星。','在星星旁写下星期五','在星星上折一个屋顶',
+   '星期五，他比我早到了五分钟。','纸屋下面刚好容得下两只滴水的书包。']
+ ],[
+  ['我跟着第一串脚印走。三十二号的书包动了一下，拉链从里面慢慢滑开。','把书包摊开','伸手接住三三',
+   '书包里铺着校服，领口粘了两种颜色的猫毛。','猫跳进我怀里。他伸手，替我拍了拍袖口的粉笔灰。'],
+  ['我站着没追。绕着我的那串脚印缩成了一个圈，圈里响起呼噜声。','坐进圈里','把书包垫在圈里',
+   '他坐在另一边。膝盖碰着膝盖，中间睡着一只猫。','书包慢慢瘪下去，一根尾巴露在了外面。'],
+  ['白爪印一直走到讲台下。有人蹲在那里，正一颗颗捡掉在地上的猫粮。','帮他一起捡','把铃铛放进他手心',
+   '我们一共捡到三十二颗。猫吃了最小的那颗。','他轻轻一摇铃，躲在我背后的猫就出来了。'],
+  ['食碗里只剩一粒。旁边还有一只碗，下面压着半张没写完的值日表。','签上我的名字','把两个食碗并排放好',
+   '他在我名字后面添了一行小字。「周五换我。」','两只耳朵从桌下冒出来，一只朝我，一只朝他。']
+ ],[
+  ['我叫住了那个小孩。他隔着门玻璃举起手，掌纹和我一模一样。','把手掌贴上去','请他先开门',
+   '两只手贴在一起，玻璃上只留下一个掌印。','门从里面开了。他侧过身，替我挡住门角。'],
+  ['我跟着他走进去。门这边也是三班，只有黑板上的日期比今天晚一天。','在明天的黑板上签到','问明天谁坐我的位置',
+   '他把粉笔递给我。三十二号那一栏终于写得下两个人。','他把空椅子拉开，说「你想回来就坐这里」。'],
+  ['敲门后，对面也敲了一下。我问他是谁，门缝里推来一张我的学生证。','把证件翻过来','把手伸过门缝',
+   '背面原本空着的地方，写着我搬家以后才有的地址。','另一只手把钥匙交给了我。这次，是我替他开门。'],
+  ['我们交换了钥匙。两个齿痕刚好互补，贴在一起才是完整的一把。','各自转动半圈','把整把钥匙交给他',
+   '我这边响了一下。他那边也响了一下。门开了。','锁开了，他把钥匙留在门上。谁晚到都没关系。']
+ ],[
+  ['他跟着我一格格念。念到三年级，尺子自己卷回去，椅子也跟着变矮了。','坐回去一次','把椅子调高',
+   '脚尖刚好碰到地面。原来那时的桌子有这么高。','我们一人转了几圈螺丝，直到都看得见黑板。'],
+  ['零点往上移了一格。他终于够到了，旧刻度却还留在墙上。','把两条线连起来','把旧刻度也留下',
+   '他沿着那根短短的线，画了一架可以爬到明年的梯子。','两道刻度之间，他写下了我们分开的天数。'],
+  ['今天的日期写好了。日期下面，有人用铅笔补了一个问号。','写下「我还记得」','写下下次见面的日子',
+   '问号被擦掉了，橡皮屑从桌底一点点落进我手里。','他在那个日子旁画了两道一样高的刻痕。'],
+  ['我把他的名字描深。每描一笔，窗台就矮一点。他终于能看见外面了。','指给他看新学校','和他一起推开窗',
+   '他拿尺子比了比，说两所学校只隔一个指节。','风翻开我们的作业本。明天那一页，两本都是空白。']
+ ]
+];
+const toolScenes36=[
+ ['灯下的影子把两本作业并排摊开了。','这次是他按亮了灯。第一束光照在我鞋尖上。'],
+ ['两声答到之间，藏着他叫我的小名。','那三下敲击里，藏着半句「别忘了我」。'],
+ ['纸船靠岸了。船头的两个橡皮小人还挨着。','折痕里的邮票浮出来，地址是两所学校的中点。'],
+ ['我一喊三三，两串脚印就合成了一串。','项圈落下来。一只黑猫从我臂弯里探出头。'],
+ ['锁一松，门两边的孩子撞了个满怀。','两把钥匙碰了一下。门从他那边开了。'],
+ ['两条刻度齐了。他踮起的脚跟慢慢落了地。','我低下头，终于看见他把名字写在了哪儿。']
+];
+// v1.5 answers keep their old captions when a player reopens the diary.
+function thirdScene36(z){
+ const second=z.a===1?z:z.a===2?heard34(z.k)[1]:null;
+ return second?.continuity36===1&&[0,1].includes(second.d)?
+  lastScenes36[z.k][2*second.prev+second.d]:null
+}
+// Between the second decision and the next chapter, leave a clue in the
+// wall room without playing the next scene early.
+const stills36=[
+ ['门槛上有一道月牙形的亮边。','木地板多出四个浅浅的凳脚印。','手心里多了半个汗津津的指印。','开关下的墙上，留着一枚小手印。'],
+ ['磁带接缝处亮了一下，像有人眨眼。','剪下的那段磁带，在纸上缩成一个问号。','桌板下面轻轻回了三声。','另一只耳机还晃着，线却绷直了。'],
+ ['两头的橡皮屑都朝河心挪了一点。','船尾拖出两道白线，像跑道。','三班的门牌落下来，漂在水上。','信封底下慢慢洇出一颗蓝色的星。'],
+ ['一枚爪印印在帆布上。','我脚边的粉笔灰里多了个小圆圈。','讲台底下滚出来一粒东西。','空碗磕了磕地板。只响了一声。'],
+ ['门那边的脚步停了。','门缝里有股刚擦完黑板的味道。','有张硬纸片正从门底下往外挤。','两把钥匙叠在一起，齿缝刚好合上。'],
+ ['他悄悄在手心抄了一排数字。','原来那格还在，像一道褪色的眉毛。','桌子下面传来铅笔打转的声音。','把最后一笔描完，窗外忽然亮了。']
+];
+function chamberClue36(z){
+ const where=z.f===g.floor?'刚才':'在'+chapters32[z.f];
+ if(z.d===2)return where+'用过的'+byId[z.tool].name+'，他凭记忆画了一遍。';
+ if(z.a===1)return where+'，我决定「'+choiceName34(z)+'」。'+stills36[z.k][z.prev*2+z.d];
+ return where+'，我决定「'+choiceName34(z)+'」。'+resolution34(z)
+}
+function chapterCoda36(v,win){
+ const s=g.story,f=g.floor;
+ if(v){
+  const t=roomCopy35[v.k],route=routeNames35[v.k];
+  if(v.p===1&&win?.perfect)return route+'里伸来的手，一直陪我走到门外。';
+  if(v.p===2&&win?.low)return '快撑不住时，他替我留住了一小段时间。';
+  return t[3+v.p]
+ }
+ const trace=recentAnswer34();
+ if(trace?.f===f&&trace.d===2)return '他在'+byId[trace.tool].name+'旁边，写下了我们两个的名字。';
+ if(win?.low)return win.line;
+ const proof=s.proofs.find(a=>a.f===f&&a.item);
+ if(proof)return '他在'+byId[proof.item].name+'旁画了一颗星。和老师批作业时一样。';
+ if(s.read.includes(f))return ['我把同桌的信夹进取件单，空出一角给他写回信。','枕套上缝歪的那一针，和信里说的一样。','原来门票上的蓝，是那封信背面的海。','隔着底片，他的手还贴着镜面。','我把两张票叠在一起，没撕开。'][f];
+ return win?.line||s.pages[f]||novelGoal()
+}
+// The diary and ending replay use the result saved at the moment of choice.
+// The original six endings now recall the evidence that made them possible.
+function lastMemory36(id){
+ const s=g.story;
+ if(id===2)return s.seat==='wait'?'第六封信里的人，这回就坐在我身边。':'最后一封信拆开时，信封里掉出五分钟的铃声。';
+ if(id===3)return g.rules[0]===0?'擦下来的粉笔字，像第一场梦里的回弹一样跳回黑板。':'写完校规，我把迟到那一栏轻轻划掉了。';
+ if(id===4)return s.mirror?'镜子那边，背了六场梦的书包终于被放下了。':'我把床头镜转了半圈，他也把手伸了过来。';
+ if(id===5)return '第六封信压在镜子底下。校规最后一行，多了一声「好」。';
+ if(id===6){
+  if(s.wins.filter(q=>q?.perfect).length>=3)return '有三次，梦主连我的衣角都没碰到。我才听清身后的脚步。';
+  if(s.visits>0)return '我回去过的那间教室，原来一直在替我们留门。';
+  if(s.proofs.length)return storyInsight()
+ }
+ if(id===7){
+  const mail=s.proofs.find(z=>z.kind==='mail');
+  if(mail)return '我寄出的'+missionThings.mail[mail.f]+'上，收件人终于自己签了名。';
+  if(s.read.includes(2)&&has('home'))return '纸飞机在那封蓝信上绕了一圈，落到他手里。';
+  if(s.read.includes(2)&&s.read.includes(4))return '从云城到列车，两封信上的笔迹终于连在了一起。'
+ }
+ return binding34(id)||storyInsight()
+}
+function lastWhisper36(id){
+ const s=g.story,goal=storyPromise();
+ if(id===1)return '我留了半边枕头。这五分钟，换我陪他等。';
+ if(id===15||id===16){
+  const pair=s.traces.find(z=>z.pair&&z.pick===id-15).pair;
+  const names=pair.map(k=>tales34[k].obj);
+  return id===15?names.join('和')+'，第一次挨在同一张相纸上。':'那天我们各拿了一张。'+names.join('和')+'，今天终于又凑齐了。'
+ }
+ if(id===17){
+  const trail=s.vows35;
+  return trail[0].early?'我找到第一扇门时，梦影还在追我。最后一扇门，他替我推开了。':'那天我在'+routeNames35[trail[0].k]+'多留了一会儿。他也记得。'
+ }
+ if(goal.met)return goal.reply;
+ return [
+  '放学铃响了，最后一排有人朝我挥了挥手。','门缝里那张纸，还给他留着一行空白。','我把信投进新家的信箱。收件日期填了明天。'
+ ][s.thread]
+}
+// Carry the previous wall room into the next location. Keep the receipts,
+// final train decision and explicit courier missions ahead of flavour text.
+function carried36(f){
+ if(f<2||f>4)return '';
+ const s=g.story,prev=s.vows35?.find(v=>v.f===f-1);
+ if(!prev||s.pins[f-1]===2||s.proofs.some(z=>z.f===f-1&&z.kind==='mail')||
+   f===4&&s.mirror&&g.mirror&&has('echo'))return '';
+ if(prev.k===0&&prev.d===1)return [
+  '邮筒里住着一只白蛾。投信口吹来夜读室的风。',
+  '摩天轮转到最高处，一只白蛾停在没亮的那格窗上。',
+  '车窗映着那两张课桌。灯还关着，作业却翻了一页。'
+ ][f-2];
+ return [
+  ['云端邮局还没开门。那盏绿台灯先在窗口亮了。','邮筒里传出磁带倒转的声音。信封上的雨点往天上飞。','纸船先到了。邮差把它当信，夹在两朵云中间。','寄件人没签名，只按了一枚沾着粉笔灰的猫爪。','邮差把钥匙挂在退信上。红绳那头牵着一朵云。','邮局门框上有两道刻度。下面那道还没干。'],
+  ['摩天轮一格格亮起来。最后一格，是熟悉的绿灯。','广播里响起磁带翻面的声音。有人把闭园通知倒着念。','纸船搁浅在售票亭。两张票从船舱里滑了出来。','铃铛响了。镜子里那只猫，叼着我的半张门票。','红绳穿过两张门票。钥匙上的号码跟座舱一样。','入口的身高尺上，他用铅笔写着「这次够高了」。'],
+  ['车窗一盏一盏地掠过去。有盏绿灯停在了我面前。','报站声卡了一下。耳机里又响起当年那次点名。','车票折成了纸船。检票员小心地绕开了那道折痕。','行李架上传来一声铃响。我的书包自己挪了个位子。','车厢的门把上，垂着一小截熟悉的红绳。','检票员用那把旧卷尺，量了量我和空座之间的距离。']
+ ][f-2][prev.k]
+}
+function lastDoor36(id){
+ const s=g.story;
+ if(id>=8&&id<=13){
+  const z=heard34(id-8)[0];
+  if(z)return '在'+chapters32[z.f]+'，我从'+z.l+'找到了'+tales34[z.k].obj+'。我决定'+choiceName34(z)+'。'
+ }
+ if(id===14)return '失物按找到的先后排好。每一件，都认得我。';
+ if(id===15||id===16){
+  const z=s.traces.find(v=>v.pair&&v.pick===id-15);
+  return '那两张照片，原来藏在'+chapters32[z.f]+'的'+z.l+'。'
+ }
+ if(id===17){
+  const doors=s.vows35;
+  return '从'+chapters32[doors[0].f]+'到'+chapters32[doors.at(-1).f]+'，墙后有 '+doors.length+' 间屋子记得我们。'
+ }
+ return storyReturn()
 }
 
 function newRun(hero=0,diff=1,seed=keyOf(),weapon=heroes[hero].weapon,cycle=Math.min(3,profile.stats.wins),daily=''){
@@ -5379,9 +5819,10 @@ function finishRun(won,sleep=false,selected=undefined){
  ending=sleep?1:s&&r&&has('echo')?5:s?2:g.mirror&&has('echo')?4:r?3:0;
  if(selected!==undefined&&storyChoices().includes(selected))ending=selected;
  remember('ends',ending);
+ if(ending===17)profile.dusk36=g.story.vows35?.some(v=>v.k===0&&v.d===1)===true;
  if(!g.loop&&(!profile.stats.best||profile.stats.best>g.time))profile.stats.best=g.time;
  }
- lastReport={won,ending,postscript:won?storyPromise().reply:'',storyName:threadNames[g.story.thread],recollection:won?(binding34(ending)||storyInsight()):afterLoss32[g.floor],reply:storyReturn(),daily:g.daily,loop:g.loop,hero:g.hero,kills:g.kills,clears:g.clears,seed:g.seed,diff:g.diff,time:g.time,items:g.items.slice(),floor:g.floor,damage:g.damage,source:g.source,best:g.bestHit};
+ lastReport={won,ending,postscript:won?lastWhisper36(ending):'',storyName:threadNames[g.story.thread],recollection:won?lastMemory36(ending):afterLoss32[g.floor],reply:won?lastDoor36(ending):storyReturn(),daily:g.daily,loop:g.loop,hero:g.hero,kills:g.kills,clears:g.clears,seed:g.seed,diff:g.diff,time:g.time,items:g.items.slice(),floor:g.floor,damage:g.damage,source:g.source,best:g.bestHit};
  recordLedger(ledgerOf(profile).normal,lastReport);
  if(!g.loop)profile.history.unshift(lastReport);profile.history.length=Math.min(12,profile.history.length);
  saveProfile();hooks.music('title');screen(won?'ending':'report',lastReport);hooks.end(won)
@@ -5428,11 +5869,13 @@ function hurt(t,dmg,source='shot',crit=false){
  if(t.tired>0)dmg*=1.24;
  if(t.age>34)dmg*=1+Math.min(2.8,(t.age-34)*.074)
  }
- t.hp-=dmg;t.flash=.08;g.bestHit=Math.max(g.bestHit,Math.round(dmg));
+ hitStamp36(t,source,crit);t.hp-=dmg;t.flash=.08;g.bestHit=Math.max(g.bestHit,Math.round(dmg));
  g.damage[source]=(g.damage[source]||0)+Math.max(0,Math.min(dmg,t.hp+dmg));
- t.accum=(t.accum||0)+dmg;if(crit)t.strong=true;if(config.numbers&&(t.accum>=5||crit)&&t.num<=0){
- label({x:t.x+(t.big?63:t.r*.9),y:t.y-(t.big?45:16)},Math.max(1,Math.round(t.accum))+(t.strong?'!':''),t.strong?gold:source==='pet'?mint:cream,t.strong);t.accum=0;t.strong=false;
- t.num=.245
+ if(config.numbers){
+  t.accum=(t.accum||0)+dmg;if(crit)t.strong=true;
+  if(t.hp<=0||t.num<=0&&(t.accum>=5||crit)){
+   damageNumber36(t,source);t.accum=0;t.strong=false;t.num=activeTouch?.30:.245
+  }
  }
  if(t.hp>0){if(source==='shot')beep('hit');return}
  t.hp=0;g.kills++;profile.stats.kills++;w.seq++;
@@ -5710,9 +6153,24 @@ function removeBullet(b,reflect=false){
  beep('shield')
  }
 }
-function dash(){
+function retreat36(){
+ const threat=nearest(p);
+ if(!threat)return p.aim;
+ const away=dir(threat,p);
+ let best=-Infinity,pick=away;
+ for(const offset of [0,1,-1,2,-2,3,-3,4,-4,5,-5,6,-6,7,-7,8]){
+  const a=away+offset*PI/8,q={x:p.x,y:p.y},dx=Math.cos(a)*785/60,dy=Math.sin(a)*785/60;
+  for(let i=0;i<11;i++){q.x+=dx;q.y+=dy;bound(q,p.r,w.blocks)}
+  let clearance=147;
+  for(const m of w.foes)if(m.hp>0)clearance=Math.min(clearance,dist(q,m)-m.r-p.r);
+  const score=dist(q,p)+clearance+Math.cos(a-away)*55;
+  if(score>best){best=score;pick=a}
+ }
+ return pick
+}
+function dash(angle36){
  if(p.dashCD>0||p.dash>0||mode!=='play'||w.winDelay>=0)return;
- p.dash=.18;p.dashDir=p.moving?p.move:p.aim;p.dashCD=dashTime();p.inv=Math.max(p.inv,combo(28)?.49:.23);
+ p.dash=.18;p.dashDir=p.moving?p.move:(angle36??p.aim);p.dashCD=dashTime();p.inv=Math.max(p.inv,combo(28)?.49:.23);
  w.dashed=(w.dashed||0)+1;profile.stats.dashes++;beep('dash');ring(p,46,cream);spark(p,cream);
 }
 function dashTime(){return 1.38*(has('spring')?.55:1)*(has('boots')?.82:1)*(g.rule===5?.5:1)*(p.rush>0?.2:1)}
@@ -6120,8 +6578,16 @@ function tick(dt,input){
  }
  let hidden=c.doors.findIndex(id=>id>=0&&g.map[id].kind==='secret'&&!g.map[id].seen);
  if(!target&&hidden>=0&&dist(p,doorPos(hidden))<178)target=doorPos(hidden);
- if(input.a!=null)p.aim=input.a;else if(target)p.aim=dir(p,target);else if(p.moving)p.aim=p.move;
- if(input.dash){dash();input.dash=false}if(input.use){useActive();input.use=false}
+ const point36=input.a??input.tapShot36;
+ if(point36!=null)p.aim=point36;else if(target)p.aim=dir(p,target);else if(p.moving)p.aim=p.move;
+ if(input.dash){
+  if(input.queue36>0&&(p.dashCD>0||p.dash>0))input.queue36-=dt;
+  else {
+   if(input.queue36==null)dash();
+   else if(input.queue36>0)dash(input.escape36??input.a??(p.moving?p.move:retreat36()));
+   input.dash=false;input.queue36=null;input.escape36=null
+  }
+ }if(input.use){useActive();input.use=false}
  if(p.dash>0){
  p.x+=Math.cos(p.dashDir)*dt*785;p.y+=Math.sin(p.dashDir)*dt*785;p.dash-=dt;
  if(w.step%2===0)spark(p,cream,2);
@@ -6152,7 +6618,8 @@ function tick(dt,input){
  if(!c.used&&c.kind!=='start'&&w.t>.32&&(input.interact||dist(p,{x:X,y:Y})<56)){input.interact=false;offerRoom();return}
  }
  input.interact=false;
- if(w.intro<=0&&p.fire<=0&&p.dash<=0&&(input.shoot||config.auto&&!w.holdFire&&target))attack();
+ if(w.intro<=0&&p.fire<=0&&p.dash<=0&&(input.shoot||input.tapShot36!=null||config.auto&&!w.holdFire&&target))attack();
+ input.tapShot36=null;
  while(w.history.length&&w.t-w.history[0].at>3)w.history.shift();
  if(w.attacking&&w.intro<=0){
  roomEcho(dt);if(w.step%420===0)proc(7);
@@ -6181,6 +6648,7 @@ const fontCN='"Microsoft YaHei","PingFang SC","Noto Sans CJK SC","Heiti SC",sans
 const serif='Dream,'+fontCN;
 const rotateButton=document.getElementById('rotate');
 let turnScreen=false,turned=false,lastPortrait=null;
+try{turnScreen=localStorage.getItem('dream.rotate36')==='1'}catch{}
 function resize(){
  const style=getComputedStyle(root),left=parseFloat(style.paddingLeft)||0,top=parseFloat(style.paddingTop)||0;
  const width=root.clientWidth-left-(parseFloat(style.paddingRight)||0);
@@ -6209,7 +6677,7 @@ function resize(){
 }
 rotateButton.addEventListener('click',()=>{
  if(loading||!seedForm.hidden)return;
- turnScreen=!turnScreen;resize();canvas.focus({preventScroll:true})
+ turnScreen=!turnScreen;try{localStorage.setItem('dream.rotate36',turnScreen?'1':'0')}catch{}resize();canvas.focus({preventScroll:true})
 });
 function text(str,x,y,size,color=cream,align='center',weight=600,font=fontCN,stroke=0,maxw){
  ctx.font=weight+' '+size+'px '+font;ctx.textAlign=align;ctx.textBaseline='middle';ctx.lineJoin='round';
@@ -6432,7 +6900,7 @@ function drawHero(q,id,size,ghost=false){
  let y=q.y-13-(q.moving?0:Math.sin(clock*3.2)*1.5);
  if(!ghost)ellipse(q.x,q.y+17,22,6,'#0b062975');
  if(ghost)ctx.globalAlpha*=.53;
- if(!ghost&&q.inv>0&&q.hurt>0)ctx.globalAlpha=.4+Math.abs(Math.sin(clock*28))*.6;
+ if(!ghost&&q.inv>0&&q.hurt>0&&config.flash)ctx.globalAlpha=.74+Math.abs(Math.sin(clock*17))*.26;
  if(q.dash>0){
  local(q.x,q.y,(.18-q.dash)*32*(Math.cos(q.dashDir)>=0?1:-1));
  icon('pillow',0,0,74);end()
@@ -6579,12 +7047,13 @@ function drawFoe(t){
  if(t.big)light(t.x,t.y,t.r*2.1,coral,.28);
  if(t.burn>0&&w.step%6===0)star(t.x+t.r,t.y,6,coral);
  if(t.frozen>0||t.slow>0)ellipse(t.x,t.y+t.r*.6,t.r*1.2,8,'#70cafa80',sky);
- if(t.flash>0)ctx.globalAlpha=.73;
+ if(t.flash>0&&config.flash)ctx.globalAlpha=.84;
  let size=boss?155:shadow?91:t.r*2.94;
- blit(img,t.x,y,size,Math.cos(t.angle)<0);ctx.globalAlpha=1;
+ const bump=config.shake&&t.flash>0?clamp(t.flash/.08,0,1)*(boss?2.5:3.7):0;
+ blit(img,t.x,y-bump,size+bump,Math.cos(t.angle)<0);ctx.globalAlpha=1;
  if(t.guard>0)circle(t.x,y,t.r*1.3,'#89fdec3a',mint);
  if(t.seal35!=null)drawMarked35(t,y,size);
- if(warning&&t.cast!=='leap'){let yy=y-size*.43;circle(t.x,yy,10,coral,ink);text('!',t.x,yy+1,15,ink,'center',900)}
+ if(warning&&t.cast!=='leap')warnMark36(t,t.x,y-size*.43);
  if(!boss&&(t.hp<t.max||t.big)){let d=t.big?67:40;box(t.x-d/2,t.y+t.r+2,d,6,2,ink);rect(t.x-d/2+1,t.y+t.r+3,(d-2)*t.hp/t.max,4,t.big?gold:coral)}
  if(t.tired>0)for(let j=0;j<3;j++)star(t.x+Math.cos(t.age*4+j*2.1)*23,y-size*.34+Math.sin(t.age*4+j*2.1)*5,5,gold)
 }
@@ -6743,14 +7212,21 @@ function drawTelegraphs(){
  }
  }
  for(let t of w.foes)if(t.warn>0&&['charge','ray','whale','cart','train'].includes(t.cast)){
- let ray=t.cast==='ray',q=polar(t,t.aim,ray?rayLength(t,t.aim):530),k=t.warn/t.warnMax;
- line(t.x,t.y,q.x,q.y,'#fc476835',ray?24:t.r*1.75);
+ let ray=t.cast==='ray',len=ray?rayLength(t,t.aim):rushLength36(t),q=polar(t,t.aim,len),k=t.warn/t.warnMax;
+ if(len<3)continue;
+ line(t.x,t.y,q.x,q.y,k<.32?'#ff40625c':'#fa57783a',ray?(t.big?44:22):t.r*2);
+ const n=polar(t,t.aim,len*(1-k));
+ circle(n.x,n.y,6,'#ffe39d',ink,2);
  ctx.setLineDash([11,7]);line(t.x,t.y,q.x,q.y,ink,6);line(t.x,t.y,q.x,q.y,k>.3?'#ff9ca0':cream,3);ctx.setLineDash([])
  }
 }
 function drawBullet(s){
  let q=s.style,col=s.src==='echo'?lilac:s.src==='pet'?mint:q==='fire'?'#ffac5c':q==='ice'||q==='zap'?sky:q==='ink'?lilac:gold;
  let a=s.angle,r=s.r,x=s.x,y=s.y;
+ if(w.shots.length>100&&!s.orbit&&r<11){
+  const sx=Math.cos(a)*r,sy=Math.sin(a)*r;
+  line(x-1.6*sx,y-1.6*sy,x+.5*sx,y+.5*sy,col,1.55*r);return
+ }
  if(!s.orbit){
  let x2=x-Math.cos(a)*r*2.6,y2=y-Math.sin(a)*r*2.6;
  line(x2,y2,x,y,col+'4a',r*1.13)
@@ -6769,37 +7245,37 @@ function drawEffects(){
  }
  for(let e of w.fx){
  let r=e.t/e.life;ctx.globalAlpha=r;
+ if(e.type==='contact36'){contact36(e,r);continue}
  if(e.type==='ring'){circle(e.x,e.y,e.r*(1-r*r),null,e.color,4*r+.7);continue}
  if(e.type==='slash'){arcLine(e.x,e.y,e.r*(1-r*.6),e.a-1.12,e.a+1.12,cream,13*r);continue}
  if(e.type==='star')star(e.x,e.y,e.r*1.7,e.color);
  else rect(e.x,e.y,e.r*1.16,e.r*1.16,e.color)
  }
  ctx.globalAlpha=1;
- for(let s of w.text){ctx.globalAlpha=Math.min(1,s.t*3.5);text(s.value,s.x,s.y-34*(1-s.t/s.life),s.big?22:15,s.color,'center',800,fontCN,4)}
+ for(let s of w.text){
+  const f=s.t/s.life;
+  ctx.globalAlpha=Math.min(1,s.t*4.6);
+  const grow=s.hit36&&config.flash?Math.max(0,f-.72)*13:0;
+  const size=s.hit36?(s.big?26:activeTouch?20:17):s.big?22:15;
+  text(s.value,s.x,s.y-(s.hit36?24:34)*(1-f),size+grow,s.color,'center',800,fontCN,4)
+ }
  ctx.globalAlpha=1
 }
 function drawHostile(){
- let hold=holdTime();
- for(let b of w.bad){
- if(b.dead)continue;
- let col=hold?sky:b.type==='tick'&&b.age<1.32?lilac:config.contrast?'#ff155c':'#ff3d69';
- if(b.delay>0){icon('next',b.x,b.y,28,coral,b.a);continue}
- let x=b.x,y=b.y,r=b.r;
- if(hold){let q=polar(b,b.a,21);line(x,y,q.x,q.y,cream,1.5)}
- if(b.type==='leaf'){local(x,y,b.a);ellipse(0,0,r+4,r,col,ink,3);ellipse(0,0,r+2,r-2,null,cream,2);end()}
- else{circle(x,y,r+1.7,col,'#390f35',2.6);circle(x,y,r+1,null,'#ffd3c7',1.6)}
- circle(x-1,y-1,r*.44,cream)
- }
+ const hold=holdTime();
+ for(const b of w.bad)if(!b.dead)hostile36(b,hold)
 }
 function drawArena(){
  ctx.save();let j=config.shake*w.shake;if(j)ctx.translate((Math.random()-.5)*j,(Math.random()-.5)*j);
- drawRoomBase();fadeDust();surfaceArt();
+ drawRoomBase();windowLight36();fadeDust();surfaceArt();
  for(let b of w.blocks)if(b.soft)obstacle(b);
  drawTrail35();if(c.kind==='attic')drawAtticPick35();
  if(w.mission)missionDraw();
  ctx.save();ctx.beginPath();ctx.rect(L-10,T-12,R-L+20,B-T+20);ctx.clip();
  drawTelegraphs();
- for(let s of w.shots)drawBullet(s);ctx.restore();
+ if(w.shots.length>60)ctx.globalAlpha=w.shots.length>145?.54:.73;
+ for(let s of w.shots)drawBullet(s);
+ ctx.restore();playerTrace36();
  if(has('echo')||p.mirror>0)drawHero({...p,x:p.x+(p.x>X?-45:45),y:p.y-27},g.hero,62,true);
  for(let b of w.turrets)drawHero({...p,x:b.x,y:b.y},g.hero,53,true);
  let queue=[...w.foes,...w.blocks.filter(b=>!b.soft),p].sort((u,v)=>u.y-v.y);
@@ -6808,8 +7284,9 @@ function drawArena(){
  ellipse(b.x,b.y+10,12,4,'#1c103966');icon(({chick:'chick',drone:'plane',ghost:'ghost',wolf:'devil',dragon:'flame'})[b.kind],b.x,b.y-4+Math.sin(w.t*8+i)*3,41,mint,Math.cos(w.t*5+i)*.13)
  }
  for(let b of w.orbs){light(b.x,b.y,32,sky);icon('star',b.x,b.y,27,sky,w.t)}
- drawEffects();showRoomEcho();drawHostile();
- if(config.flash&&w.flash>0){ctx.globalAlpha=w.flash;rect(0,0,W,H,'#ff3968');ctx.globalAlpha=1}
+ drawEffects();showRoomEcho();
+ if(config.flash&&w.flash>0)wound36();
+ heroCue36();drawHostile();
  ctx.restore()
 }
 
@@ -6975,9 +7452,9 @@ function settings(origin='title'){screen('settings',{origin})}
 function drawHelp(){
  windowBox(116,54,1048,610);banner('操作说明','看上方目标，捡纸页、送信、站入光圈都能开门  ·  Q 或点「停火」暂停本房自动射击');
  let list=[
- ['移动','W A S D  /  方向键','左半屏拖动摇杆'],['射击','自动开火  ·  按住左键手动瞄准','右半屏拖动瞄准'],
- ['闪避','空格  ·  沿移动方向翻滚','点按闪避'],['主动道具','E  ·  获取道具后使用','点按道具'],
- ['查看地图','Tab  /  M  ·  安全时可快速返回','点按右上角地图'],['开门 / 交互','靠近门口或点门  ·  F 互动','触碰门牌或物品'],
+ ['移动','W A S D  /  方向键',config.leftHand36?'右半屏拖动摇杆':'左半屏拖动摇杆'],['射击','自动开火  ·  按住左键手动瞄准',config.leftHand36?'左半屏拖动瞄准':'右半屏拖动瞄准'],
+ ['闪避','空格  ·  沿移动方向翻滚','随走位闪避 · 站定自动后撤'],['主动道具','E  ·  获取道具后使用','点按道具'],
+ ['查看地图','Tab  /  M  ·  安全时可快速返回','点按右上角地图'],['开门 / 交互','靠近门口或点门  ·  F 互动','轻点查看 · 滑动不触发'],
  ['暂停','Esc  ·  线索、设置、存档与退出','右上角暂停键']
  ];
  list.forEach(([k,d,t],i)=>{
@@ -6993,7 +7470,7 @@ function drawSettings(){
  windowBox(142,48,996,624);banner('游戏设置');
  let rows=[['music','音乐音量'],['volume','音效音量'],['auto','自动瞄准射击'],['shake','屏幕震动'],['flash','受击闪光'],['numbers','伤害数字'],['contrast','加深背景'],['guide','操作提示']];
  rows.forEach(([key,label],i)=>{
- let x=214+Math.floor(i/4)*444,y=185+i%4*76;
+ let x=214+Math.floor(i/4)*444,y=165+i%4*65;
  text(label,x,y,19,cream,'left');
  if(i<2){
  let change=n=>{config[key]=clamp(Math.round((config[key]+n)*10)/10,0,1);mutedAll=false;soundLevels();saveProfile()};
@@ -7002,7 +7479,15 @@ function drawSettings(){
  gem('more'+key,x+332,y,38,'next',()=>change(.1),cream,'增大'+label)
  }else btn(key,x+182,y-20,172,40,config[key]?'开启':'关闭',()=>{config[key]=!config[key];saveProfile()},{font:17,main:!!config[key],color:mint})
  });
- divider(X,457,725);
+ text('摇杆行程',214,425,19,cream,'left');
+ btn('stick36',396,402,172,46,['标准','短 · 快转','长 · 微调'][config.throw36||0],()=>{
+  config.throw36=((config.throw36||0)+1)%3;saveProfile()
+ },{font:19,color:mint});
+ text('移动侧',658,425,19,cream,'left');
+ btn('hand36',840,402,172,46,config.leftHand36?'右手移动':'左手移动',()=>{
+  config.leftHand36=!config.leftHand36;saveProfile()
+ },{font:19,color:sky});
+ divider(X,468,801);
  btn('export',222,487,192,46,'导出存档',exportSave,{prefix:'save',font:17});
  btn('import',435,487,192,46,'导入存档',readFile,{disabled:inGame,font:17});
  btn('fs',648,487,192,46,'切换全屏',toggleFull,{prefix:'zoom',font:17});
@@ -7087,8 +7572,8 @@ function hud(){
  for(let j of [.30,.65])rect(xx+352*j,yy,2,10,ink)
  if(boss.warn>0||boss.tired>.3){
  let recovery=boss.warn<=0,tip=recovery?'喘息 · 反击':boss.cast==='refrain35'?bossHint35():attackNotes[boss.cast]||'蓄力中';
- let width=tip.length*16+36;
- box(X-width/2,78,width,27,8,'#17132bf2');text(tip,X,91,16,recovery?mint:gold)
+ let width=tip.length*20+36;
+ box(X-width/2,78,width,35,8,'#17132bf2');text(tip,X,95,20,recovery?mint:gold)
  }
  }
  box(1030,13,158,86,14,'#17102ee5','#ad8cb6',1.6);
@@ -7102,10 +7587,10 @@ function hud(){
  if(!w.attacking&&c.kind==='start'){
  let first=g.floor===0&&config.guide&&profile.stats.rooms===0;
  
- if(first){
+ if(first&&(!useTouch()||(!joy&&!aimTouch&&w.t<10&&p.y<471))){
  box(X-298,509,596,71,16,'#19132fe0','#a488b6',1.2);
- text(useTouch()?'左侧滑动移动    ·    右侧滑动瞄准    ·    点击闪避':'WASD 移动    ·    鼠标左键瞄准    ·    空格闪避',X,531,18,cream);
- text((useTouch()?'点微光查看旧物':'点微光或按 R 调查')+'    ·    点门牌出发    ·    '+(config.auto?'自动射击已开启':'手动射击'),X,559,17,gold)
+ text(useTouch()?((config.leftHand36?'右手走位   ·   左手瞄准':'左手走位   ·   右手瞄准')+'   ·   点按闪避'):'WASD 移动    ·    鼠标左键瞄准    ·    空格闪避',X,531,18,cream);
+ text((useTouch()?'轻点微光调查':'点微光或按 R 调查')+'    ·    点门牌出发    ·    '+(config.auto?'自动射击已开启':'手动射击'),X,559,17,gold)
  }
  }else if(!w.attacking&&c.kind!=='attic'&&config.guide&&g.floor===0&&g.clears<=1&&profile.stats.rooms<=1){
  box(X-252,584,504,39,12,'#18112edb');text(hasRegister()?'先点右边的点名册，或选择一扇门探索':'选择一扇门探索   ·   点击右上角地图查看路线',X,604,17,cream)
@@ -7138,24 +7623,45 @@ function hud(){
  if(mode==='play'&&!useTouch()&&mouseDown&&my>T&&my<B){circle(mx,my,11,null,cream);star(mx,my,3,gold)}
 }
 function drawTouch(){
- const x=joy?joy.x:155,y=joy?joy.y:546;
+ const x=joy?joy.x:mirror36(155),y=joy?joy.y:546;
+ // Fade controls under threats instead of concealing a bullet with the HUD.
+ const over=(x,y,r)=>Math.hypot(p.x-x,p.y-y)<r+46||w.bad.some(b=>!b.dead&&Math.hypot(b.x-x,b.y-y)<r+b.r+13);
  ctx.save();
- ctx.globalAlpha=dist(p,{x,y})<100?.30:joy?.84:.47;
- circle(x,y,65,'#1712319c',pale,2);
- circle(x,y,43,null,'#ebdfff70',1.8);
- circle(x+(joy?input.x*44:0),y+(joy?input.y*44:0),25,'#d9ccfab5',cream);
- const a=actives[g.active];
- for(let [bx,by,r,key,caption,cd,col] of [
- [1133,545,56,'dash',p.dashCD?p.dashCD.toFixed(1):'闪避',p.dashCD/dashTime(),sky],
- [1007,591,49,a?.icon||'lock',!a?'未获得':g.charge?g.charge+' 房':g.cd?g.cd.toFixed(1):'道具',a?.cd?g.cd/a.cd:0,mint]
- ]){
- ctx.globalAlpha=Math.hypot(p.x-bx,p.y-by)<r+46?.36:key==='lock'?.59:.87;
- circle(bx,by,r,'#211a37e6',col,2.5);icon(key,bx,by-11,45,col);
- if(cd>0)arcLine(bx,by,r-4,-PI/2,-PI/2+TAU*clamp(cd,0,1),gold,4);
- text(caption,bx,by+22,18,cream,'center',650,fontCN,2,r*1.6)
+ ctx.globalAlpha=over(x,y,67)?.23:joy?.77:.43;
+ circle(x,y,64,'#10182b86','#ddd4fe',2);
+ circle(x,y,44,null,'#ebdfff70',2);
+ for(let a=0;a<TAU;a+=PI/2)arcLine(x,y,54,a-.09,a+.09,cream,3);
+ if(joy){
+  const tx=x+input.x*42,ty=y+input.y*42;
+  line(x,y,tx,ty,'#abd9ed66',22);
+  circle(tx,ty,25,'#bfdeecd4','#fff5d1',2.4);circle(tx-5,ty-6,9,'#ffffff5f')
+ }else circle(x,y,23,'#d9ccfa80',cream,2);
+ if(aimTouch){
+  const {x:ax,y:ay}=aimTouch,a=input.a??p.aim;
+  ctx.globalAlpha=over(ax,ay,45)?.24:.53;
+  const tip=polar(aimTouch,a,40);
+  circle(ax,ay,44,'#18163563','#ffe7b4bb',2);
+  line(ax,ay,tip.x,tip.y,'#fff2c399',5);
+  arcLine(ax,ay,45,a-.4,a+.4,gold,5);
+  circle(tip.x,tip.y,15,'#ffe5aeaa',cream,2);
+  ctx.globalAlpha=.87;
+  let q=polar(p,a,105),from=polar(p,a,34);
+  ctx.setLineDash([6,8]);line(from.x,from.y,q.x,q.y,'#ffe7b4cd',2.8);ctx.setLineDash([]);
+  circle(q.x,q.y,12,null,ink,4);circle(q.x,q.y,12,null,cream,2.1);circle(q.x,q.y,3.5,gold,ink,1.4)
  }
- ctx.restore();
- if(aimTouch){let q=polar(p,p.aim,106);line(p.x,p.y,q.x,q.y,'#ffe7b4aa');star(q.x,q.y,10,gold)}
+ const a=actives[g.active],remaining=n=>(Math.ceil(n*10)/10).toFixed(1);
+ const buttons=[[1133,545,59,'dash',p.dashCD?remaining(p.dashCD):'闪避',p.dashCD/dashTime(),sky]];
+ if(a)buttons.push([1007,591,51,a.icon,g.charge?g.charge+' 房':g.cd?remaining(g.cd):'道具',a.cd?g.cd/(a.cd*(has('hat')?.7:1)):g.charge?1:0,mint]);
+ for(let [xx,by,r,key,caption,cd,col] of buttons){
+  const bx=mirror36(xx),fade=over(bx,by,r),busy=cd>0;
+  ctx.globalAlpha=fade?.27:busy?.70:.91;
+  circle(bx,by,r,'#111628d9',busy?'#a29ab1':col,2.3);
+  if(busy)arcLine(bx,by,r-4,-PI/2,-PI/2+TAU*clamp(cd,0,1),gold,5);
+  else circle(bx,by,r-5,null,col+'58',1.5);
+  icon(key,bx,by-13,42,busy?muted:col);
+  text(caption,bx,by+21,busy?23:20,busy?gold:cream,'center',700,fontCN,2,r*1.64)
+ }
+ ctx.restore()
 }
 function pauseScreen(){
  windowBox(122,52,1036,616);titleText(dreamModeName(g)||'梦境暂停',X,104,42);
@@ -7339,14 +7845,14 @@ function itemData(index){
  }
  case 5:return records().map(v=>({...v,name:v.title,known:true,color:v.test?gold:muted,more:v.test?'已达成':'尚未达成'}));
  case 6:return floors.map((v,i)=>({name:v[6],note32:i,icon:'scroll',known:profile.notes.includes(i),desc:letterCopy32(i,null).body.slice(0,2).join(''),color:mint}));
- case 7:return endings.map(([name,one,two,goal],i)=>({name:profile.ends.includes(i)?name:'结局 '+(i+1),known:true,icon:'moon',desc:profile.ends.includes(i)?one+'\n'+two:goal,more:profile.ends.includes(i)?'已解锁':'解锁线索',color:profile.ends.includes(i)?gold:muted}));
+ case 7:return endings.map(([name,one,two,goal],i)=>({photo36:profile.ends.includes(i)?i:null,name:profile.ends.includes(i)?name:'结局 '+(i+1),known:true,icon:'moon',desc:profile.ends.includes(i)?one+'\n'+two:goal,more:profile.ends.includes(i)?'已解锁':'解锁线索',color:profile.ends.includes(i)?gold:muted}));
  case 8:return profile.history.map((r,i)=>({name:r.daily?'每日 · '+dayLabel(r.daily):'第 '+(profile.stats.runs-i)+' 场 · '+r.seed,known:true,icon:r.won?'crown':'feather',color:r.won?gold:pale,desc:(r.won?endings[r.ending][0]:'惊醒于 '+floors[r.floor][1])+'\n'+heroes[r.hero].name+'    击败 '+r.kills+'    '+fmt(r.time),more:r.storyName?[r.storyName+'  ·  '+r.recollection,r.reply].join('\n'):r.items.slice(-10).map(k=>byId[k].name).join(' · ')}))
  }
  return []
 }
 function detail(v,origin='diary'){diaryDetail=v;screen('detail',{origin})}
 function drawDetail(){
- let v=diaryDetail;if(v.note32!=null&&v.known){drawLetter32(v.note32,true);return}modal(v.name,'',492,785);
+ let v=diaryDetail;if(v.photo36!=null){memory36(v.photo36);return}if(v.note32!=null&&v.known){drawLetter32(v.note32,true);return}modal(v.name,'',492,785);
  if(v.monster!=null)blit(enemyArt(Math.floor(v.monster/10),v.monster%10,1,false),X,292,105);
  else icon(v.icon,X,285,99,v.color||gold);
  lines(v.desc,X,373,670,20,cream,29);
@@ -7393,9 +7899,10 @@ function announce(note){
 function notices(dt){
  if(!notifications.length||!['play','title','settings','setup','pause','shop'].includes(mode))return;
  let z=notifications[0];z.t-=dt;
+ if(z.t<=0){notifications.shift();return}
  let x=mode==='play'?X:mode==='shop'?1042:925,y=mode==='play'?105:mode==='shop'?100:110;
  if(mode==='play'&&g?.story){
-  if(w.attacking){if(w.intro>0||w.t<2.6||c.kind==='boss')return;y=30;x=897}
+  if(w.attacking){if(w.intro>0||w.t<2.6||c.kind==='boss'||useTouch()&&w.mission)return;y=30;x=897}
   else{y=canSee(c.doors[0])?216:150;if(p.y<284||c.kind==='start'&&!p.moving&&!c.found&&!c.answer&&w.t<7)return}
  }
  ctx.globalAlpha=Math.min(1,z.t*3);
@@ -7406,7 +7913,7 @@ function notices(dt){
  text(z.title,x+18,y+(z.desc?-8:2),18,z.color,'center',750,fontCN,0,ww-76);
  if(z.desc)text(z.desc,x+18,y+15,15,cream,'center',550,fontCN,0,ww-76);
  ctx.globalAlpha=1;
- if(z.t<=0)notifications.shift()
+
 }
 function drawUI(dt){
  targets=[];hoverId='';tip=null;ctx.globalAlpha=1;ctx.lineCap='round';ctx.lineJoin='round';
@@ -7416,7 +7923,7 @@ function drawUI(dt){
  else if(mode==='setup')drawSetup();
  else if(mode==='report')report();
  else{
- const board=['attic35','vows35','scene34','find34','cabinet34','lightbox32','bag32','rollCall32','anchor32','chapter','ending','endChoice','story32','letter'].includes(mode)||mode==='detail'&&diaryDetail?.note32!=null;
+ const board=['attic35','vows35','scene34','find34','cabinet34','lightbox32','bag32','rollCall32','anchor32','chapter','ending','endChoice','story32','letter'].includes(mode)||mode==='detail'&&(diaryDetail?.note32!=null||diaryDetail?.photo36!=null);
  if(board)capture=true;
  else if(live){capture=mode==='play';drawArena();hud();capture=true;if(mode!=='play')veil(.71)}
  else if(mode!=='ending'){night();veil()}
@@ -7429,7 +7936,7 @@ function drawUI(dt){
  else if(mode.startsWith('cloud'))renderCloud();
  else if(mode!=='play')prompts()
  }
- if(tip&&mx>=0)tooltip(tip);
+ if(tip&&mx>=0&&!useTouch())tooltip(tip);
  if(!isFrame32())notices(dt);
  if(mist>0){mist=Math.max(0,mist-dt*3.25);veil(mist*.86)}
  let cursor=hoverId?'pointer':mode==='lightbox32'?(fingers32.size?'grabbing':'grab'):mode==='play'?'crosshair':'default';if(canvas.style.cursor!==cursor)canvas.style.cursor=cursor
@@ -7583,6 +8090,8 @@ function verified(source){
  }
  if(source.history.some(h=>!heroes[h.hero]||!Array.isArray(h.items)||h.items.some(id=>!Object.hasOwn(byId,id))))throw Error('history');
  for(let k in fresh.stats)if(!Number.isFinite(source.stats[k])||source.stats[k]<0)throw Error('stats');
+ if(![0,1,2].includes(source.settings.throw36))source.settings.throw36=0;
+ source.settings.leftHand36=source.settings.leftHand36===true;
  for(let k of ['music','volume'])if(!(source.settings[k]>=0&&source.settings[k]<=1))throw Error('sound');
  return source
 }
@@ -7646,6 +8155,7 @@ async function downloadGame(){
 let input=idleInput(),keys=new Set(),joy=null,aimTouch=null,mouseDown=false,gamepadButtons=[],padThreshold=0,padInput=null;
 const useTouch=()=>touchOverride||activeTouch;
 function clearInput(){
+ taps36.clear();drift36=null;fingers32.clear();
  input=idleInput();keys.clear();joy=null;aimTouch=null;mouseDown=false;padInput=null
 }
 function openMap(){if(mode==='play'||mode==='pause')screen('map',{origin:mode})}
@@ -7705,50 +8215,116 @@ function posOf(e){
  if(turned)return {x:(e.clientY-r.top)*W/r.height,y:(r.right-e.clientX)*H/r.width};
  return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}
 }
+// Each touch owns exactly one action. Menu and room targets commit on a
+// matching release. A swipe can still start on any prop, door or marker.
+const taps36=new Map();
+let drift36=null;
+const mirror36=x=>config.leftHand36?W-x:x;
+const throw36=()=>[36,26,48][config.throw36]||36;
+function touchTarget36(q){
+ const t=atPoint(q.x,q.y);
+ if(t)return t;
+ let nearest=null,distance=Infinity;
+ for(let i=targets.length-1;i>=0;i--){
+  const a=targets[i],dx=Math.max(a.x-q.x,0,q.x-a.x-a.width),dy=Math.max(a.y-q.y,0,q.y-a.y-a.height);
+  if(dx>clamp((72-a.width)/2,0,14)||dy>clamp((72-a.height)/2,0,12))continue;
+  if(dx*dx+dy*dy<distance){nearest=a;distance=dx*dx+dy*dy}
+ }
+ return nearest
+}
+function axis36(base,q,limit){
+ const dx=q.x-base.x,dy=q.y-base.y,d=Math.hypot(dx,dy);
+ if(d>limit){base.x=q.x-dx*limit/d;base.y=q.y-dy*limit/d}
+ return {dx,dy,d}
+}
 function setAxes(q){
- let dx=q.x-joy.x,dy=q.y-joy.y,d=Math.hypot(dx,dy);
- if(d<=6){input.x=input.y=0;return}
- // Follow a long drag so a short reversal immediately changes direction.
- if(d>78){joy.x=q.x-dx*78/d;joy.y=q.y-dy*78/d}
- let factor=Math.min(1,(d-6)/42)/d;
- input.x=dx*factor;input.y=dy*factor
+ const r=throw36(),{dx,dy,d}=axis36(joy,q,r);
+ if(d<=5){input.x=input.y=0;return}
+ const f=Math.min(1,(d-5)/(r-5))/d;
+ input.x=dx*f;input.y=dy*f;
+ if(d>9)joy.heading=Math.atan2(dy,dx)
+}
+function setAim36(q){
+ const {dx,dy,d}=axis36(aimTouch,q,throw36()+7);
+ if(d>9){input.a=Math.atan2(dy,dx);aimTouch.pulled=true}
+}
+function startStick36(id,base,q){
+ if(mirror36(base.x)<X){
+  if(!joy){drift36=null;joy={x:base.x,y:base.y,id};setAxes(q)}
+ }else if(!aimTouch){
+  aimTouch={x:base.x,y:base.y,id};input.a=dir(p,q);input.shoot=true;setAim36(q)
+ }
+}
+function tapDash36(){
+ if(w.winDelay>=0||w.intro>0&&c.kind==='boss')return;
+ const recent=drift36&&performance.now()-drift36.time<145;
+ input.escape36=joy?.heading??(recent?drift36.angle:null);
+ input.dash=true;input.queue36=.12
 }
 canvas.oncontextmenu=e=>e.preventDefault();
 canvas.addEventListener('pointerdown',e=>{
  if(!seedForm.hidden||loading)return;
  e.preventDefault();canvas.focus({preventScroll:true});initSound();
- let q=posOf(e);activeTouch=e.pointerType==='touch';mx=q.x;my=q.y;focusId='';
- let t=atPoint(mx,my);if(t){runTarget(t);return}
- if(mode==='lightbox32'){
-  if(my>=68&&my<=636&&fingers32.size<2){
-   fingers32.set(e.pointerId,q);try{canvas.setPointerCapture(e.pointerId)}catch{}
+ const q=posOf(e),id=e.pointerId;activeTouch=e.pointerType==='touch';mx=q.x;my=q.y;focusId='';
+ try{canvas.setPointerCapture(id)}catch{}
+ // Actions with a dedicated visible button must respond on the first frame.
+ const playable=mode==='play'&&!isFrame32();
+ if(activeTouch&&playable){
+  const under=atPoint(mx,my);
+  if(w.attacking||!under){
+   if(dist(q,{x:mirror36(1133),y:545})<68){tapDash36();return}
+   if(g.active>=0&&dist(q,{x:mirror36(1007),y:591})<61){input.use=true;return}
   }
+ }
+ const t=activeTouch?touchTarget36(q):atPoint(mx,my);
+ if(t){
+  if(activeTouch)taps36.set(id,{...q,mode,target:t.id,playable});
+  else runTarget(t);
   return
  }
- if(mode!=='play')return;
- try{canvas.setPointerCapture(e.pointerId)}catch{}
- if(activeTouch){
- if(dist(q,{x:1133,y:545})<72){input.dash=true;return}
- if(dist(q,{x:1007,y:591})<62){input.use=true;return}
- if(mx<W*.5){if(!joy){joy={...q,id:e.pointerId};setAxes(q)}}
- else if(!aimTouch){aimTouch={...q,id:e.pointerId};input.a=dir(p,q);input.shoot=true}
- }else if(e.button===0){mouseDown=true;input.shoot=true;input.a=dir(p,q)}
+ if(mode==='lightbox32'){
+  if(my>=68&&my<=636&&fingers32.size<2)fingers32.set(id,q);
+  return
+ }
+ if(!playable)return;
+ if(activeTouch)startStick36(id,q,q);
+ else if(e.button===0){mouseDown=true;input.shoot=true;input.a=dir(p,q)}
  else if(e.button===2)input.dash=true
 });
 canvas.addEventListener('pointermove',e=>{
- let q=posOf(e);mx=q.x;my=q.y;focusId='';
+ const q=posOf(e),id=e.pointerId;mx=q.x;my=q.y;focusId='';
+ const tap=taps36.get(id);
+ if(tap){
+  if(dist(tap,q)>(tap.playable?13:23)){
+   taps36.delete(id);
+   if(tap.playable&&mode==='play'&&!isFrame32())startStick36(id,tap,q)
+  }
+  return
+ }
  if(mode==='lightbox32'){lensDrag32(e,q);return}
- if(joy?.id===e.pointerId)setAxes(q);
- if(aimTouch?.id===e.pointerId&&dist(q,aimTouch)>7)input.a=dir(aimTouch,q);
+ if(joy?.id===id)setAxes(q);
+ if(aimTouch?.id===id)setAim36(q);
  if(e.pointerType==='mouse'&&mouseDown&&p)input.a=dir(p,q)
 });
 function releasePointer(e){
- fingers32.delete(e.pointerId);
+ const id=e.pointerId,ok=e.type==='pointerup',tap=taps36.get(id);
+ taps36.delete(id);fingers32.delete(id);
  if(e.pointerType==='touch')mx=my=-1;
- if(joy?.id===e.pointerId){joy=null;input.x=input.y=0}
- if(aimTouch?.id===e.pointerId||e.pointerType!=='touch'&&e.button!==2){aimTouch=null;input.shoot=false;input.a=null;mouseDown=false}
+ if(joy?.id===id){
+  drift36=ok&&joy.heading!=null?{angle:joy.heading,time:performance.now()}:null;
+  joy=null;input.x=input.y=0
+ }
+ if(aimTouch?.id===id){
+  if(ok&&mode==='play'&&p.fire<=0&&p.dash<=0&&w.intro<=0)input.tapShot36=input.a;
+  aimTouch=null;input.shoot=false;input.a=null
+ }
+ if(e.pointerType!=='touch'&&mouseDown&&e.button!==2){mouseDown=false;input.shoot=false;input.a=null}
+ if(ok&&tap&&tap.mode===mode){
+  const q=posOf(e),t=touchTarget36(q);
+  if(t&&t.id===tap.target&&dist(q,tap)<=(tap.playable?13:23))runTarget(t)
+ }
 }
-for(let event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,releasePointer);
+for(const type of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(type,releasePointer);
 canvas.addEventListener('pointerleave',()=>{mx=my=-1});
 canvas.addEventListener('wheel',e=>{
  if(mode==='lightbox32'){e.preventDefault();const q=posOf(e);scaleLens32(panel.zoom*Math.exp(-clamp(e.deltaY,-300,300)*.002),q.x,q.y);return}
@@ -7858,7 +8434,7 @@ function pollInput(){
 let loading=true;
 const assetURL=name=>embedded?embedded[name]:'./assets/'+name+'?v='+VERSION;
 // Keep story images out of the critical loading path and out of saved game data.
-const filmKeys=['paper','reel','souvenir','clock','first','traces','drawer'];
+const filmKeys=['paper','reel','souvenir','clock','first','traces','drawer','evening','morning'];
 const imageNames=['title','room1','room2','room3','room4','room5','room6',...filmKeys.map(k=>'film-'+k)];
 const filmFrames=new Map();
 function loadFilm(key){
@@ -7874,15 +8450,17 @@ function loadFilm(key){
 }
 function memoryImg(name){
  const slot=filmFrames.get(name);
- if(!slot)return null;
+ if(!slot){if(filmKeys.includes(name))loadFilm(name);return null}
  // Only retry failed downloads if their picture is actually needed again.
  if(!slot.image&&slot.retryAt!==Infinity&&Date.now()>=slot.retryAt)loadFilm(name);
  return slot.image
 }
 const assetNames=[...imageNames.map(x=>x+'.webp'),'title.mp3','class.mp3','boss.mp3','city.mp3','dream.woff2','OFL.txt'];
 const statusEl=document.getElementById('status');
-function modeSwitch(next){
+function modeSwitch(next,old){
+ const keep=old==='play'&&next==='play'&&joy?{joy,x:input.x,y:input.y}:null;
  clearInput();focusId='';hoverId='';targets=[];uiTime=0;diaryCache=null;
+ if(keep){joy=keep.joy;input.x=keep.x;input.y=keep.y}
  if(next!=='play'&&w)w.photoIntro=false;
  if(next==='title'){g=null;c=null;w=null;p=null;mist=0;notifications=[]}
  if(next==='play'&&w&&w.attacking)w.moveLock=.18;
@@ -7920,7 +8498,7 @@ async function startup(){
  face.load().catch(()=>{});
  const title=new Image();
  title.src=assetURL('title.webp');
- for(const key of filmKeys)if(!filmFrames.has(key))loadFilm(key);
+ for(const key of filmKeys)if(key!=='morning'&&!filmFrames.has(key))loadFilm(key);
  await title.decode();art.title=title;
  if(profile.last&&profile.last.geometry!==2)loadLegacyBackdrop(profile.last.floor);
  await Promise.race([document.fonts.ready,new Promise(ok=>setTimeout(ok,1250))]);
